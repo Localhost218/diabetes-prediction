@@ -22,7 +22,26 @@ ALIASES = {
     "Nghiệm pháp dung nạp glucose (OGTT)": ["ogtt", "dung nap", "sau uong duong", "2 gio"],
     "Metformin": ["metformin", "biguanide", "panfor"],
     "Metformin (Glucophage 500mg/850mg)": ["glucophage", "glucophage xr", "metformin 500", "metformin 850"],
-    "Ức chế SGLT2": ["sglt2", "sglt2i", "suy tim", "tha duong qua nuoc tieu"],
+    "Ức chế SGLT2": ["sglt2", "sglt2i", "tha duong qua nuoc tieu"],
+    "Suy tim": ["suy tim"],
+    "Bệnh thận mạn": ["than man", "benh than man"],
+    "Suy gan": ["suy gan", "benh gan"],
+    "Đái tháo đường típ 1": ["tip 1", "type 1", "tuyp 1"],
+    "Đái tháo đường thai kỳ": ["thai ky", "mang thai", "co thai"],
+    "Pioglitazone (nhóm TZD)": ["pioglitazone", "glitazone", "tzd"],
+    "Nhóm Glinide (Nateglinid, Repaglinid)": ["glinide", "repaglinid", "nateglinid"],
+    "Nhiễm toan acid lactic": ["acid lactic", "toan lactic"],
+    "Thiếu vitamin B12": ["b12"],
+    "Viêm tụy": ["viem tuy"],
+    "Nhiễm trùng sinh dục – tiết niệu": ["nhiem trung tiet nieu", "nhiem nam", "sinh duc"],
+    "Loạn dưỡng mỡ chỗ tiêm": ["loan duong mo", "cho tiem"],
+    "Tiền sử ĐTĐ thai kỳ": ["tien su thai ky", "sinh con nang", "con to"],
+    "Hội chứng buồng trứng đa nang": ["buong trung da nang", "pcos"],
+    "Ức chế alpha-glucosidase (Acarbose)": ["acarbose", "alpha-glucosidase", "alpha glucosidase", "glucobay"],
+    "Đường huyết mao mạch": ["duong huyet mao mach", "dau ngon tay", "may do duong huyet"],
+    "Quy tắc 15–15 (ăn 15 g đường)": ["15 gam", "15-15", "xu tri ha duong", "an keo"],
+    "Chế độ ăn giàu chất xơ, kiểm soát carbohydrate": ["nen an gi", "che do an", "chat xo", "tinh bot", "kieng gi"],
+    "Uống rượu": ["ruou", "bia"],
     "Dapagliflozin (Forxiga 10mg)": ["dapagliflozin", "forxiga", "xigduo"],
     "Empagliflozin (Jardiance 25mg)": ["empagliflozin", "jardiance", "synjardy"],
     "Sitagliptin (Januvia 100mg)": ["dpp-4", "dpp4", "sitagliptin", "januvia", "janumet", "galvus", "vildagliptin"],
@@ -53,4 +72,8 @@ def fold(s: str) -> str:
 def link_entities(question: str, nodes: Iterable[str] = None) -> List[str]:
     fq = fold(question)
     candidates = list(nodes) if nodes is not None else list(ALIASES.keys())
-    return [n for n in candidates if fold(n) in fq or any(fold(a) in fq for a in ALIASES.get(n, []))]
+    hits = {n: [a for a in map(fold, [n, *ALIASES.get(n, [])]) if a in fq] for n in candidates}
+    hits = {n: h for n, h in hits.items() if h}
+    # Bỏ khớp lồng: "tieu duong" nằm trong "tien tieu duong" → câu hỏi nói về tiền ĐTĐ, không phải ĐTĐ típ 2
+    longer = {n: [b for m, hb in hits.items() if m != n for b in hb] for n in hits}
+    return [n for n, h in hits.items() if not all(any(a in b and a != b for b in longer[n]) for a in h)]

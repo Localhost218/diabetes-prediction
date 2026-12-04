@@ -54,7 +54,7 @@ Hệ thống Đa Tác tử Lai hỗ trợ quyết định lâm sàng bệnh đá
 \node[agentbox, left=0.32cm of rule] (dl) {\textbf{DL Prediction Agent}\\\agent{PredictionAgent}\\(MLP + GBDT + CNN/RNN)};
 \node[agentbox, left=0.32cm of dl] (data) {\textbf{Patient Data Agent}\\\agent{ConversationAgent}\\\agent{DocumentAgent}};
 \node[agentbox, right=0.32cm of rule] (kg) {\textbf{KG / RAG Agent}\\\agent{KnowledgeAgent}\\(Neo4j + Qdrant RRF)};
-\node[agentbox, right=0.32cm of kg] (exp) {\textbf{Explanation Agent}\\\agent{ResponseAgent}\\(Ollama/Qwen Grounded)};
+\node[agentbox, right=0.32cm of kg] (exp) {\textbf{Explanation Agent}\\\agent{ResponseAgent}\\\upd{(Qwen3.5-9B Grounded)}};
 
 % Monitoring & RL Agents on sides of Coordinator
 \node[agentbox, left=1.2cm of coord, minimum width=3.3cm] (mon) {\textbf{Monitoring / Audit}\\\texttt{TraceCollector}\\Lưu vết \& Kiểm toán};
@@ -62,8 +62,8 @@ Hệ thống Đa Tác tử Lai hỗ trợ quyết định lâm sàng bệnh đá
 
 % Layer 5: Knowledge & Model Stores
 \node[storebox, below=0.75cm of dl] (models) {\textbf{Mô hình DL/ML đã huấn luyện}\\\texttt{nhanes\_mlp.pt}, \texttt{nhanes\_gbdt.joblib}\\\texttt{cnn\_retinopathy}, \texttt{rnn\_glucose}};
-\node[storebox, below=0.75cm of kg] (neo4j) {\textbf{Đồ thị Tri thức Neo4j \& Qdrant}\\43 nút, 55 cạnh (12 nút \texttt{:Drug})\\ADA 2024, BYT, Vinmec, Long Châu};
-\node[storebox, below=0.75cm of exp] (report) {\textbf{Báo cáo Hỗ trợ Quyết định}\\Dự báo + Bằng chứng + Phác đồ\\+ Giải thích cơ chế + Giới hạn};
+\node[storebox, below=0.75cm of kg, minimum width=3.1cm] (neo4j) {\textbf{Neo4j \& Qdrant}\\\upd{64 nút, 96 cạnh}\\BYT, \upd{Sở YT}, ADA\\Vinmec, Long Châu};
+\node[storebox, below=0.75cm of exp, minimum width=3.1cm] (report) {\textbf{Báo cáo Quyết định}\\Dự báo + Bằng chứng\\+ Phác đồ + Giới hạn};
 
 % Connections
 \draw[arr] (ui) -- (api);
@@ -97,7 +97,7 @@ Trong kiến trúc trên (\figref{fig:mas-architecture}), mỗi thành phần đ
   \item \textbf{Tác tử Dự đoán Học sâu (\emph{DL Prediction Agent} -- \agent{PredictionAgent})} chịu trách nhiệm thực thi suy diễn bằng các mô hình Học sâu (\texttt{MLPRisk} PyTorch) và Học máy (\texttt{GradientBoostingRisk}) đã huấn luyện sẵn trên tập dữ liệu lâm sàng NHANES và tập hành vi quy mô lớn BRFSS, đồng thời kích hoạt mô hình thị giác ResNet-18 hoặc chuỗi thời gian \upd{LSTM 2 lớp} khi có dữ liệu tương ứng.
   \item \textbf{Tác tử Truy xuất Tri thức (\emph{KG/RAG Agent} -- \agent{KnowledgeAgent})} truy hồi thông tin chuyên môn từ Đồ thị Tri thức Neo4j và kho văn bản Qdrant/FTS5, cung cấp các đường đi nhân quả (\texttt{graph\_paths}) và các đoạn hướng dẫn lâm sàng có gắn nguồn trích dẫn rõ ràng.
   \item \textbf{Tác tử Luật và Phản biện (\emph{Rule-Based \& Critic Agent} -- tổ hợp \agent{ClarificationAgent} và \agent{ConsensusCriticAgent})} thực thi các luật y khoa tường minh đã được kiểm chứng (tiêu chuẩn ADA 2024, Quyết định 5481/QĐ-BYT, quy tắc loại trừ thai kỳ / nhi khoa / bệnh cấp tính) và đối chiếu chéo giữa xác suất mô hình với kết quả xét nghiệm để gắn cờ cảnh báo (\emph{review flags}).
-  \item \textbf{Tác tử Giải thích (\emph{Explanation Agent} -- \agent{ResponseAgent})} xây dựng báo cáo tư vấn có cấu trúc 5~phần từ đầu ra của các tác tử khác, sử dụng mô hình ngôn ngữ lớn cục bộ (Ollama / Qwen2.5) kết hợp bộ biện luận sinh lý bệnh để giải thích rõ ràng, không bịa đặt thông tin ngoài bằng chứng.
+  \item \textbf{Tác tử Giải thích (\emph{Explanation Agent} -- \agent{ResponseAgent})} xây dựng báo cáo tư vấn có cấu trúc 5~phần từ đầu ra của các tác tử khác, sử dụng mô hình ngôn ngữ lớn \upd{Qwen3.5-9B (server vLLM; khi server lỗi, câu trả lời rơi về mẫu câu dựng từ luật, không bịa thêm)} kết hợp bộ biện luận sinh lý bệnh để giải thích rõ ràng, không bịa đặt thông tin ngoài bằng chứng.
   \item \textbf{Tác tử Giám sát (\emph{Monitoring Agent} -- \texttt{TraceCollector})} ghi lại nhật ký kiểm toán (\emph{audit trail}) cho từng thông điệp, đảm bảo khả năng truy vết đầy đủ từ câu trả lời cuối cùng ngược về từng bước suy diễn.
   \item \textbf{Tác tử Học tăng cường (\emph{RL Agent} -- \agent{TreatmentRLAgent})} đóng vai trò mô-đun mở rộng nâng cao, vận hành trên bảng giá trị Q-table đã học trong môi trường mô phỏng kết hợp Cổng an toàn lâm sàng để gợi ý lộ trình can thiệp lối sống và nhóm thuốc tham chiếu (ADA / Vinmec / Nhà thuốc Long Châu) phục vụ trao đổi với bác sĩ.
 \end{itemize}

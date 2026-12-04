@@ -18,7 +18,7 @@ Dự án được triển khai tuần tự qua 9~giai đoạn chuẩn hóa (\tab
 \midrule
 1 & Tích hợp mô hình Học sâu và Học máy đã huấn luyện & \textbf{Diabetes Prediction Agent} & \texttt{src/agents/prediction\_agent.py} nạp 10~mô hình từ \texttt{notebook/model/} (\texttt{nhanes\_mlp.pt}, \texttt{nhanes\_gbdt.joblib}...). \\
 \addlinespace[3pt]
-2 & Tích hợp Đồ thị Tri thức Neo4j và Hybrid RAG & \textbf{Knowledge Retrieval Agent} & \texttt{src/agents/knowledge\_agent.py} + \texttt{entity\_linking.py} (Neo4j 43~nút, 55~cạnh + Qdrant RRF). \\
+2 & Tích hợp Đồ thị Tri thức Neo4j và Hybrid RAG & \textbf{Knowledge Retrieval Agent} & \texttt{src/agents/knowledge\_agent.py} + \texttt{entity\_linking.py} (Neo4j \upd{64~nút, 96~cạnh} + Qdrant RRF). \\
 \addlinespace[3pt]
 3 & Xây dựng bộ kiểm định và bóc tách dữ liệu bệnh nhân & \textbf{Patient Data Agent} & \texttt{conversation\_agent.py} + \texttt{document\_agent.py} + \texttt{patient\_profile.py} (chuẩn hóa đơn vị, đọc PDF/ảnh/DOCX). \\
 \addlinespace[3pt]
@@ -26,7 +26,7 @@ Dự án được triển khai tuần tự qua 9~giai đoạn chuẩn hóa (\tab
 \addlinespace[3pt]
 5 & Hiện thực hóa bộ điều phối và bus thông điệp & \textbf{Coordinator Agent} & \texttt{src/agents/orchestrator.py} + \texttt{message\_bus.py} + \texttt{trace.py} (\texttt{TraceCollector}). \\
 \addlinespace[3pt]
-6 & Xây dựng tác tử giải thích lâm sàng có dẫn chứng & \textbf{Explanation Agent} & \texttt{src/agents/response\_agent.py} + \texttt{src/llm/client.py} (Ollama / Qwen2.5 + báo cáo 5~phần). \\
+6 & Xây dựng tác tử giải thích lâm sàng có dẫn chứng & \textbf{Explanation Agent} & \texttt{src/agents/response\_agent.py} + \texttt{src/llm/client.py} (\upd{Qwen3.5-9B qua vLLM} + báo cáo 5~phần). \\
 \addlinespace[3pt]
 7 & Phát triển giao diện người dùng và cổng API & \textbf{Working MAS Prototype} & \texttt{app.py} (FastAPI) + \texttt{web/} (React 18, SSE trực tuyến) + \texttt{docker-compose.yml}. \\
 \addlinespace[3pt]

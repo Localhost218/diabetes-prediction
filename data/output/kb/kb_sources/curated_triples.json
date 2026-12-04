@@ -1,688 +1,1469 @@
 [
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Thừa cân/béo phì",
-  "tail_label": "RiskFactor",
-  "evidence": "Người trưởng thành có BMI ≥ 23 kg/m² (người châu Á) kèm yếu tố nguy cơ cần được sàng lọc.",
-  "source_doc": "sang-loc-nguoi-viet",
-  "section": "Các yếu tố nguy cơ",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "thừa cân hoặc béo phì (BMI ≥ 23 kg/m2)"
-   },
-   {
-    "doc": "ada-2024-sec02-diagnosis",
-    "text": "≥23 kg/m 2 in Asian American individuals"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Tiền sử gia đình ĐTĐ",
-  "tail_label": "RiskFactor",
-  "evidence": "Có bố mẹ, anh chị em ruột mắc đái tháo đường.",
-  "source_doc": "sang-loc-nguoi-viet",
-  "section": "Các yếu tố nguy cơ",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "Có người thân đời thứ nhất"
-   },
-   {
-    "doc": "ada-2024-sec02-diagnosis",
-    "text": "First-degree relative with diabetes"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Tăng huyết áp",
-  "tail_label": "RiskFactor",
-  "evidence": "Tăng huyết áp ≥ 130/80 mmHg hoặc đang điều trị thuốc hạ áp.",
-  "source_doc": "sang-loc-nguoi-viet",
-  "section": "Các yếu tố nguy cơ"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Rối loạn lipid máu",
-  "tail_label": "RiskFactor",
-  "evidence": "HDL-C < 35 mg/dL và/hoặc triglycerid > 250 mg/dL.",
-  "source_doc": "sang-loc-nguoi-viet",
-  "section": "Các yếu tố nguy cơ"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Ít vận động",
-  "tail_label": "RiskFactor",
-  "evidence": "Ít hoạt động thể lực.",
-  "source_doc": "sang-loc-nguoi-viet",
-  "section": "Các yếu tố nguy cơ"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Tiền sử bệnh tim mạch",
-  "tail_label": "RiskFactor",
-  "evidence": "Tiền sử bệnh tim mạch.",
-  "source_doc": "sang-loc-nguoi-viet",
-  "section": "Các yếu tố nguy cơ"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Béo bụng",
-  "tail_label": "RiskFactor",
-  "evidence": "Béo bụng khi vòng eo ≥ 90 cm ở nam và ≥ 80 cm ở nữ (IDF, người châu Á).",
-  "source_doc": "sang-loc-nguoi-viet",
-  "section": "Ngưỡng BMI và vòng eo cho người châu Á",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "béo phì vùng bụng với vòng eo to"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Tuổi ≥ 35",
-  "tail_label": "RiskFactor",
-  "evidence": "Mọi người từ 35 tuổi trở lên cần được sàng lọc.",
-  "source_doc": "sang-loc-nguoi-viet",
-  "section": "Ai cần được sàng lọc"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Hút thuốc lá",
-  "tail_label": "RiskFactor",
-  "evidence": "Khuyên mọi người bệnh ngừng hút thuốc lá.",
-  "source_doc": "loi-song-dinh-duong",
-  "section": "Thuốc lá và rượu bia"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Tiền đái tháo đường",
-  "tail_label": "RiskFactor",
-  "evidence": "Tiền đái tháo đường làm tăng nguy cơ tiến triển thành đái tháo đường típ 2.",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Tiêu chuẩn tiền đái tháo đường"
- },
- {
-  "head": "Tiền đái tháo đường",
-  "head_label": "Disease",
-  "relation": "HAS_RISK_FACTOR",
-  "tail": "Thừa cân/béo phì",
-  "tail_label": "RiskFactor",
-  "evidence": "Mục tiêu giảm ít nhất 7% cân nặng ban đầu.",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Can thiệp lối sống để dự phòng"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "DIAGNOSED_BY",
-  "tail": "Glucose huyết tương lúc đói",
-  "tail_label": "Test",
-  "evidence": "FPG ≥ 126 mg/dL (7,0 mmol/L).",
-  "source_doc": "ada-2024-chan-doan",
-  "section": "Bốn tiêu chí chẩn đoán đái tháo đường",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "Glucose huyết tương lúc đói ≥ 126 mg/dL (hay 7 mmol/L)"
-   },
-   {
-    "doc": "ada-2024-sec02-diagnosis",
-    "text": "FPG ≥126 mg/dL (≥7.0 mmol/L)"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "DIAGNOSED_BY",
-  "tail": "HbA1c",
-  "tail_label": "Test",
-  "evidence": "HbA1c ≥ 6,5% (48 mmol/mol).",
-  "source_doc": "ada-2024-chan-doan",
-  "section": "Bốn tiêu chí chẩn đoán đái tháo đường",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "HbA1c ≥ 6,5% (48 mmol/mol)"
-   },
-   {
-    "doc": "ada-2024-sec02-diagnosis",
-    "text": "A1C ≥6.5% (≥48 mmol/mol)"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "DIAGNOSED_BY",
-  "tail": "Nghiệm pháp dung nạp glucose (OGTT)",
-  "tail_label": "Test",
-  "evidence": "Glucose 2 giờ sau OGTT 75 g ≥ 200 mg/dL.",
-  "source_doc": "ada-2024-chan-doan",
-  "section": "Bốn tiêu chí chẩn đoán đái tháo đường",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "≥ 200 mg/dL (hay 11,1 mmol/L)"
-   },
-   {
-    "doc": "ada-2024-sec02-diagnosis",
-    "text": "2-h PG ≥200 mg/dL (≥11.1 mmol/L) during OGTT"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "DIAGNOSED_BY",
-  "tail": "Glucose bất kỳ",
-  "tail_label": "Test",
-  "evidence": "Glucose bất kỳ ≥ 200 mg/dL kèm triệu chứng tăng đường huyết.",
-  "source_doc": "ada-2024-chan-doan",
-  "section": "Bốn tiêu chí chẩn đoán đái tháo đường"
- },
- {
-  "head": "Tiền đái tháo đường",
-  "head_label": "Disease",
-  "relation": "DIAGNOSED_BY",
-  "tail": "Glucose huyết tương lúc đói",
-  "tail_label": "Test",
-  "evidence": "FPG 100–125 mg/dL (5,6–6,9 mmol/L).",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Tiêu chuẩn tiền đái tháo đường"
- },
- {
-  "head": "Tiền đái tháo đường",
-  "head_label": "Disease",
-  "relation": "DIAGNOSED_BY",
-  "tail": "HbA1c",
-  "tail_label": "Test",
-  "evidence": "HbA1c 5,7–6,4%.",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Tiêu chuẩn tiền đái tháo đường"
- },
- {
-  "head": "Tiền đái tháo đường",
-  "head_label": "Disease",
-  "relation": "DIAGNOSED_BY",
-  "tail": "Nghiệm pháp dung nạp glucose (OGTT)",
-  "tail_label": "Test",
-  "evidence": "Glucose 2 giờ sau OGTT 140–199 mg/dL.",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Tiêu chuẩn tiền đái tháo đường"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "CAUSES",
-  "tail": "Bệnh võng mạc ĐTĐ",
-  "tail_label": "Complication",
-  "evidence": "Khám mắt giãn đồng tử hoặc chụp ảnh võng mạc ngay khi chẩn đoán.",
-  "source_doc": "bien-chung-tam-soat",
-  "section": "Bệnh võng mạc đái tháo đường"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "CAUSES",
-  "tail": "Bệnh thận ĐTĐ",
-  "tail_label": "Complication",
-  "evidence": "Đánh giá uACR và eGFR ít nhất mỗi năm.",
-  "source_doc": "bien-chung-tam-soat",
-  "section": "Bệnh thận đái tháo đường"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "CAUSES",
-  "tail": "Bệnh thần kinh ngoại biên",
-  "tail_label": "Complication",
-  "evidence": "Tầm soát bệnh thần kinh ngoại biên khi chẩn đoán và hằng năm.",
-  "source_doc": "bien-chung-tam-soat",
-  "section": "Bệnh thần kinh và bàn chân đái tháo đường"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "CAUSES",
-  "tail": "Bệnh tim mạch xơ vữa",
-  "tail_label": "Complication",
-  "evidence": "Bệnh tim mạch là nguyên nhân tử vong hàng đầu ở người đái tháo đường.",
-  "source_doc": "bien-chung-tam-soat",
-  "section": "Bệnh tim mạch xơ vữa"
- },
- {
-  "head": "Bệnh võng mạc ĐTĐ",
-  "head_label": "Complication",
-  "relation": "SCREENED_BY",
-  "tail": "Soi đáy mắt / chụp võng mạc",
-  "tail_label": "Test",
-  "evidence": "Khám lại mỗi 1–2 năm nếu chưa có tổn thương; ít nhất mỗi năm nếu đã có.",
-  "source_doc": "bien-chung-tam-soat",
-  "section": "Bệnh võng mạc đái tháo đường"
- },
- {
-  "head": "Bệnh thận ĐTĐ",
-  "head_label": "Complication",
-  "relation": "SCREENED_BY",
-  "tail": "uACR và eGFR",
-  "tail_label": "Test",
-  "evidence": "Đánh giá tỷ số albumin/creatinin niệu và eGFR ít nhất mỗi năm.",
-  "source_doc": "bien-chung-tam-soat",
-  "section": "Bệnh thận đái tháo đường"
- },
- {
-  "head": "Bệnh thần kinh ngoại biên",
-  "head_label": "Complication",
-  "relation": "SCREENED_BY",
-  "tail": "Khám bàn chân (monofilament 10 g)",
-  "tail_label": "Test",
-  "evidence": "Khám bàn chân toàn diện ít nhất mỗi năm, gồm thử cảm giác bằng monofilament 10 g.",
-  "source_doc": "bien-chung-tam-soat",
-  "section": "Bệnh thần kinh và bàn chân đái tháo đường",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "cảm giác áp lực bằng sợi đơn (monofilament)"
-   }
-  ]
- },
- {
-  "head": "Bệnh tim mạch xơ vữa",
-  "head_label": "Complication",
-  "relation": "SCREENED_BY",
-  "tail": "Bộ mỡ máu và huyết áp",
-  "tail_label": "Test",
-  "evidence": "Đánh giá yếu tố nguy cơ tim mạch ít nhất mỗi năm.",
-  "source_doc": "bien-chung-tam-soat",
-  "section": "Bệnh tim mạch xơ vữa"
- },
- {
-  "head": "Tăng huyết áp",
-  "head_label": "RiskFactor",
-  "relation": "CAUSES",
-  "tail": "Bệnh tim mạch xơ vữa",
-  "tail_label": "Complication",
-  "evidence": "Huyết áp mục tiêu < 130/80 mmHg ở người đái tháo đường.",
-  "source_doc": "ada-2024-muc-tieu",
-  "section": "Mục tiêu huyết áp"
- },
- {
-  "head": "Rối loạn lipid máu",
-  "head_label": "RiskFactor",
-  "relation": "TREATED_BY",
-  "tail": "Statin",
-  "tail_label": "Drug",
-  "evidence": "Người 40–75 tuổi không có bệnh tim mạch xơ vữa: statin cường độ trung bình.",
-  "source_doc": "ada-2024-muc-tieu",
-  "section": "Lipid máu và statin",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "cần được điều trị statin cường độ trung bình"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Thay đổi lối sống",
-  "tail_label": "Intervention",
-  "evidence": "Ít nhất 150 phút mỗi tuần hoạt động thể lực; giảm ≥ 5% cân nặng.",
-  "source_doc": "loi-song-dinh-duong",
-  "section": "Vận động thể lực"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Metformin",
-  "tail_label": "Drug",
-  "evidence": "Metformin là thuốc nền tảng khi khởi trị.",
-  "source_doc": "dieu-tri-thuoc",
-  "section": "Metformin",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "Metformin là thuốc lựa chọn đầu tay"
-   },
-   {
-    "doc": "vinmec-phac-do-dtd-tip-2",
-    "text": "Metformin (Dimethylbiguanide) Đây là nhóm thuốc được sử dụng rộng rãi nhất hiện nay"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Insulin",
-  "tail_label": "Drug",
-  "evidence": "Cân nhắc insulin khi HbA1c > 10%, glucose ≥ 300 mg/dL hoặc có dị hóa.",
-  "source_doc": "dieu-tri-thuoc",
-  "section": "Insulin",
-  "quotes": [
-   {
-    "doc": "vinmec-phac-do-dtd-tip-2",
-    "text": "Có thể chỉ định insulin ngay từ lần khám đầu tiên nếu HbA1C > 9.0%"
-   }
-  ]
- },
- {
-  "head": "Bệnh tim mạch xơ vữa",
-  "head_label": "Complication",
-  "relation": "TREATED_BY",
-  "tail": "Đồng vận GLP-1",
-  "tail_label": "Drug",
-  "evidence": "Dùng GLP-1 RA có lợi ích tim mạch, độc lập với HbA1c.",
-  "source_doc": "dieu-tri-thuoc",
-  "section": "Thuốc bảo vệ tim mạch và thận"
- },
- {
-  "head": "Bệnh tim mạch xơ vữa",
-  "head_label": "Complication",
-  "relation": "TREATED_BY",
-  "tail": "Ức chế SGLT2",
-  "tail_label": "Drug",
-  "evidence": "Dùng ức chế SGLT2 có lợi ích tim mạch đã chứng minh.",
-  "source_doc": "dieu-tri-thuoc",
-  "section": "Thuốc bảo vệ tim mạch và thận"
- },
- {
-  "head": "Bệnh thận ĐTĐ",
-  "head_label": "Complication",
-  "relation": "TREATED_BY",
-  "tail": "Ức chế SGLT2",
-  "tail_label": "Drug",
-  "evidence": "Ức chế SGLT2 giảm tiến triển bệnh thận mạn (eGFR 20–60 hoặc có albumin niệu).",
-  "source_doc": "dieu-tri-thuoc",
-  "section": "Thuốc bảo vệ tim mạch và thận",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "Ức chế SGLT-2 được chỉ định là thuốc hàng thứ nhì khi có tỷ số A/C > 30 mg/g"
-   }
-  ]
- },
- {
-  "head": "Metformin",
-  "head_label": "Drug",
-  "relation": "CONTRAINDICATED_IN",
-  "tail": "Suy thận nặng (eGFR < 30)",
-  "tail_label": "Disease",
-  "evidence": "Chống chỉ định khi eGFR < 30; không khởi trị khi eGFR 30–45.",
-  "source_doc": "dieu-tri-thuoc",
-  "section": "Metformin",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "Metformin là thuốc lựa chọn đầu tay trừ khi có chống chỉ định (eGFR < 30mL/ph/1,73m2 da)"
-   }
-  ]
- },
- {
-  "head": "Insulin",
-  "head_label": "Drug",
-  "relation": "CAUSES",
-  "tail": "Hạ đường huyết",
-  "tail_label": "Complication",
-  "evidence": "Insulin có nguy cơ hạ đường huyết, cần tự theo dõi đường huyết.",
-  "source_doc": "dieu-tri-thuoc",
-  "section": "Insulin"
- },
- {
-  "head": "Tiền đái tháo đường",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Thay đổi lối sống",
-  "tail_label": "Intervention",
-  "evidence": "Chương trình DPP: giảm ≥ 7% cân nặng, vận động 150 phút/tuần.",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Can thiệp lối sống để dự phòng"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "PREVENTED_BY",
-  "tail": "Giảm ≥ 7% cân nặng",
-  "tail_label": "Intervention",
-  "evidence": "Can thiệp lối sống trong DPP giảm khoảng 58% tỷ lệ mới mắc sau 3 năm.",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Can thiệp lối sống để dự phòng"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "PREVENTED_BY",
-  "tail": "Vận động 150 phút/tuần",
-  "tail_label": "Intervention",
-  "evidence": "Hoạt động thể lực cường độ trung bình tối thiểu 150 phút mỗi tuần.",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Can thiệp lối sống để dự phòng",
-  "quotes": [
-   {
-    "doc": "qd-5481-byt-2020",
-    "text": "đi bộ tổng cộng 150 phút mỗi tuần"
-   }
-  ]
- },
- {
-  "head": "Tiền đái tháo đường",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Metformin",
-  "tail_label": "Drug",
-  "evidence": "Cân nhắc metformin ở người 25–59 tuổi có BMI ≥ 35, FPG ≥ 110 hoặc HbA1c ≥ 6,0%.",
-  "source_doc": "ada-2024-tien-dtd",
-  "section": "Metformin trong tiền đái tháo đường"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Metformin (Glucophage 500mg/850mg)",
-  "tail_label": "Drug",
-  "evidence": "Metformin (Glucophage 500mg/850mg, Glucophage XR) là thuốc nền tảng đầu tay, uống trong hoặc ngay sau bữa ăn để giảm tác dụng phụ tiêu hóa.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "1. Nhóm Biguanide — Metformin (Glucophage 500mg/850mg, Glucophage XR)",
-  "quotes": [
-   {
-    "doc": "vinmec-phac-do-dtd-tip-2",
-    "text": "Hàm lượng thuốc viên có các loại bao gồm: 500mg, 850mg, 1000mg"
-   },
-   {
-    "doc": "longchau-cac-nhom-thuoc-tieu-duong",
-    "text": "Thuốc tăng độ nhạy cảm với insulin bao gồm 2 nhóm chính, Metformin"
-   }
-  ]
- },
- {
-  "head": "Metformin (Glucophage 500mg/850mg)",
-  "head_label": "Drug",
-  "relation": "CONTRAINDICATED_IN",
-  "tail": "Suy thận nặng (eGFR < 30)",
-  "tail_label": "Disease",
-  "evidence": "Glucophage chống chỉ định tuyệt đối khi suy thận nặng (eGFR < 30 mL/phút/1,73 m²); cần kiểm tra Vitamin B12 định kỳ khi dùng kéo dài.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "1. Nhóm Biguanide — Metformin (Glucophage 500mg/850mg, Glucophage XR)"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Dapagliflozin (Forxiga 10mg)",
-  "tail_label": "Drug",
-  "evidence": "Ức chế SGLT2 (Forxiga 10mg) giúp thải glucose qua nước tiểu, hạ đường huyết, giảm cân nhẹ (2–3 kg) và hạ huyết áp tâm thu.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "2. Nhóm Ức chế SGLT2 — Dapagliflozin (Forxiga 10mg) & Empagliflozin (Jardiance 25mg)",
-  "quotes": [
-   {
-    "doc": "longchau-cac-nhom-thuoc-tieu-duong",
-    "text": "Nhóm thuốc ức chế SGLT2 làm giảm khả năng ống thận tái hấp thu glucose"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Empagliflozin (Jardiance 25mg)",
-  "tail_label": "Drug",
-  "evidence": "Jardiance (10mg/25mg) kiểm soát đường huyết kèm bảo vệ tim mạch và thận vượt trội.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "2. Nhóm Ức chế SGLT2 — Dapagliflozin (Forxiga 10mg) & Empagliflozin (Jardiance 25mg)",
-  "quotes": [
-   {
-    "doc": "longchau-cac-nhom-thuoc-tieu-duong",
-    "text": "Nhóm thuốc ức chế SGLT2 làm giảm khả năng ống thận tái hấp thu glucose"
-   }
-  ]
- },
- {
-  "head": "Bệnh tim mạch xơ vữa",
-  "head_label": "Complication",
-  "relation": "TREATED_BY",
-  "tail": "Dapagliflozin (Forxiga 10mg)",
-  "tail_label": "Drug",
-  "evidence": "Chỉ định ưu tiên cho bệnh nhân ĐTĐ típ 2 kèm bệnh tim mạch xơ vữa (ASCVD) hoặc suy tim.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "2. Nhóm Ức chế SGLT2 — Dapagliflozin (Forxiga 10mg) & Empagliflozin (Jardiance 25mg)"
- },
- {
-  "head": "Bệnh thận ĐTĐ",
-  "head_label": "Complication",
-  "relation": "TREATED_BY",
-  "tail": "Empagliflozin (Jardiance 25mg)",
-  "tail_label": "Drug",
-  "evidence": "Ưu tiên cho bệnh nhân bệnh thận mạn (CKD có albumin niệu hoặc eGFR 20–60).",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "2. Nhóm Ức chế SGLT2 — Dapagliflozin (Forxiga 10mg) & Empagliflozin (Jardiance 25mg)"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Sitagliptin (Januvia 100mg)",
-  "tail_label": "Drug",
-  "evidence": "Ức chế DPP-4 (Januvia 100mg) dung nạp rất tốt, trung tính với cân nặng và nguy cơ hạ đường huyết thấp.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "3. Nhóm Ức chế DPP-4 — Sitagliptin (Januvia 100mg), Linagliptin (Trajenta 5mg)",
-  "quotes": [
-   {
-    "doc": "longchau-cac-nhom-thuoc-tieu-duong",
-    "text": "Bao gồm Sitagliptin, Saxagliptin, Vildagliptin và Linagliptin"
-   }
-  ]
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Linagliptin (Trajenta 5mg)",
-  "tail_label": "Drug",
-  "evidence": "Trajenta 5mg kiểm soát đường huyết an toàn, không gây tăng cân hay hạ đường huyết.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "3. Nhóm Ức chế DPP-4 — Sitagliptin (Januvia 100mg), Linagliptin (Trajenta 5mg)",
-  "quotes": [
-   {
-    "doc": "longchau-cac-nhom-thuoc-tieu-duong",
-    "text": "Bao gồm Sitagliptin, Saxagliptin, Vildagliptin và Linagliptin"
-   }
-  ]
- },
- {
-  "head": "Suy thận nặng (eGFR < 30)",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Linagliptin (Trajenta 5mg)",
-  "tail_label": "Drug",
-  "evidence": "Linagliptin (Trajenta 5mg) thải trừ qua đường mật – ruột nên không cần chỉnh liều ở mọi mức độ suy thận (kể cả eGFR < 30).",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "3. Nhóm Ức chế DPP-4 — Sitagliptin (Januvia 100mg), Linagliptin (Trajenta 5mg)"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Insulin Glargine (Lantus SoloStar)",
-  "tail_label": "Drug",
-  "evidence": "Bút tiêm Lantus SoloStar 100IU/ml là insulin nền tác dụng kéo dài suốt 24 giờ, ít tạo đỉnh, kiểm soát đường huyết lúc đói.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "4. Nhóm Đồng vận thụ thể GLP-1 (GLP-1 RA) & Insulin nền (Lantus SoloStar)"
- },
- {
-  "head": "Đái tháo đường típ 2",
-  "head_label": "Disease",
-  "relation": "TREATED_BY",
-  "tail": "Gliclazide MR (Diamicron MR 60mg)",
-  "tail_label": "Drug",
-  "evidence": "Diamicron MR 30mg/60mg kích thích tế bào beta tụy tiết insulin, hạ HbA1c nhanh, uống ngay trước hoặc trong bữa ăn sáng.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "5. Nhóm Sulfonylurea thế hệ mới — Gliclazide MR (Diamicron MR 30mg/60mg)"
- },
- {
-  "head": "Gliclazide MR (Diamicron MR 60mg)",
-  "head_label": "Drug",
-  "relation": "CAUSES",
-  "tail": "Hạ đường huyết",
-  "tail_label": "Complication",
-  "evidence": "Sulfonylurea (Diamicron MR 60mg) có nguy cơ gây hạ đường huyết (vã mồ hôi, run tay, đói cồn cào) nếu nhịn ăn sau khi uống thuốc.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "5. Nhóm Sulfonylurea thế hệ mới — Gliclazide MR (Diamicron MR 30mg/60mg)"
- },
- {
-  "head": "Gliclazide MR (Diamicron MR 60mg)",
-  "head_label": "Drug",
-  "relation": "CONTRAINDICATED_IN",
-  "tail": "Suy thận nặng (eGFR < 30)",
-  "tail_label": "Disease",
-  "evidence": "Cần tránh hoặc chống chỉ định Sulfonylurea ở bệnh nhân suy thận nặng do nguy cơ tích lũy thuốc gây hạ đường huyết kéo dài.",
-  "source_doc": "longchau-thuoc-dai-thao-duong",
-  "section": "5. Nhóm Sulfonylurea thế hệ mới — Gliclazide MR (Diamicron MR 30mg/60mg)"
- },
- {
-  "head": "Thừa cân/béo phì",
-  "head_label": "RiskFactor",
-  "relation": "TREATED_BY",
-  "tail": "Phối hợp Metformin + SGLT2i/GLP-1 RA",
-  "tail_label": "Intervention",
-  "evidence": "Ở người đái tháo đường thừa cân/béo phì (BMI ≥ 23), ưu tiên phác đồ GLP-1 RA hoặc SGLT2i phối hợp Metformin để vừa kiểm soát đường huyết vừa giảm cân.",
-  "source_doc": "vinmec-phac-do-dieu-tri-ket-hop-ada",
-  "section": "1. Phân tầng phác đồ theo 4 trục lâm sàng (Cardiorenal & Weight-Centric Approach)"
- },
- {
-  "head": "Tăng huyết áp",
-  "head_label": "RiskFactor",
-  "relation": "TREATED_BY",
-  "tail": "Phối hợp Metformin + SGLT2i (Forxiga/Jardiance)",
-  "tail_label": "Intervention",
-  "evidence": "Phác đồ Metformin + SGLT2i tối ưu cho bệnh nhân ĐTĐ kèm tăng huyết áp hoặc bệnh tim mạch.",
-  "source_doc": "vinmec-phac-do-dieu-tri-ket-hop-ada",
-  "section": "2. Lộ trình bậc thang điều trị chuẩn hóa (Stepwise Regimen)"
- }
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Thừa cân/béo phì",
+    "tail_label": "RiskFactor",
+    "evidence": "Người trưởng thành có BMI ≥ 23 kg/m² (người châu Á) kèm yếu tố nguy cơ cần được sàng lọc.",
+    "source_doc": "sang-loc-nguoi-viet",
+    "section": "Các yếu tố nguy cơ",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "thừa cân hoặc béo phì (BMI ≥ 23 kg/m2)"
+      },
+      {
+        "doc": "ada-2024-sec02-diagnosis",
+        "text": "≥23 kg/m 2 in Asian American individuals"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Tiền sử gia đình ĐTĐ",
+    "tail_label": "RiskFactor",
+    "evidence": "Có bố mẹ, anh chị em ruột mắc đái tháo đường.",
+    "source_doc": "sang-loc-nguoi-viet",
+    "section": "Các yếu tố nguy cơ",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "Có người thân đời thứ nhất"
+      },
+      {
+        "doc": "ada-2024-sec02-diagnosis",
+        "text": "First-degree relative with diabetes"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Tăng huyết áp",
+    "tail_label": "RiskFactor",
+    "evidence": "Tăng huyết áp ≥ 130/80 mmHg hoặc đang điều trị thuốc hạ áp.",
+    "source_doc": "sang-loc-nguoi-viet",
+    "section": "Các yếu tố nguy cơ"
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Rối loạn lipid máu",
+    "tail_label": "RiskFactor",
+    "evidence": "HDL-C < 35 mg/dL và/hoặc triglycerid > 250 mg/dL.",
+    "source_doc": "sang-loc-nguoi-viet",
+    "section": "Các yếu tố nguy cơ"
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Ít vận động",
+    "tail_label": "RiskFactor",
+    "evidence": "Ít hoạt động thể lực.",
+    "source_doc": "sang-loc-nguoi-viet",
+    "section": "Các yếu tố nguy cơ",
+    "quotes": [
+      {
+        "doc": "tamanh-benh-tieu-duong-tuyp-2",
+        "text": "Tiểu đường tuýp 2 thuộc nhóm bệnh chuyển hóa, liên quan đến nhiều yếu tố như chế độ ăn uống, cân nặng, ít vận động…"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Tiền sử bệnh tim mạch",
+    "tail_label": "RiskFactor",
+    "evidence": "Tiền sử bệnh tim mạch.",
+    "source_doc": "sang-loc-nguoi-viet",
+    "section": "Các yếu tố nguy cơ"
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Béo bụng",
+    "tail_label": "RiskFactor",
+    "evidence": "Béo bụng khi vòng eo ≥ 90 cm ở nam và ≥ 80 cm ở nữ (IDF, người châu Á).",
+    "source_doc": "sang-loc-nguoi-viet",
+    "section": "Ngưỡng BMI và vòng eo cho người châu Á",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "béo phì vùng bụng với vòng eo to"
+      },
+      {
+        "doc": "tamanh-benh-tieu-duong-tuyp-2",
+        "text": "cứ tăng thêm 10cm vòng eo thì nguy cơ mắc bệnh tăng khoảng 61%."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Tuổi ≥ 35",
+    "tail_label": "RiskFactor",
+    "evidence": "Mọi người từ 35 tuổi trở lên cần được sàng lọc.",
+    "source_doc": "sang-loc-nguoi-viet",
+    "section": "Ai cần được sàng lọc"
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Hút thuốc lá",
+    "tail_label": "RiskFactor",
+    "evidence": "Khuyên mọi người bệnh ngừng hút thuốc lá.",
+    "source_doc": "loi-song-dinh-duong",
+    "section": "Thuốc lá và rượu bia",
+    "quotes": [
+      {
+        "doc": "hcdc-cam-nang-kiem-soat-dtd-tai-nha",
+        "text": "Các thói quen bao gồm hút thuốc lá và uống rượu, bia góp"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Tiền đái tháo đường",
+    "tail_label": "RiskFactor",
+    "evidence": "Tiền đái tháo đường làm tăng nguy cơ tiến triển thành đái tháo đường típ 2.",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Tiêu chuẩn tiền đái tháo đường"
+  },
+  {
+    "head": "Tiền đái tháo đường",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Thừa cân/béo phì",
+    "tail_label": "RiskFactor",
+    "evidence": "Mục tiêu giảm ít nhất 7% cân nặng ban đầu.",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Can thiệp lối sống để dự phòng"
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "DIAGNOSED_BY",
+    "tail": "Glucose huyết tương lúc đói",
+    "tail_label": "Test",
+    "evidence": "FPG ≥ 126 mg/dL (7,0 mmol/L).",
+    "source_doc": "ada-2024-chan-doan",
+    "section": "Bốn tiêu chí chẩn đoán đái tháo đường",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "Glucose huyết tương lúc đói ≥ 126 mg/dL (hay 7 mmol/L)"
+      },
+      {
+        "doc": "ada-2024-sec02-diagnosis",
+        "text": "FPG ≥126 mg/dL (≥7.0 mmol/L)"
+      },
+      {
+        "doc": "qd-5904-byt-bkln-tram-y-te",
+        "text": "M0 ≥ 7,0mmol/L (hay ≥ 126 mg/dL)"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "DIAGNOSED_BY",
+    "tail": "HbA1c",
+    "tail_label": "Test",
+    "evidence": "HbA1c ≥ 6,5% (48 mmol/mol).",
+    "source_doc": "ada-2024-chan-doan",
+    "section": "Bốn tiêu chí chẩn đoán đái tháo đường",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "HbA1c ≥ 6,5% (48 mmol/mol)"
+      },
+      {
+        "doc": "ada-2024-sec02-diagnosis",
+        "text": "A1C ≥6.5% (≥48 mmol/mol)"
+      },
+      {
+        "doc": "qd-5904-byt-bkln-tram-y-te",
+        "text": "HbA1c ≥ 6,5% (hay ≥ 48mmol/mol)"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "DIAGNOSED_BY",
+    "tail": "Nghiệm pháp dung nạp glucose (OGTT)",
+    "tail_label": "Test",
+    "evidence": "Glucose 2 giờ sau OGTT 75 g ≥ 200 mg/dL.",
+    "source_doc": "ada-2024-chan-doan",
+    "section": "Bốn tiêu chí chẩn đoán đái tháo đường",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "≥ 200 mg/dL (hay 11,1 mmol/L)"
+      },
+      {
+        "doc": "ada-2024-sec02-diagnosis",
+        "text": "2-h PG ≥200 mg/dL (≥11.1 mmol/L) during OGTT"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "DIAGNOSED_BY",
+    "tail": "Glucose bất kỳ",
+    "tail_label": "Test",
+    "evidence": "Glucose bất kỳ ≥ 200 mg/dL kèm triệu chứng tăng đường huyết.",
+    "source_doc": "ada-2024-chan-doan",
+    "section": "Bốn tiêu chí chẩn đoán đái tháo đường"
+  },
+  {
+    "head": "Tiền đái tháo đường",
+    "head_label": "Disease",
+    "relation": "DIAGNOSED_BY",
+    "tail": "Glucose huyết tương lúc đói",
+    "tail_label": "Test",
+    "evidence": "FPG 100–125 mg/dL (5,6–6,9 mmol/L).",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Tiêu chuẩn tiền đái tháo đường",
+    "quotes": [
+      {
+        "doc": "vnras-qd-3087-byt-tien-dai-thao-duong",
+        "text": "Glucose huyết tương lúc đói từ 100 – 125 mg/dL (5,6 – 6,9 mmol/L)."
+      }
+    ]
+  },
+  {
+    "head": "Tiền đái tháo đường",
+    "head_label": "Disease",
+    "relation": "DIAGNOSED_BY",
+    "tail": "HbA1c",
+    "tail_label": "Test",
+    "evidence": "HbA1c 5,7–6,4%.",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Tiêu chuẩn tiền đái tháo đường",
+    "quotes": [
+      {
+        "doc": "vnras-qd-3087-byt-tien-dai-thao-duong",
+        "text": "HbA1c: 5,7 – 6,4%"
+      }
+    ]
+  },
+  {
+    "head": "Tiền đái tháo đường",
+    "head_label": "Disease",
+    "relation": "DIAGNOSED_BY",
+    "tail": "Nghiệm pháp dung nạp glucose (OGTT)",
+    "tail_label": "Test",
+    "evidence": "Glucose 2 giờ sau OGTT 140–199 mg/dL.",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Tiêu chuẩn tiền đái tháo đường",
+    "quotes": [
+      {
+        "doc": "vnras-qd-3087-byt-tien-dai-thao-duong",
+        "text": "Glucose huyết tương sau 2 giờ từ 140 – 199 mg/dL (7,8 – 11,0 mmol/L)"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "CAUSES",
+    "tail": "Bệnh võng mạc ĐTĐ",
+    "tail_label": "Complication",
+    "evidence": "Khám mắt giãn đồng tử hoặc chụp ảnh võng mạc ngay khi chẩn đoán.",
+    "source_doc": "bien-chung-tam-soat",
+    "section": "Bệnh võng mạc đái tháo đường",
+    "quotes": [
+      {
+        "doc": "longchau-benh-tieu-duong-tuyp-2",
+        "text": "Bệnh võng mạc, bệnh thận, bệnh lý thần kinh, đau thắt ngực và nhồi máu cơ tim, thiếu máu não thoáng qua và đột quỵ, bệnh động mạch ngoại biên."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "CAUSES",
+    "tail": "Bệnh thận ĐTĐ",
+    "tail_label": "Complication",
+    "evidence": "Đánh giá uACR và eGFR ít nhất mỗi năm.",
+    "source_doc": "bien-chung-tam-soat",
+    "section": "Bệnh thận đái tháo đường",
+    "quotes": [
+      {
+        "doc": "longchau-benh-tieu-duong-tuyp-2",
+        "text": "Bệnh võng mạc, bệnh thận, bệnh lý thần kinh, đau thắt ngực và nhồi máu cơ tim, thiếu máu não thoáng qua và đột quỵ, bệnh động mạch ngoại biên."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "CAUSES",
+    "tail": "Bệnh thần kinh ngoại biên",
+    "tail_label": "Complication",
+    "evidence": "Tầm soát bệnh thần kinh ngoại biên khi chẩn đoán và hằng năm.",
+    "source_doc": "bien-chung-tam-soat",
+    "section": "Bệnh thần kinh và bàn chân đái tháo đường",
+    "quotes": [
+      {
+        "doc": "longchau-benh-tieu-duong-tuyp-2",
+        "text": "Bệnh võng mạc, bệnh thận, bệnh lý thần kinh, đau thắt ngực và nhồi máu cơ tim, thiếu máu não thoáng qua và đột quỵ, bệnh động mạch ngoại biên."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "CAUSES",
+    "tail": "Bệnh tim mạch xơ vữa",
+    "tail_label": "Complication",
+    "evidence": "Bệnh tim mạch là nguyên nhân tử vong hàng đầu ở người đái tháo đường.",
+    "source_doc": "bien-chung-tam-soat",
+    "section": "Bệnh tim mạch xơ vữa",
+    "quotes": [
+      {
+        "doc": "longchau-benh-tieu-duong-tuyp-2",
+        "text": "Bệnh võng mạc, bệnh thận, bệnh lý thần kinh, đau thắt ngực và nhồi máu cơ tim, thiếu máu não thoáng qua và đột quỵ, bệnh động mạch ngoại biên."
+      }
+    ]
+  },
+  {
+    "head": "Bệnh võng mạc ĐTĐ",
+    "head_label": "Complication",
+    "relation": "SCREENED_BY",
+    "tail": "Soi đáy mắt / chụp võng mạc",
+    "tail_label": "Test",
+    "evidence": "Khám lại mỗi 1–2 năm nếu chưa có tổn thương; ít nhất mỗi năm nếu đã có.",
+    "source_doc": "bien-chung-tam-soat",
+    "section": "Bệnh võng mạc đái tháo đường",
+    "quotes": [
+      {
+        "doc": "kcb-so-tay-vong-mac-dtd-2023",
+        "text": "Đối với bệnh đái tháo đường típ 2, cần khám mắt càng sớm càng tốt, ngay sau khi chẩn đoán có bệnh đái tháo đường."
+      }
+    ]
+  },
+  {
+    "head": "Bệnh thận ĐTĐ",
+    "head_label": "Complication",
+    "relation": "SCREENED_BY",
+    "tail": "uACR và eGFR",
+    "tail_label": "Test",
+    "evidence": "Đánh giá tỷ số albumin/creatinin niệu và eGFR ít nhất mỗi năm.",
+    "source_doc": "bien-chung-tam-soat",
+    "section": "Bệnh thận đái tháo đường"
+  },
+  {
+    "head": "Bệnh thần kinh ngoại biên",
+    "head_label": "Complication",
+    "relation": "SCREENED_BY",
+    "tail": "Khám bàn chân (monofilament 10 g)",
+    "tail_label": "Test",
+    "evidence": "Khám bàn chân toàn diện ít nhất mỗi năm, gồm thử cảm giác bằng monofilament 10 g.",
+    "source_doc": "bien-chung-tam-soat",
+    "section": "Bệnh thần kinh và bàn chân đái tháo đường",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "cảm giác áp lực bằng sợi đơn (monofilament)"
+      }
+    ]
+  },
+  {
+    "head": "Bệnh tim mạch xơ vữa",
+    "head_label": "Complication",
+    "relation": "SCREENED_BY",
+    "tail": "Bộ mỡ máu và huyết áp",
+    "tail_label": "Test",
+    "evidence": "Đánh giá yếu tố nguy cơ tim mạch ít nhất mỗi năm.",
+    "source_doc": "bien-chung-tam-soat",
+    "section": "Bệnh tim mạch xơ vữa"
+  },
+  {
+    "head": "Tăng huyết áp",
+    "head_label": "RiskFactor",
+    "relation": "CAUSES",
+    "tail": "Bệnh tim mạch xơ vữa",
+    "tail_label": "Complication",
+    "evidence": "Huyết áp mục tiêu < 130/80 mmHg ở người đái tháo đường.",
+    "source_doc": "ada-2024-muc-tieu",
+    "section": "Mục tiêu huyết áp"
+  },
+  {
+    "head": "Rối loạn lipid máu",
+    "head_label": "RiskFactor",
+    "relation": "TREATED_BY",
+    "tail": "Statin",
+    "tail_label": "Drug",
+    "evidence": "Người 40–75 tuổi không có bệnh tim mạch xơ vữa: statin cường độ trung bình.",
+    "source_doc": "ada-2024-muc-tieu",
+    "section": "Lipid máu và statin",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "cần được điều trị statin cường độ trung bình"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Thay đổi lối sống",
+    "tail_label": "Intervention",
+    "evidence": "Ít nhất 150 phút mỗi tuần hoạt động thể lực; giảm ≥ 5% cân nặng.",
+    "source_doc": "loi-song-dinh-duong",
+    "section": "Vận động thể lực"
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Metformin",
+    "tail_label": "Drug",
+    "evidence": "Metformin là thuốc nền tảng khi khởi trị.",
+    "source_doc": "dieu-tri-thuoc",
+    "section": "Metformin",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "Metformin là thuốc lựa chọn đầu tay"
+      },
+      {
+        "doc": "vinmec-phac-do-dtd-tip-2",
+        "text": "Đây là nhóm thuốc được sử dụng rộng rãi nhất hiện nay."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Insulin",
+    "tail_label": "Drug",
+    "evidence": "Cân nhắc insulin khi HbA1c > 10%, glucose ≥ 300 mg/dL hoặc có dị hóa.",
+    "source_doc": "dieu-tri-thuoc",
+    "section": "Insulin",
+    "quotes": [
+      {
+        "doc": "vinmec-phac-do-dtd-tip-2",
+        "text": "Có thể chỉ định insulin ngay từ lần khám đầu tiên nếu HbA1C > 9.0%"
+      }
+    ]
+  },
+  {
+    "head": "Bệnh tim mạch xơ vữa",
+    "head_label": "Complication",
+    "relation": "TREATED_BY",
+    "tail": "Đồng vận GLP-1",
+    "tail_label": "Drug",
+    "evidence": "Dùng GLP-1 RA có lợi ích tim mạch, độc lập với HbA1c.",
+    "source_doc": "dieu-tri-thuoc",
+    "section": "Thuốc bảo vệ tim mạch và thận"
+  },
+  {
+    "head": "Bệnh tim mạch xơ vữa",
+    "head_label": "Complication",
+    "relation": "TREATED_BY",
+    "tail": "Ức chế SGLT2",
+    "tail_label": "Drug",
+    "evidence": "Dùng ức chế SGLT2 có lợi ích tim mạch đã chứng minh.",
+    "source_doc": "dieu-tri-thuoc",
+    "section": "Thuốc bảo vệ tim mạch và thận"
+  },
+  {
+    "head": "Bệnh thận ĐTĐ",
+    "head_label": "Complication",
+    "relation": "TREATED_BY",
+    "tail": "Ức chế SGLT2",
+    "tail_label": "Drug",
+    "evidence": "Ức chế SGLT2 giảm tiến triển bệnh thận mạn (eGFR 20–60 hoặc có albumin niệu).",
+    "source_doc": "dieu-tri-thuoc",
+    "section": "Thuốc bảo vệ tim mạch và thận",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "Ức chế SGLT-2 được chỉ định là thuốc hàng thứ nhì khi có tỷ số A/C > 30 mg/g"
+      }
+    ]
+  },
+  {
+    "head": "Metformin",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Suy thận nặng (eGFR < 30)",
+    "tail_label": "Disease",
+    "evidence": "Chống chỉ định khi eGFR < 30; không khởi trị khi eGFR 30–45.",
+    "source_doc": "dieu-tri-thuoc",
+    "section": "Metformin",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "Metformin là thuốc lựa chọn đầu tay trừ khi có chống chỉ định (eGFR < 30mL/ph/1,73m2 da)"
+      }
+    ]
+  },
+  {
+    "head": "Insulin",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Hạ đường huyết",
+    "tail_label": "Complication",
+    "evidence": "Insulin có nguy cơ hạ đường huyết, cần tự theo dõi đường huyết.",
+    "source_doc": "dieu-tri-thuoc",
+    "section": "Insulin"
+  },
+  {
+    "head": "Tiền đái tháo đường",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Thay đổi lối sống",
+    "tail_label": "Intervention",
+    "evidence": "Chương trình DPP: giảm ≥ 7% cân nặng, vận động 150 phút/tuần.",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Can thiệp lối sống để dự phòng"
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "PREVENTED_BY",
+    "tail": "Giảm ≥ 7% cân nặng",
+    "tail_label": "Intervention",
+    "evidence": "Can thiệp lối sống trong DPP giảm khoảng 58% tỷ lệ mới mắc sau 3 năm.",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Can thiệp lối sống để dự phòng"
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "PREVENTED_BY",
+    "tail": "Vận động 150 phút/tuần",
+    "tail_label": "Intervention",
+    "evidence": "Hoạt động thể lực cường độ trung bình tối thiểu 150 phút mỗi tuần.",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Can thiệp lối sống để dự phòng",
+    "quotes": [
+      {
+        "doc": "qd-5481-byt-2020",
+        "text": "đi bộ tổng cộng 150 phút mỗi tuần"
+      }
+    ]
+  },
+  {
+    "head": "Tiền đái tháo đường",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Metformin",
+    "tail_label": "Drug",
+    "evidence": "Cân nhắc metformin ở người 25–59 tuổi có BMI ≥ 35, FPG ≥ 110 hoặc HbA1c ≥ 6,0%.",
+    "source_doc": "ada-2024-tien-dtd",
+    "section": "Metformin trong tiền đái tháo đường",
+    "quotes": [
+      {
+        "doc": "vnras-qd-3087-byt-tien-dai-thao-duong",
+        "text": "Metformin là nhóm thuốc chính được chỉ định điều trị tiền ĐTĐ"
+      },
+      {
+        "doc": "pharmacity-hoat-chat-metformin",
+        "text": "Ngăn ngừa hoặc làm chậm tiến triển từ tiền tiểu đường sang tiểu đường type 2 toàn phát"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Metformin (Glucophage 500mg/850mg)",
+    "tail_label": "Drug",
+    "evidence": "đặc biệt ở bệnh nhân quá cân khi chế độ ăn và tập thể dục đơn thuần không đạt được hiệu quả trong kiểm soát đường huyết",
+    "source_doc": "longchau-glucophage-500mg-metformin",
+    "quotes": [
+      {
+        "doc": "longchau-glucophage-500mg-metformin",
+        "text": "đặc biệt ở bệnh nhân quá cân khi chế độ ăn và tập thể dục đơn thuần không đạt được hiệu quả trong kiểm soát đường huyết"
+      },
+      {
+        "doc": "vinmec-phac-do-dtd-tip-2",
+        "text": "Hàm lượng thuốc viên có các loại bao gồm: 500mg, 850mg, 1000mg"
+      },
+      {
+        "doc": "longchau-cac-nhom-thuoc-tieu-duong",
+        "text": "Thuốc tăng độ nhạy cảm với insulin bao gồm 2 nhóm chính, Metformin"
+      }
+    ]
+  },
+  {
+    "head": "Metformin (Glucophage 500mg/850mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Suy thận nặng (eGFR < 30)",
+    "tail_label": "Disease",
+    "evidence": "Suy thận nặng (độ lọc cầu thận ước lượng (eGFR) < 30 mL/phút/1,73 m2)",
+    "source_doc": "longchau-glucophage-500mg-metformin",
+    "quotes": [
+      {
+        "doc": "longchau-glucophage-500mg-metformin",
+        "text": "Suy thận nặng (độ lọc cầu thận ước lượng (eGFR) < 30 mL/phút/1,73 m2)"
+      }
+    ]
+  },
+  {
+    "head": "Metformin (Glucophage 500mg/850mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Suy gan",
+    "tail_label": "Disease",
+    "evidence": "Suy gan, nhiễm độc rượu cấp tính, nghiện rượu.",
+    "source_doc": "longchau-glucophage-500mg-metformin",
+    "quotes": [
+      {
+        "doc": "longchau-glucophage-500mg-metformin",
+        "text": "Suy gan, nhiễm độc rượu cấp tính, nghiện rượu."
+      }
+    ]
+  },
+  {
+    "head": "Metformin (Glucophage 500mg/850mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Suy tim",
+    "tail_label": "Disease",
+    "evidence": "Suy tim mất bù, suy hô hấp, nhồi máu cơ tim gần đây, sốc.",
+    "source_doc": "longchau-glucophage-500mg-metformin",
+    "quotes": [
+      {
+        "doc": "longchau-glucophage-500mg-metformin",
+        "text": "Suy tim mất bù, suy hô hấp, nhồi máu cơ tim gần đây, sốc."
+      }
+    ]
+  },
+  {
+    "head": "Metformin (Glucophage 500mg/850mg)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Nhiễm toan acid lactic",
+    "tail_label": "Complication",
+    "evidence": "Nhiễm acid lactic (xem mục Thận trọng khi sử dụng).",
+    "source_doc": "longchau-glucophage-500mg-metformin",
+    "quotes": [
+      {
+        "doc": "longchau-glucophage-500mg-metformin",
+        "text": "Nhiễm acid lactic (xem mục Thận trọng khi sử dụng)."
+      }
+    ]
+  },
+  {
+    "head": "Metformin (Glucophage 500mg/850mg)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Thiếu vitamin B12",
+    "tail_label": "Complication",
+    "evidence": "Giảm hấp thu vitamin B12 kèm theo sự giảm nồng độ trong huyết thanh khi dùng metformin lâu dài.",
+    "source_doc": "longchau-glucophage-500mg-metformin",
+    "quotes": [
+      {
+        "doc": "longchau-glucophage-500mg-metformin",
+        "text": "Giảm hấp thu vitamin B12 kèm theo sự giảm nồng độ trong huyết thanh khi dùng metformin lâu dài."
+      }
+    ]
+  },
+  {
+    "head": "Metformin (Glucophage 500mg/850mg)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Rối loạn tiêu hóa",
+    "tail_label": "Complication",
+    "evidence": "Các rối loạn hệ tiêu hóa như buồn nôn, nôn, tiêu chảy, đau bụng và chán ăn.",
+    "source_doc": "longchau-glucophage-500mg-metformin",
+    "quotes": [
+      {
+        "doc": "longchau-glucophage-500mg-metformin",
+        "text": "Các rối loạn hệ tiêu hóa như buồn nôn, nôn, tiêu chảy, đau bụng và chán ăn."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Dapagliflozin (Forxiga 10mg)",
+    "tail_label": "Drug",
+    "evidence": "Forxiga được chỉ định như là liệu pháp bổ sung vào chế độ ăn kiêng và tập thể dục để điều trị cho bệnh nhân trưởng thành bị đái tháo đường týp 2",
+    "source_doc": "longchau-forxiga-10mg-dapagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-forxiga-10mg-dapagliflozin",
+        "text": "Forxiga được chỉ định như là liệu pháp bổ sung vào chế độ ăn kiêng và tập thể dục để điều trị cho bệnh nhân trưởng thành bị đái tháo đường týp 2"
+      },
+      {
+        "doc": "longchau-cac-nhom-thuoc-tieu-duong",
+        "text": "Nhóm thuốc ức chế SGLT2 làm giảm khả năng ống thận tái hấp thu glucose"
+      }
+    ]
+  },
+  {
+    "head": "Bệnh tim mạch xơ vữa",
+    "head_label": "Complication",
+    "relation": "TREATED_BY",
+    "tail": "Dapagliflozin (Forxiga 10mg)",
+    "tail_label": "Drug",
+    "evidence": "Forxiga được chỉ định để làm giảm nguy cơ nhập viện do suy tim ở bệnh nhân trưởng thành bị đái tháo đường týp 2 và hoặc có tiền sử bệnh lý tim mạch hoặc nhiều yếu tố nguy cơ tim mạch.",
+    "source_doc": "longchau-forxiga-10mg-dapagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-forxiga-10mg-dapagliflozin",
+        "text": "Forxiga được chỉ định để làm giảm nguy cơ nhập viện do suy tim ở bệnh nhân trưởng thành bị đái tháo đường týp 2 và hoặc có tiền sử bệnh lý tim mạch hoặc nhiều yếu tố nguy cơ tim mạch."
+      }
+    ]
+  },
+  {
+    "head": "Suy tim",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Dapagliflozin (Forxiga 10mg)",
+    "tail_label": "Drug",
+    "evidence": "Forxiga được chỉ định để làm giảm nguy cơ tử vong tim mạch, nhập viện do suy tim và khám cấp cứu do suy tim ở bệnh nhân trưởng thành bị suy tim.",
+    "source_doc": "longchau-forxiga-10mg-dapagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-forxiga-10mg-dapagliflozin",
+        "text": "Forxiga được chỉ định để làm giảm nguy cơ tử vong tim mạch, nhập viện do suy tim và khám cấp cứu do suy tim ở bệnh nhân trưởng thành bị suy tim."
+      }
+    ]
+  },
+  {
+    "head": "Bệnh thận mạn",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Dapagliflozin (Forxiga 10mg)",
+    "tail_label": "Drug",
+    "evidence": "Forxiga được chỉ định để làm giảm nguy cơ suy giảm eGFR kéo dài, bệnh thận giai đoạn cuối",
+    "source_doc": "longchau-forxiga-10mg-dapagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-forxiga-10mg-dapagliflozin",
+        "text": "Forxiga được chỉ định để làm giảm nguy cơ suy giảm eGFR kéo dài, bệnh thận giai đoạn cuối"
+      }
+    ]
+  },
+  {
+    "head": "Dapagliflozin (Forxiga 10mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Đang lọc máu (chạy thận nhân tạo)",
+    "tail_label": "Disease",
+    "evidence": "Đang lọc máu Chống chỉ định.",
+    "source_doc": "longchau-forxiga-10mg-dapagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-forxiga-10mg-dapagliflozin",
+        "text": "Đang lọc máu Chống chỉ định."
+      }
+    ]
+  },
+  {
+    "head": "Dapagliflozin (Forxiga 10mg)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Nhiễm trùng sinh dục – tiết niệu",
+    "tail_label": "Complication",
+    "evidence": "Phản ứng ngoại ý thường gặp nhất được báo cáo trong các nghiên cứu lâm sàng là nhiễm trùng đường sinh dục.",
+    "source_doc": "longchau-forxiga-10mg-dapagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-forxiga-10mg-dapagliflozin",
+        "text": "Phản ứng ngoại ý thường gặp nhất được báo cáo trong các nghiên cứu lâm sàng là nhiễm trùng đường sinh dục."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Empagliflozin (Jardiance 25mg)",
+    "tail_label": "Drug",
+    "evidence": "Chỉ định trong điều trị đái tháo đường tuýp 2 ở người trưởng thành nhằm cải thiện khả năng kiểm soát đường huyết",
+    "source_doc": "longchau-jardiance-25mg-empagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-jardiance-25mg-empagliflozin",
+        "text": "Chỉ định trong điều trị đái tháo đường tuýp 2 ở người trưởng thành nhằm cải thiện khả năng kiểm soát đường huyết"
+      }
+    ]
+  },
+  {
+    "head": "Bệnh tim mạch xơ vữa",
+    "head_label": "Complication",
+    "relation": "TREATED_BY",
+    "tail": "Empagliflozin (Jardiance 25mg)",
+    "tail_label": "Drug",
+    "evidence": "Chỉ định làm giảm nguy cơ tử vong tim mạch ở bệnh nhân trưởng thành đái tháo đường tuýp 2 và có sẵn bệnh lý tim mạch.",
+    "source_doc": "longchau-jardiance-25mg-empagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-jardiance-25mg-empagliflozin",
+        "text": "Chỉ định làm giảm nguy cơ tử vong tim mạch ở bệnh nhân trưởng thành đái tháo đường tuýp 2 và có sẵn bệnh lý tim mạch."
+      }
+    ]
+  },
+  {
+    "head": "Empagliflozin (Jardiance 25mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Suy thận nặng (eGFR < 30)",
+    "tail_label": "Disease",
+    "evidence": "chống chỉ định ở bệnh nhân có eGFR dưới 30ml/phút/1,73m2",
+    "source_doc": "longchau-jardiance-25mg-empagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-jardiance-25mg-empagliflozin",
+        "text": "chống chỉ định ở bệnh nhân có eGFR dưới 30ml/phút/1,73m2"
+      }
+    ]
+  },
+  {
+    "head": "Empagliflozin (Jardiance 25mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Đái tháo đường típ 1",
+    "tail_label": "Disease",
+    "evidence": "Bệnh nhân đái tháo đường típ 1.",
+    "source_doc": "longchau-jardiance-25mg-empagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-jardiance-25mg-empagliflozin",
+        "text": "Bệnh nhân đái tháo đường típ 1."
+      }
+    ]
+  },
+  {
+    "head": "Empagliflozin (Jardiance 25mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Đang lọc máu (chạy thận nhân tạo)",
+    "tail_label": "Disease",
+    "evidence": "Bệnh nhân suy gan nặng hoặc bệnh nhân chạy thận nhân tạo.",
+    "source_doc": "longchau-jardiance-25mg-empagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-jardiance-25mg-empagliflozin",
+        "text": "Bệnh nhân suy gan nặng hoặc bệnh nhân chạy thận nhân tạo."
+      }
+    ]
+  },
+  {
+    "head": "Empagliflozin (Jardiance 25mg)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Nhiễm trùng sinh dục – tiết niệu",
+    "tail_label": "Complication",
+    "evidence": "Nấm âm đạo, viêm âm hộ và âm đạo, viêm quy đầu và các loại nhiễm khuẩn đường sinh dục khác, nhiễm khuẩn đường tiết niệu.",
+    "source_doc": "longchau-jardiance-25mg-empagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-jardiance-25mg-empagliflozin",
+        "text": "Nấm âm đạo, viêm âm hộ và âm đạo, viêm quy đầu và các loại nhiễm khuẩn đường sinh dục khác, nhiễm khuẩn đường tiết niệu."
+      }
+    ]
+  },
+  {
+    "head": "Empagliflozin (Jardiance 25mg)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Nhiễm toan ceton",
+    "tail_label": "Complication",
+    "evidence": "Rối loạn chuyển hoá và dinh dưỡng: Đái tháo đường toan xê tôn.",
+    "source_doc": "longchau-jardiance-25mg-empagliflozin",
+    "quotes": [
+      {
+        "doc": "longchau-jardiance-25mg-empagliflozin",
+        "text": "Rối loạn chuyển hoá và dinh dưỡng: Đái tháo đường toan xê tôn."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Sitagliptin (Januvia 100mg)",
+    "tail_label": "Drug",
+    "evidence": "giúp làm giảm nồng độ đường trong máu ở bệnh nhân người lớn bị bệnh đái tháo đường týp 2",
+    "source_doc": "longchau-januvia-100mg-sitagliptin",
+    "quotes": [
+      {
+        "doc": "longchau-januvia-100mg-sitagliptin",
+        "text": "giúp làm giảm nồng độ đường trong máu ở bệnh nhân người lớn bị bệnh đái tháo đường týp 2"
+      }
+    ]
+  },
+  {
+    "head": "Sitagliptin (Januvia 100mg)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Viêm tụy",
+    "tail_label": "Complication",
+    "evidence": "vì đây có thể là dấu hiệu của viêm tụy",
+    "source_doc": "longchau-januvia-100mg-sitagliptin",
+    "quotes": [
+      {
+        "doc": "longchau-januvia-100mg-sitagliptin",
+        "text": "vì đây có thể là dấu hiệu của viêm tụy"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Linagliptin (Trajenta 5mg)",
+    "tail_label": "Drug",
+    "evidence": "Thuốc Trajenta 5 mg được chỉ định dùng để điều trị đái tháo đường tuýp 2 (T2DM) ở bệnh nhân trưởng thành nhằm cải thiện kiểm soát đường huyết",
+    "source_doc": "longchau-trajenta-5mg-linagliptin",
+    "quotes": [
+      {
+        "doc": "longchau-trajenta-5mg-linagliptin",
+        "text": "Thuốc Trajenta 5 mg được chỉ định dùng để điều trị đái tháo đường tuýp 2 (T2DM) ở bệnh nhân trưởng thành nhằm cải thiện kiểm soát đường huyết"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Insulin Glargine (Lantus SoloStar)",
+    "tail_label": "Drug",
+    "evidence": "Bút tiêm Lantus Solostar dùng trong điều trị bệnh tiểu đường ở người lớn, thiếu niên và trẻ em từ 6 tuổi trở lên.",
+    "source_doc": "longchau-lantus-solostar-insulin-glargine",
+    "quotes": [
+      {
+        "doc": "longchau-lantus-solostar-insulin-glargine",
+        "text": "Bút tiêm Lantus Solostar dùng trong điều trị bệnh tiểu đường ở người lớn, thiếu niên và trẻ em từ 6 tuổi trở lên."
+      }
+    ]
+  },
+  {
+    "head": "Insulin Glargine (Lantus SoloStar)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Hạ đường huyết",
+    "tail_label": "Complication",
+    "evidence": "Chuyển hoá: Hạ đường huyết.",
+    "source_doc": "longchau-lantus-solostar-insulin-glargine",
+    "quotes": [
+      {
+        "doc": "longchau-lantus-solostar-insulin-glargine",
+        "text": "Chuyển hoá: Hạ đường huyết."
+      }
+    ]
+  },
+  {
+    "head": "Insulin Glargine (Lantus SoloStar)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Loạn dưỡng mỡ chỗ tiêm",
+    "tail_label": "Complication",
+    "evidence": "Da và mô dưới da: Loạn dưỡng mỡ, phản ứng da và dị ứng.",
+    "source_doc": "longchau-lantus-solostar-insulin-glargine",
+    "quotes": [
+      {
+        "doc": "longchau-lantus-solostar-insulin-glargine",
+        "text": "Da và mô dưới da: Loạn dưỡng mỡ, phản ứng da và dị ứng."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Gliclazide MR (Diamicron MR 60mg)",
+    "tail_label": "Drug",
+    "evidence": "Thuốc dùng để điều trị đái tháo đường không phụ thuộc insulin ở người lớn (đái tháo đường tuýp 2), khi chế độ dinh dưỡng, thể dục và giảm cân đơn thuần không đủ để kiểm soát đường huyết.",
+    "source_doc": "longchau-diamicron-mr-60mg-gliclazide",
+    "quotes": [
+      {
+        "doc": "longchau-diamicron-mr-60mg-gliclazide",
+        "text": "Thuốc dùng để điều trị đái tháo đường không phụ thuộc insulin ở người lớn (đái tháo đường tuýp 2), khi chế độ dinh dưỡng, thể dục và giảm cân đơn thuần không đủ để kiểm soát đường huyết."
+      }
+    ]
+  },
+  {
+    "head": "Gliclazide MR (Diamicron MR 60mg)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Hạ đường huyết",
+    "tail_label": "Complication",
+    "evidence": "Tác dụng phụ hay gặp nhất khi điều trị Diamicron là hạ đường huyết.",
+    "source_doc": "longchau-diamicron-mr-60mg-gliclazide",
+    "quotes": [
+      {
+        "doc": "longchau-diamicron-mr-60mg-gliclazide",
+        "text": "Tác dụng phụ hay gặp nhất khi điều trị Diamicron là hạ đường huyết."
+      }
+    ]
+  },
+  {
+    "head": "Gliclazide MR (Diamicron MR 60mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Suy thận nặng (eGFR < 30)",
+    "tail_label": "Disease",
+    "evidence": "Bạn có bệnh thận hoặc gan nặng.",
+    "source_doc": "longchau-diamicron-mr-60mg-gliclazide",
+    "quotes": [
+      {
+        "doc": "longchau-diamicron-mr-60mg-gliclazide",
+        "text": "Bạn có bệnh thận hoặc gan nặng."
+      }
+    ]
+  },
+  {
+    "head": "Gliclazide MR (Diamicron MR 60mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Suy gan",
+    "tail_label": "Disease",
+    "evidence": "Bạn có bệnh thận hoặc gan nặng.",
+    "source_doc": "longchau-diamicron-mr-60mg-gliclazide",
+    "quotes": [
+      {
+        "doc": "longchau-diamicron-mr-60mg-gliclazide",
+        "text": "Bạn có bệnh thận hoặc gan nặng."
+      }
+    ]
+  },
+  {
+    "head": "Gliclazide MR (Diamicron MR 60mg)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Đái tháo đường típ 1",
+    "tail_label": "Disease",
+    "evidence": "Bạn mắc bệnh đái tháo đường phụ thuộc insulin (typ 1).",
+    "source_doc": "longchau-diamicron-mr-60mg-gliclazide",
+    "quotes": [
+      {
+        "doc": "longchau-diamicron-mr-60mg-gliclazide",
+        "text": "Bạn mắc bệnh đái tháo đường phụ thuộc insulin (typ 1)."
+      }
+    ]
+  },
+  {
+    "head": "Thừa cân/béo phì",
+    "head_label": "RiskFactor",
+    "relation": "TREATED_BY",
+    "tail": "Metformin",
+    "tail_label": "Drug",
+    "evidence": "Metformin còn là thuốc được khuyến cáo lựa chọn dùng điều trị người đái tháo đường thừa cân, béo phì",
+    "source_doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+    "quotes": [
+      {
+        "doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+        "text": "Metformin còn là thuốc được khuyến cáo lựa chọn dùng điều trị người đái tháo đường thừa cân, béo phì"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Pioglitazone (nhóm TZD)",
+    "tail_label": "Drug",
+    "evidence": "Tên thuốc: Pioglitazone 15 mmg, 30 mg.",
+    "source_doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+    "quotes": [
+      {
+        "doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+        "text": "Tên thuốc: Pioglitazone 15 mmg, 30 mg."
+      },
+      {
+        "doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+        "text": "Chỉ định: Điều trị kết hợp với sulfonylurea hoặc metformin hoặc insulin."
+      }
+    ]
+  },
+  {
+    "head": "Pioglitazone (nhóm TZD)",
+    "head_label": "Drug",
+    "relation": "CONTRAINDICATED_IN",
+    "tail": "Suy tim",
+    "tail_label": "Disease",
+    "evidence": "bệnh gan (enzyme ALT > 2,5 lần giới hạn cao của bình thường), suy tim.",
+    "source_doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+    "quotes": [
+      {
+        "doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+        "text": "bệnh gan (enzyme ALT > 2,5 lần giới hạn cao của bình thường), suy tim."
+      }
+    ]
+  },
+  {
+    "head": "Pioglitazone (nhóm TZD)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Tăng cân",
+    "tail_label": "Complication",
+    "evidence": "Tác dụng phụ: tăng cân.",
+    "source_doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+    "quotes": [
+      {
+        "doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+        "text": "Tác dụng phụ: tăng cân."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Nhóm Glinide (Nateglinid, Repaglinid)",
+    "tail_label": "Drug",
+    "evidence": "Nhóm Glinides (Nateglinid, Repaglinid):",
+    "source_doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+    "quotes": [
+      {
+        "doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+        "text": "Nhóm Glinides (Nateglinid, Repaglinid):"
+      },
+      {
+        "doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+        "text": "Chỉ định: Tăng đường huyết sau ăn."
+      }
+    ]
+  },
+  {
+    "head": "Nhóm Glinide (Nateglinid, Repaglinid)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Hạ đường huyết",
+    "tail_label": "Complication",
+    "evidence": "Cách dùng: Uống 15 phút trước bữa ăn. Tác dụng phụ: Hạ đường huyết",
+    "source_doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+    "quotes": [
+      {
+        "doc": "vinmec-thuoc-dieu-tri-dai-thao-duong-type-2",
+        "text": "Cách dùng: Uống 15 phút trước bữa ăn. Tác dụng phụ: Hạ đường huyết"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường thai kỳ",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Insulin",
+    "tail_label": "Drug",
+    "evidence": "Người đái tháo đường mang thai hoặc đái tháo đường thai kỳ.",
+    "source_doc": "vinmec-cac-loai-insulin-va-cach-dung",
+    "quotes": [
+      {
+        "doc": "vinmec-cac-loai-insulin-va-cach-dung",
+        "text": "Người đái tháo đường mang thai hoặc đái tháo đường thai kỳ."
+      }
+    ]
+  },
+  {
+    "head": "Insulin",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Hạ đường huyết",
+    "tail_label": "Complication",
+    "evidence": "nếu dùng quá liều thì insulin có thể gây hạ đường huyết",
+    "source_doc": "vinmec-cac-nhom-thuoc-dieu-tri-dai-thao-duong",
+    "quotes": [
+      {
+        "doc": "vinmec-cac-nhom-thuoc-dieu-tri-dai-thao-duong",
+        "text": "nếu dùng quá liều thì insulin có thể gây hạ đường huyết"
+      }
+    ]
+  },
+  {
+    "head": "Insulin",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Loạn dưỡng mỡ chỗ tiêm",
+    "tail_label": "Complication",
+    "evidence": "loạn dưỡng mỡ tại chỗ tiêm insulin",
+    "source_doc": "vinmec-cac-nhom-thuoc-dieu-tri-dai-thao-duong",
+    "quotes": [
+      {
+        "doc": "vinmec-cac-nhom-thuoc-dieu-tri-dai-thao-duong",
+        "text": "loạn dưỡng mỡ tại chỗ tiêm insulin"
+      }
+    ]
+  },
+  {
+    "head": "Tiền đái tháo đường",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Vận động 150 phút/tuần",
+    "tail_label": "Intervention",
+    "evidence": "tương đương với mức độ tập luyện cường độ trung bình 150 phút/tuần như đi bộ nhanh",
+    "source_doc": "vnras-qd-3087-byt-tien-dai-thao-duong",
+    "quotes": [
+      {
+        "doc": "vnras-qd-3087-byt-tien-dai-thao-duong",
+        "text": "tương đương với mức độ tập luyện cường độ trung bình 150 phút/tuần như đi bộ nhanh"
+      }
+    ]
+  },
+  {
+    "head": "Metformin",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Thiếu vitamin B12",
+    "tail_label": "Complication",
+    "evidence": "Chú ý tình trạng thiếu Vitamin B12 ở người dùng Metformin kéo dài",
+    "source_doc": "vnras-qd-3087-byt-tien-dai-thao-duong",
+    "quotes": [
+      {
+        "doc": "vnras-qd-3087-byt-tien-dai-thao-duong",
+        "text": "Chú ý tình trạng thiếu Vitamin B12 ở người dùng Metformin kéo dài"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường thai kỳ",
+    "head_label": "Disease",
+    "relation": "SCREENED_BY",
+    "tail": "Nghiệm pháp dung nạp glucose (OGTT)",
+    "tail_label": "Test",
+    "evidence": "Nghiệm pháp dung nạp glucose (2 chỉ số đường huyết đói và 2 giờ sau uống 75gram glucose",
+    "source_doc": "qd-1470-byt-2024-dtd-thai-ky",
+    "quotes": [
+      {
+        "doc": "qd-1470-byt-2024-dtd-thai-ky",
+        "text": "Nghiệm pháp dung nạp glucose (2 chỉ số đường huyết đói và 2 giờ sau uống 75gram glucose"
+      },
+      {
+        "doc": "qd-1470-byt-2024-dtd-thai-ky",
+        "text": "Hẹn xét nghiệm sàng lọc ở tuần 24-28 tuần."
+      }
+    ]
+  },
+  {
+    "head": "Bệnh võng mạc ĐTĐ",
+    "head_label": "Complication",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Tăng huyết áp",
+    "tail_label": "RiskFactor",
+    "evidence": "Các bệnh lý đi kèm: tăng huyết áp, rối loạn mỡ máu, bệnh thận mạn, thiếu máu…",
+    "source_doc": "kcb-so-tay-vong-mac-dtd-2023",
+    "quotes": [
+      {
+        "doc": "kcb-so-tay-vong-mac-dtd-2023",
+        "text": "Các bệnh lý đi kèm: tăng huyết áp, rối loạn mỡ máu, bệnh thận mạn, thiếu máu…"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Tiền sử ĐTĐ thai kỳ",
+    "tail_label": "RiskFactor",
+    "evidence": "Tiền sử đái tháo đường thai kỳ hoặc sinh con nặng hơn 4,0 kg.",
+    "source_doc": "kcb-so-tay-vong-mac-dtd-2023",
+    "quotes": [
+      {
+        "doc": "kcb-so-tay-vong-mac-dtd-2023",
+        "text": "Tiền sử đái tháo đường thai kỳ hoặc sinh con nặng hơn 4,0 kg."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Hội chứng buồng trứng đa nang",
+    "tail_label": "RiskFactor",
+    "evidence": "Hội chứng buồng trứng đa nang ở phụ nữ.",
+    "source_doc": "kcb-so-tay-vong-mac-dtd-2023",
+    "quotes": [
+      {
+        "doc": "kcb-so-tay-vong-mac-dtd-2023",
+        "text": "Hội chứng buồng trứng đa nang ở phụ nữ."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Vận động 150 phút/tuần",
+    "tail_label": "Intervention",
+    "evidence": "Mục tiêu nhắm tới tập luyện trung bình 30 phút mỗi ngày với 1-2 ngày nghỉ mỗi tuần để phục hồi.",
+    "source_doc": "hcdc-cam-nang-kiem-soat-dtd-tai-nha",
+    "quotes": [
+      {
+        "doc": "hcdc-cam-nang-kiem-soat-dtd-tai-nha",
+        "text": "Mục tiêu nhắm tới tập luyện trung bình 30 phút mỗi ngày với 1-2 ngày nghỉ mỗi tuần để phục hồi."
+      }
+    ]
+  },
+  {
+    "head": "Ức chế alpha-glucosidase (Acarbose)",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Rối loạn tiêu hóa",
+    "tail_label": "Complication",
+    "evidence": "Một số tác dụng phụ có thể gặp bao gồm đầy hơi, chướng bụng do ảnh hưởng đến quá trình tiêu hóa tinh bột.",
+    "source_doc": "pharmacity-cac-loai-thuoc-dieu-tri-tieu-duong-tuyp-2",
+    "quotes": [
+      {
+        "doc": "pharmacity-cac-loai-thuoc-dieu-tri-tieu-duong-tuyp-2",
+        "text": "Một số tác dụng phụ có thể gặp bao gồm đầy hơi, chướng bụng do ảnh hưởng đến quá trình tiêu hóa tinh bột."
+      }
+    ]
+  },
+  {
+    "head": "Thừa cân/béo phì",
+    "head_label": "RiskFactor",
+    "relation": "TREATED_BY",
+    "tail": "Đồng vận GLP-1",
+    "tail_label": "Drug",
+    "evidence": "việc sử dụng nhóm đồng vận GLP-1 có thể góp phần hỗ trợ kiểm soát cân nặng, đặc biệt ở những người thừa cân hoặc béo phì",
+    "source_doc": "pharmacity-cac-loai-thuoc-dieu-tri-tieu-duong-tuyp-2",
+    "quotes": [
+      {
+        "doc": "pharmacity-cac-loai-thuoc-dieu-tri-tieu-duong-tuyp-2",
+        "text": "việc sử dụng nhóm đồng vận GLP-1 có thể góp phần hỗ trợ kiểm soát cân nặng, đặc biệt ở những người thừa cân hoặc béo phì"
+      }
+    ]
+  },
+  {
+    "head": "Metformin",
+    "head_label": "Drug",
+    "relation": "CAUSES",
+    "tail": "Nhiễm toan acid lactic",
+    "tail_label": "Complication",
+    "evidence": "Uống rượu khi đang dùng Metformin làm tăng đáng kể nguy cơ nhiễm toan lactic",
+    "source_doc": "pharmacity-hoat-chat-metformin",
+    "quotes": [
+      {
+        "doc": "pharmacity-hoat-chat-metformin",
+        "text": "Uống rượu khi đang dùng Metformin làm tăng đáng kể nguy cơ nhiễm toan lactic"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Chế độ ăn giàu chất xơ, kiểm soát carbohydrate",
+    "tail_label": "Intervention",
+    "evidence": "Người bệnh nên kiểm soát khẩu phần carbohydrate, ưu tiên thực phẩm giàu chất xơ, lựa chọn nguồn đạm và chất béo phù hợp, đồng thời duy trì thời gian ăn tương đối ổn định.",
+    "source_doc": "tamanh-nguoi-bi-tieu-duong-tuyp-2-nen-an-gi",
+    "quotes": [
+      {
+        "doc": "tamanh-nguoi-bi-tieu-duong-tuyp-2-nen-an-gi",
+        "text": "Người bệnh nên kiểm soát khẩu phần carbohydrate, ưu tiên thực phẩm giàu chất xơ, lựa chọn nguồn đạm và chất béo phù hợp, đồng thời duy trì thời gian ăn tương đối ổn định."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "CAUSES",
+    "tail": "Nhiễm toan ceton",
+    "tail_label": "Complication",
+    "evidence": "Hôn mê nhiễm toan ceton, hạ glucose máu, hôn mê tăng glucose máu không nhiễm toan ceton",
+    "source_doc": "longchau-benh-tieu-duong-tuyp-2",
+    "quotes": [
+      {
+        "doc": "longchau-benh-tieu-duong-tuyp-2",
+        "text": "Hôn mê nhiễm toan ceton, hạ glucose máu, hôn mê tăng glucose máu không nhiễm toan ceton"
+      }
+    ]
+  },
+  {
+    "head": "Hạ đường huyết",
+    "head_label": "Complication",
+    "relation": "DIAGNOSED_BY",
+    "tail": "Đường huyết mao mạch",
+    "tail_label": "Test",
+    "evidence": "Chẩn đoán xác định hạ đường huyết ngay khi kết quả đường huyết <70 mg/dL.",
+    "source_doc": "longchau-benh-ha-duong-huyet-tieu-duong",
+    "quotes": [
+      {
+        "doc": "longchau-benh-ha-duong-huyet-tieu-duong",
+        "text": "Chẩn đoán xác định hạ đường huyết ngay khi kết quả đường huyết <70 mg/dL."
+      },
+      {
+        "doc": "vinmec-phat-hien-ha-duong-huyet",
+        "text": "Hạ đường huyết là khi lượng đường trong máu giảm xuống dưới mức 70mg/dl (3,9 mmol/L)."
+      }
+    ]
+  },
+  {
+    "head": "Hạ đường huyết",
+    "head_label": "Complication",
+    "relation": "TREATED_BY",
+    "tail": "Quy tắc 15–15 (ăn 15 g đường)",
+    "tail_label": "Intervention",
+    "evidence": "Nên uống hoặc ăn ngay 15 gam đường khi có dấu hiệu nghi ngờ hoặc kiểm tra thấy có hạ đường huyết",
+    "source_doc": "longchau-benh-ha-duong-huyet-tieu-duong",
+    "quotes": [
+      {
+        "doc": "longchau-benh-ha-duong-huyet-tieu-duong",
+        "text": "Nên uống hoặc ăn ngay 15 gam đường khi có dấu hiệu nghi ngờ hoặc kiểm tra thấy có hạ đường huyết"
+      }
+    ]
+  },
+  {
+    "head": "Hạ đường huyết",
+    "head_label": "Complication",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Uống rượu",
+    "tail_label": "RiskFactor",
+    "evidence": "Các bệnh lý đồng mắc với bệnh đái tháo đường như nhiễm trùng, rối loạn nội tiết, sử dụng thuốc, uống rượu, các khối u hoặc suy dinh dưỡng...",
+    "source_doc": "vinmec-phat-hien-ha-duong-huyet",
+    "quotes": [
+      {
+        "doc": "vinmec-phat-hien-ha-duong-huyet",
+        "text": "Các bệnh lý đồng mắc với bệnh đái tháo đường như nhiễm trùng, rối loạn nội tiết, sử dụng thuốc, uống rượu, các khối u hoặc suy dinh dưỡng..."
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 1",
+    "head_label": "Disease",
+    "relation": "TREATED_BY",
+    "tail": "Insulin",
+    "tail_label": "Drug",
+    "evidence": "SỬ DỤNG INSULIN ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG TÍP 1 Ở TRẺ EM VÀ THANH THIẾU NIÊN",
+    "source_doc": "vnras-qd-1760-byt-dtd-tip-1-tre-em",
+    "quotes": [
+      {
+        "doc": "vnras-qd-1760-byt-dtd-tip-1-tre-em",
+        "text": "SỬ DỤNG INSULIN ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG TÍP 1 Ở TRẺ EM VÀ THANH THIẾU NIÊN"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 1",
+    "head_label": "Disease",
+    "relation": "CAUSES",
+    "tail": "Nhiễm toan ceton",
+    "tail_label": "Complication",
+    "evidence": "CHẨN ĐOÁN VÀ ĐIỀU TRỊ NHIỄM TOAN CETON DO ĐÁI THÁO ĐƯỜNG",
+    "source_doc": "vnras-qd-1760-byt-dtd-tip-1-tre-em",
+    "quotes": [
+      {
+        "doc": "vnras-qd-1760-byt-dtd-tip-1-tre-em",
+        "text": "CHẨN ĐOÁN VÀ ĐIỀU TRỊ NHIỄM TOAN CETON DO ĐÁI THÁO ĐƯỜNG"
+      }
+    ]
+  }
 ]

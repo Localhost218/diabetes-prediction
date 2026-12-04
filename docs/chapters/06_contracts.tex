@@ -16,7 +16,7 @@ trong đó ý nghĩa của từng trường được quy định như sau:
   \item \texttt{status} / \texttt{performative}: Trạng thái thực thi hoặc hành vi ngôn trung của thông điệp, nhận một trong năm giá trị chuẩn: \texttt{REQUEST} (yêu cầu thực thi tác vụ), \texttt{INFORM} (trả kết quả thành công), \texttt{CHALLENGE} (chất vấn khi phát hiện mâu thuẫn), \texttt{RESPONSE} (giải trình phản biện), và \texttt{FAILURE} (báo lỗi tường minh).
   \item \texttt{payload}: Nội dung dữ liệu đầu ra có cấu trúc (\texttt{Dict[str, Any]}).
   \item \texttt{evidence}: Danh sách nguồn bằng chứng y khoa trích xuất từ Neo4j/Qdrant hoặc các yếu tố giải thích (\texttt{top\_drivers}, \texttt{citations}, \texttt{graph\_paths}).
-  \item \texttt{version}: Phiên bản mô hình hoặc cơ sở dữ liệu tri thức đã sử dụng (ví dụ: \texttt{nhanes\_mlp\_v2}, \texttt{nhanes\_gbdt\_v2}, \texttt{neo4j\_kg\_ada2024\_longchau}).
+  \item \texttt{version}: Phiên bản mô hình hoặc cơ sở dữ liệu tri thức đã sử dụng (ví dụ: \texttt{nhanes\_mlp\_v2}, \texttt{nhanes\_gbdt\_v2}, \texttt{neo4j\_kg\_ada2024\_longchau}, \upd{\texttt{neo4j\_kg\_byt\_v3}}).
 \end{itemize}
 
 Trong mã nguồn \texttt{src/communication/message\_bus.py}, cấu trúc này được cài đặt dưới dạng lớp dữ liệu bất biến \texttt{AgentMessage(frozen=True)} đi kèm dấu thời gian \texttt{timestamp} và độ trễ xử lý \texttt{duration\_ms}.

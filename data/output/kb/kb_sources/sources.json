@@ -5,22 +5,34 @@
     "source": "Bộ Y tế Việt Nam — Quyết định 5481/QĐ-BYT ngày 30/12/2020 (PDF gốc)",
     "url": "https://syt.hue.gov.vn/gia-dich-vu-ky-thuat/quyet-dinh-so-5481-qd-byt-ngay-30-12-2020-cua-bo-y-te-ve-huong-dan-chan-doan-dieu-tri-dai-thao-duong-tip-2.html"
   },
-  "vinmec-phac-do-dtd-tip-2.html": {
-    "id": "vinmec-phac-do-dtd-tip-2",
-    "title": "Phác đồ điều trị tiểu đường type 2 (Vinmec)",
-    "source": "Hệ thống Y tế Vinmec — trang gốc",
-    "url": "https://www.vinmec.com/vie/bai-viet/phac-do-dieu-tri-tieu-duong-type-2-vi"
-  },
-  "longchau-cac-nhom-thuoc-tieu-duong.html": {
-    "id": "longchau-cac-nhom-thuoc-tieu-duong",
-    "title": "Các nhóm thuốc tiểu đường và ưu nhược điểm (Nhà thuốc FPT Long Châu)",
-    "source": "Nhà thuốc FPT Long Châu — trang gốc",
-    "url": "https://nhathuoclongchau.com.vn/bai-viet/cac-nhom-thuoc-tieu-duong-va-uu-nhuoc-diem-cua-thuoc-dieu-tri-tieu-duong.html"
-  },
   "ada-2024-sec02-diagnosis.txt": {
     "id": "ada-2024-sec02-diagnosis",
     "title": "ADA Standards of Care 2024 — Section 2: Diagnosis and Classification of Diabetes",
     "source": "American Diabetes Association, Diabetes Care 2024;47(Suppl. 1):S20–S42 — toàn văn PMC10725812",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10725812/"
+  },
+  "qd-1470-byt-2024-dtd-thai-ky.pdf": {
+    "id": "qd-1470-byt-2024-dtd-thai-ky",
+    "title": "Quyết định 1470/QĐ-BYT (29/5/2024): Hướng dẫn quốc gia về sàng lọc và quản lý đái tháo đường thai kỳ",
+    "source": "Bộ Y tế Việt Nam — QĐ 1470/QĐ-BYT (bản PDF do BV Đa khoa Tâm Anh đăng lại)",
+    "url": "https://tamanhhospital.vn/wp-content/uploads/2026/09/huong-dan-quoc-gia-ve-sang-loc-va-quan-ly-dai-thao-duong-thai-ky.pdf"
+  },
+  "kcb-so-tay-vong-mac-dtd-2023.pdf": {
+    "id": "kcb-so-tay-vong-mac-dtd-2023",
+    "title": "Sổ tay hướng dẫn sàng lọc đái tháo đường típ 2 và bệnh võng mạc đái tháo đường (Cục Quản lý Khám, chữa bệnh, 2023)",
+    "source": "Cục Quản lý Khám, chữa bệnh — Bộ Y tế (kcb.vn)",
+    "url": "https://kcb.vn/upload/2005611/20230705/So_tay_huong_dan_VM_DTD__chinh_sua__68e9c.pdf"
+  },
+  "qd-5904-byt-bkln-tram-y-te.pdf": {
+    "id": "qd-5904-byt-bkln-tram-y-te",
+    "title": "Quyết định 5904/QĐ-BYT: Hướng dẫn chẩn đoán, điều trị và quản lý một số bệnh không lây nhiễm tại trạm y tế xã",
+    "source": "Bộ Y tế Việt Nam — QĐ 5904/QĐ-BYT (bản PDF trên cổng Sở Y tế Đắk Lắk)",
+    "url": "https://yte.daklak.gov.vn/images_upload/imgND/SYT/files/9_%20Q%c4%90%205904-BYT%20HD-ch%e1%ba%a9n-%c4%91o%c3%a1n-%c4%91i%e1%bb%81u-tr%e1%bb%8b-qu%e1%ba%a3n-l%c3%bd-BKLN-tai-xa_-.pdf"
+  },
+  "hcdc-cam-nang-kiem-soat-dtd-tai-nha.pdf": {
+    "id": "hcdc-cam-nang-kiem-soat-dtd-tai-nha",
+    "title": "Cẩm nang hướng dẫn kiểm soát tốt bệnh đái tháo đường tại nhà (HCDC — Sở Y tế TP.HCM)",
+    "source": "Trung tâm Kiểm soát bệnh tật TP.HCM (HCDC) — Sở Y tế TP.HCM",
+    "url": "https://hcdc.vn/public/img/02bf8460bf0d6384849ca010eda38cf8e9dbc4c7/images/mod1/images/cam-nang-huong-dan-kiem-soat-tot-benh-dai-thao-duong-tai-nha/files/Cam%20nang%20dai%20thao%20duong%2014-11.pdf"
   }
 }

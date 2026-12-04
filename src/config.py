@@ -32,13 +32,6 @@ def _env_bool(key: str, default: bool) -> bool:
     return _env(key, str(default)).lower() in ("1", "true", "yes", "on")
 
 
-LLM_PROVIDER = _env("LLM_PROVIDER", "ollama").lower()  # ollama | qwen
-DEFAULT_LLM_MODELS = {
-    "ollama": "qwen2.5:3b",
-    "qwen": str(BASE_DIR / "data" / "output" / "storage" / "hf" / "Qwen2.5-1.5B-Instruct"),
-}
-
-
 def _llm_enabled() -> bool:
     mode = _env("LLM_ENABLED", "auto").lower()
     if mode in ("0", "false", "no", "off"):
@@ -84,14 +77,12 @@ class Settings:
     max_upload_mb: int = int(_env("MAX_UPLOAD_MB", "15"))
 
     # LLM (Ollama hoặc Qwen local HuggingFace) — mọi agent đều có nhánh dự phòng bằng luật
-    llm_provider: str = LLM_PROVIDER
     llm_enabled: bool = field(default_factory=_llm_enabled)
-    llm_model: str = _env("LLM_MODEL", DEFAULT_LLM_MODELS.get(LLM_PROVIDER, "qwen2.5:3b"))
-    llm_timeout_s: float = float(_env("LLM_TIMEOUT_S", "90"))
-    ollama_base_url: str = _env("OLLAMA_BASE_URL", "http://localhost:11434")
-    qwen_local_path: Path = Path(_env("QWEN_LOCAL_PATH", str(BASE_DIR / "data" / "output" / "storage" / "hf" / "Qwen2.5-1.5B-Instruct")))
-    llm_fallback_models: tuple = tuple(m.strip() for m in _env(
-        "LLM_FALLBACK_MODELS", "qwen2.5:1.5b,qwen2.5:7b").split(",") if m.strip())
+    # Server OpenAI-compatible (vLLM) gọi trước Ollama; để trống OPENAI_BASE_URL thì bỏ qua
+    openai_base_url: str = _env("OPENAI_BASE_URL", "")
+    openai_api_key: str = _env("OPENAI_API_KEY", "")
+    openai_model: str = _env("OPENAI_MODEL", "")
+    openai_timeout_s: float = float(_env("OPENAI_TIMEOUT_S", "30"))
 
     # Embedding cho RAG
     embedding_backend: str = _env("EMBEDDING_BACKEND", "fastembed")  # fastembed | hashing

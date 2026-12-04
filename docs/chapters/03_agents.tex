@@ -38,7 +38,7 @@ Lập lịch kích hoạt các tác tử chuyên môn qua \texttt{MessageBus}, �
 \addlinespace[3pt]
 \textbf{Explanation Agent}\newline (\agent{ResponseAgent}) &
 Suy luận bằng LLM cục bộ kết hợp khung biện luận (\emph{LLM \& Grounded Reasoning}) &
-Tổng hợp báo cáo lâm sàng 5~phần có dẫn chứng bằng tiếng Việt sử dụng Ollama / Qwen2.5 và cơ chế biện luận sinh lý bệnh, tuyệt đối không sinh dữ liệu ngoài bằng chứng. \\
+Tổng hợp báo cáo lâm sàng 5~phần có dẫn chứng bằng tiếng Việt sử dụng \upd{Qwen3.5-9B (vLLM)} và cơ chế biện luận sinh lý bệnh, tuyệt đối không sinh dữ liệu ngoài bằng chứng. \\
 \addlinespace[3pt]
 \textbf{Monitoring Agent}\newline (\texttt{TraceCollector}) &
 Giám sát \& Kiểm toán (\emph{Monitoring \& Audit}) &
@@ -46,7 +46,7 @@ Theo dõi thời gian thực từng bước thực thi, lưu vết thông điệ
 \addlinespace[3pt]
 \textbf{RL Agent}\newline (\agent{TreatmentRLAgent}) &
 Học tăng cường có cổng an toàn (\emph{Safe Reinforcement Learning}) &
-Học và tra cứu chính sách can thiệp tối ưu trên bảng Q-table (\texttt{rl\_qtable.npz}) trong không gian mô phỏng 216~trạng thái, kết hợp Cổng an toàn lâm sàng và thuốc tham chiếu Vinmec / Long Châu. \\
+Học và tra cứu chính sách can thiệp tối ưu trên bảng Q-table \upd{huấn luyện lại trong bộ nhớ lúc khởi động, không gian mô phỏng 24~trạng thái $\times$ 4~hành động}, kết hợp Cổng an toàn lâm sàng và thuốc tham chiếu Vinmec / Long Châu. \\
 \bottomrule
 \end{tabularx}
 \end{table}

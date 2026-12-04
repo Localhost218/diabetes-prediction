@@ -49,7 +49,12 @@ VI_STOPWORDS = {
 }
 
 
+# Người dùng nói "tiểu đường", tài liệu chuyên môn viết "đái tháo đường" → thêm từ chuyên môn vào truy vấn từ khóa
+SYNONYMS = {"tiểu đường": "đái tháo đường"}
+
+
 def _words(q: str) -> List[str]:
+    q = q + "".join(f" {v}" for k, v in SYNONYMS.items() if k in q.lower())
     return [w for w in _clean(q).split() if len(w) > 1 and w.lower() not in VI_STOPWORDS]
 
 

@@ -15,13 +15,14 @@ import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 from curl_cffi import requests as cffi_requests
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LONGCHAU_RAW_DIR = BASE_DIR / "data" / "download" / "long_chau"
 VINMEC_RAW_DIR = BASE_DIR / "data" / "download" / "vinmec"
+DOWNLOAD_DIR = BASE_DIR / "data" / "download"
 KB_OUT_DIR = BASE_DIR / "data" / "output" / "kb" / "kb_sources"
 
 SOURCES = [
@@ -123,6 +124,39 @@ SOURCES = [
         "url": "https://www.vinmec.com/vie/bai-viet/cac-loai-insulin-dieu-tri-dai-thao-duong-va-cach-dung-vi",
         "drug_group": "Các loại Insulin điều trị đái tháo đường và cách dùng",
     },
+    # ---- Văn bản Bộ Y tế (bản đăng lại nguyên văn trên vnras.com) ----
+    {"slug": "vnras_qd_3087_byt_tien_dai_thao_duong", "provider": "Bộ Y tế — QĐ 3087/QĐ-BYT (bản đăng lại trên vnras.com)",
+     "target_dir": "bo_y_te_vn", "start": "<article", "end": ["</article>"],
+     "url": "https://vnras.com/huong-dan-chan-doan-va-dieu-tri-tien-dai-thao-duong-theo-bo-y-te-quyet-dinh-so-3087-qd-byt-ngay-16-07-2020/",
+     "drug_group": "Hướng dẫn chẩn đoán và điều trị tiền đái tháo đường"},
+    {"slug": "vnras_qd_1760_byt_dtd_tip_1_tre_em", "provider": "Bộ Y tế — QĐ 1760/QĐ-BYT (bản đăng lại trên vnras.com)",
+     "target_dir": "bo_y_te_vn", "start": "<article", "end": ["</article>"],
+     "url": "https://vnras.com/huong-dan-chan-doan-va-dieu-tri-benh-dai-thao-duong-typ-1-o-tre-em-va-thanh-thieu-nien-theo-bo-y-te-quyet-dinh-so-1760-qd-byt-ngay-21-06-2024/",
+     "drug_group": "Hướng dẫn chẩn đoán và điều trị ĐTĐ típ 1 ở trẻ em và thanh thiếu niên"},
+    # ---- Nhà thuốc Pharmacity ----
+    {"slug": "pharmacity_cac_loai_thuoc_dieu_tri_tieu_duong_tuyp_2", "provider": "Nhà thuốc Pharmacity", "target_dir": "pharmacity",
+     "start": "pmc-content-html", "end": ["Nguồn tham khảo", "Nội dung mang tính chất tham khảo", "self.__next_f"],
+     "url": "https://www.pharmacity.vn/cac-loai-thuoc-dieu-tri-tieu-duong-tuyp-2.htm", "drug_group": "Các loại thuốc điều trị tiểu đường tuýp 2"},
+    {"slug": "pharmacity_hoat_chat_metformin", "provider": "Nhà thuốc Pharmacity", "target_dir": "pharmacity",
+     "start": "pmc-content-html", "end": ["Nguồn tham khảo", "Nội dung mang tính chất tham khảo", "self.__next_f"],
+     "url": "https://www.pharmacity.vn/hoat-chat-metformin.htm", "drug_group": "Hoạt chất Metformin"},
+    {"slug": "pharmacity_phac_do_dieu_tri_tieu_duong_type_2", "provider": "Nhà thuốc Pharmacity", "target_dir": "pharmacity",
+     "start": "pmc-content-html", "end": ["Nguồn tham khảo", "Nội dung mang tính chất tham khảo", "self.__next_f"],
+     "url": "https://www.pharmacity.vn/phac-do-dieu-tri-tieu-duong-type-2-hieu-qua.htm", "drug_group": "Phác đồ điều trị tiểu đường type 2"},
+    # ---- Bệnh viện Đa khoa Tâm Anh ----
+    {"slug": "tamanh_benh_tieu_duong_tuyp_2", "provider": "Bệnh viện Đa khoa Tâm Anh", "target_dir": "tam_anh",
+     "start": "XEM HỒ SƠ", "end": ["Hệ thống Bệnh viện", "HỆ THỐNG BỆNH VIỆN", "Nguồn tham khảo"],
+     "url": "https://tamanhhospital.vn/benh/tieu-duong-tuyp-2/", "drug_group": "Tiểu đường tuýp 2: nguyên nhân và điều trị"},
+    {"slug": "tamanh_nguoi_bi_tieu_duong_tuyp_2_nen_an_gi", "provider": "Bệnh viện Đa khoa Tâm Anh", "target_dir": "tam_anh",
+     "start": "XEM HỒ SƠ", "end": ["Hệ thống Bệnh viện", "HỆ THỐNG BỆNH VIỆN", "Nguồn tham khảo"],
+     "url": "https://tamanhhospital.vn/nguoi-bi-tieu-duong-tuyp-2-nen-an-gi/", "drug_group": "Chế độ ăn cho người tiểu đường tuýp 2"},
+    # ---- Trang bệnh học Long Châu & Vinmec ----
+    {"slug": "longchau_benh_tieu_duong_tuyp_2", "provider": "Nhà thuốc FPT Long Châu", "target_dir": "long_chau",
+     "url": "https://nhathuoclongchau.com.vn/benh/tieu-duong-tuyp-2.html", "drug_group": "Bệnh học: tiểu đường tuýp 2"},
+    {"slug": "longchau_benh_ha_duong_huyet_tieu_duong", "provider": "Nhà thuốc FPT Long Châu", "target_dir": "long_chau",
+     "url": "https://nhathuoclongchau.com.vn/benh/ha-duong-huyet-tieu-duong.html", "drug_group": "Bệnh học: hạ đường huyết ở người tiểu đường"},
+    {"slug": "vinmec_phat_hien_ha_duong_huyet", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/phat-hien-ha-duong-huyet-o-nguoi-benh-dai-thao-vi", "drug_group": "Phát hiện hạ đường huyết"},
 ]
 
 
@@ -141,7 +175,8 @@ def crawl_raw_sources() -> List[Dict]:
 
     for item in SOURCES:
         slug = item["slug"]
-        out_dir = LONGCHAU_RAW_DIR if item["target_dir"] == "long_chau" else VINMEC_RAW_DIR
+        out_dir = DOWNLOAD_DIR / item["target_dir"]
+        out_dir.mkdir(parents=True, exist_ok=True)
         html_file = out_dir / f"{slug}.html"
         status_code = None
         extracted_len = 0
@@ -182,119 +217,123 @@ def crawl_raw_sources() -> List[Dict]:
     return manifest_lc + manifest_vm
 
 
-LONGCHAU_MD = """---
-id: longchau-thuoc-dai-thao-duong
-title: Dữ liệu thuốc điều trị đái tháo đường tại Việt Nam (Nhà thuốc FPT Long Châu)
-source: Hệ thống Dược điển Nhà thuốc FPT Long Châu (nhathuoclongchau.com.vn)
-url: https://nhathuoclongchau.com.vn/thuoc/thuoc-tri-tieu-duong
----
-# Danh mục & Hướng dẫn sử dụng các nhóm thuốc đái tháo đường phổ biến (Long Châu)
-
-Nguồn đối chiếu trực tiếp:
-- Danh mục thuốc trị tiểu đường: https://nhathuoclongchau.com.vn/thuoc/thuoc-tri-tieu-duong
-- Tổng quan các nhóm thuốc tiểu đường: https://nhathuoclongchau.com.vn/bai-viet/cac-nhom-thuoc-tieu-duong-va-uu-nhuoc-diem-cua-thuoc-dieu-tri-tieu-duong.html
-
-## 1. Nhóm Biguanide — Metformin (Glucophage 500mg/850mg, Glucophage XR)
-- **Link sản phẩm**:
-  - Glucophage 500mg: https://nhathuoclongchau.com.vn/thuoc/glucophage-500mg-3584.html
-  - Glucophage 850mg: https://nhathuoclongchau.com.vn/thuoc/glucophage-850mg-3583.html
-- **Hoạt chất & hàm lượng phổ biến**: Metformin hydroclorid 500 mg, 850 mg, 1000 mg (viên phóng thích tức thời hoặc phóng thích kéo dài XR/SR).
-- **Cơ chế tác dụng**: Giảm sản xuất glucose tại gan (ức chế tân tạo đường), tăng nhạy cảm insulin ở mô ngoại vi (cơ, mô mỡ) và làm chậm hấp thu glucose tại ruột. Không kích thích tế bào beta tụy tiết insulin nên hiếm khi gây hạ đường huyết khi dùng đơn độc.
-- **Cách dùng thực tế**: Uống nguyên viên **trong hoặc ngay sau bữa ăn** (đặc biệt bữa tối với dạng XR) để giảm tối đa tác dụng phụ đường tiêu hóa (đầy bụng, buồn nôn, tiêu chảy, vị kim loại).
-- **Chống chỉ định & Thận trọng**:
-  - Chống chỉ định tuyệt đối khi suy thận nặng (**eGFR < 30 mL/phút/1,73 m²**), nhiễm toan chuyển hóa cấp, suy gan nặng hoặc suy tim mất bù.
-  - Không khởi trị mới khi eGFR 30–45 mL/phút/1,73 m²; tạm ngừng thuốc trước và sau 48 giờ khi chụp X-quang/CT có tiêm thuốc cản quang chứa iod.
-  - Sử dụng kéo dài có thể làm giảm hấp thu **Vitamin B12**, cần xét nghiệm kiểm tra định kỳ mỗi 1–2 năm (đặc biệt nếu có tê bì ngoại vi hoặc thiếu máu).
-
-## 2. Nhóm Ức chế SGLT2 — Dapagliflozin (Forxiga 10mg) & Empagliflozin (Jardiance 25mg)
-- **Link sản phẩm**:
-  - Forxiga 10mg (Dapagliflozin): https://nhathuoclongchau.com.vn/thuoc/forxiga-10mg-3713.html
-  - Jardiance 25mg (Empagliflozin): https://nhathuoclongchau.com.vn/thuoc/jardiance-25mg-30v-18702.html
-- **Hoạt chất & biệt dược**: Dapagliflozin 5 mg, 10 mg (Forxiga); Empagliflozin 10 mg, 25 mg (Jardiance); kết hợp cố định liều với Metformin (Xigduo XR, Synjardy).
-- **Cơ chế & Lợi ích kép (ADA + BYT)**: Ức chế kênh đồng vận chuyển natri-glucose SGLT2 tại ống lượn gần của thận, giúp thải glucose qua nước tiểu (khoảng 60–80 g/ngày), qua đó hạ đường huyết, giảm cân nhẹ (2–3 kg) và hạ huyết áp tâm thu (3–5 mmHg).
-- **Chỉ định ưu tiên**: Bệnh nhân đái tháo đường típ 2 kèm **bệnh tim mạch xơ vữa (ASCVD)**, **suy tim (HFpEF/HFrEF)** hoặc **bệnh thận mạn (CKD có albumin niệu hoặc eGFR 20–60)**.
-- **Cách dùng & Tác dụng phụ cần lưu ý**:
-  - Uống 1 lần/ngày vào buổi sáng, có hoặc không kèm thức ăn; cần uống đủ nước trong ngày.
-  - Tác dụng phụ đặc trưng: Tăng nguy cơ nhiễm nấm/nhiễm khuẩn đường tiết niệu – sinh dục (cần vệ sinh sạch sẽ), đa niệu, tụt huyết áp tư thế ở người cao tuổi dùng lợi tiểu, và hiếm gặp là nhiễm toan ceton đẳng đường huyết (euglycemic DKA).
-
-## 3. Nhóm Ức chế DPP-4 — Sitagliptin (Januvia 100mg), Linagliptin (Trajenta 5mg)
-- **Link sản phẩm**:
-  - Januvia 100mg (Sitagliptin): https://nhathuoclongchau.com.vn/thuoc/januvia-100mg-3386.html
-  - Trajenta 5mg (Linagliptin): https://nhathuoclongchau.com.vn/thuoc/trajenta-5mg-1945.html
-- **Hoạt chất & biệt dược**: Sitagliptin 50 mg, 100 mg (Januvia, Janumet); Linagliptin 5 mg (Trajenta, Trajenta Duo); Vildagliptin 50 mg (Galvus, Galvus Met).
-- **Ưu điểm lâm sàng**: Ức chế enzym DPP-4 làm tăng nồng độ incretin nội sinh (GLP-1, GIP) phụ thuộc nồng độ glucose máu. Dung nạp rất tốt, **trung tính với cân nặng**, nguy cơ hạ đường huyết thấp.
-- **Lợi thế của Linagliptin (Trajenta)**: Thải trừ chủ yếu qua đường mật – ruột nên **không cần chỉnh liều ở mọi mức độ suy thận** (kể cả eGFR < 30 mL/phút/1,73 m²), rất phù hợp cho người cao tuổi hoặc bệnh thận mạn không dung nạp Metformin/SGLT2i.
-
-## 4. Nhóm Đồng vận thụ thể GLP-1 (GLP-1 RA) & Insulin nền (Lantus SoloStar)
-- **Link sản phẩm**:
-  - Bút tiêm Lantus SoloStar 100IU/ml (Insulin Glargine): https://nhathuoclongchau.com.vn/thuoc/lantus-solostar-3ml-3289.html
-- **Đặc điểm GLP-1 RA**: Thuốc tiêm dưới da giúp giảm HbA1c mạnh, **giảm cân rõ rệt (4–8 kg)** và giảm biến cố tim mạch lớn (MACE: nhồi máu cơ tim, đột quỵ).
-- **Đặc điểm Lantus SoloStar (Insulin Glargine)**: Insulin nền tác dụng kéo dài suốt 24 giờ, ít tạo đỉnh, kiểm soát đường huyết lúc đói; tiêm dưới da 1 lần/ngày vào cùng một thời điểm mỗi ngày.
-
-## 5. Nhóm Sulfonylurea thế hệ mới — Gliclazide MR (Diamicron MR 30mg/60mg)
-- **Link sản phẩm**:
-  - Diamicron MR 60mg (Gliclazide): https://nhathuoclongchau.com.vn/thuoc/diamicron-mr-60mg-4015.html
-- **Đặc điểm**: Kích thích tế bào beta tuyến tụy tiết insulin; hiệu quả hạ HbA1c nhanh và chi phí thấp, phổ biến trong danh mục BHYT tại Việt Nam.
-- **Cảnh báo an toàn quan trọng**: Phải uống **ngay trước hoặc trong bữa ăn sáng** (không được nhịn ăn sau khi uống thuốc). Nguy cơ chính là **hạ đường huyết** (vã mồ hôi, run tay, đói cồn cào, chóng mặt) và tăng cân nhẹ; cần tránh hoặc giảm liều ở người cao tuổi suy thận.
-"""
-
-VINMEC_ADA_MD = """---
-id: vinmec-phac-do-dieu-tri-ket-hop-ada
-title: Phác đồ cá thể hóa điều trị đái tháo đường típ 2 (Vinmec & ADA 2024)
-source: Hệ thống Y tế Vinmec kết hợp Khuyến cáo ADA Standards of Care 2024
-url: https://www.vinmec.com/vie/bai-viet/phac-do-dieu-tri-tieu-duong-type-2-vi
----
-# Phác đồ điều trị đái tháo đường típ 2 kết hợp ADA 2024 – Bộ Y tế – Vinmec
-
-Nguồn đối chiếu trực tiếp:
-- Phác đồ điều trị tiểu đường type 2: https://www.vinmec.com/vie/bai-viet/phac-do-dieu-tri-tieu-duong-type-2-vi
-- Thuốc điều trị đái tháo đường type 2: https://www.vinmec.com/vie/bai-viet/thuoc-dieu-tri-dai-thao-duong-type-2-vi
-- Các nhóm thuốc điều trị đái tháo đường: https://www.vinmec.com/vie/bai-viet/cac-nhom-thuoc-dieu-tri-dai-thao-duong-vi
-- Các loại Insulin điều trị đái tháo đường và cách dùng: https://www.vinmec.com/vie/bai-viet/cac-loai-insulin-dieu-tri-dai-thao-duong-va-cach-dung-vi
-
-## 1. Phân tầng phác đồ theo 4 trục lâm sàng (Cardiorenal & Weight-Centric Approach)
-Theo thực hành lâm sàng tại Hệ thống Y tế Vinmec và ADA 2024, phác đồ điều trị không chỉ dựa vào con số glucose mà được cá thể hóa theo 4 trục:
-1. **Trục Bảo vệ Tim – Thận (ASCVD / Suy tim / Bệnh thận mạn)**:
-   - Nếu có bệnh tim mạch xơ vữa hoặc nguy cơ cao: Khởi trị sớm **SGLT2i (Forxiga/Jardiance)** hoặc **GLP-1 RA (Semaglutide/Liraglutide)** độc lập với mức HbA1c ban đầu và độc lập với việc đang dùng Metformin.
-   - Nếu có suy tim hoặc bệnh thận mạn (albumin niệu tăng, eGFR 20–60): Ưu tiên hàng đầu **SGLT2i**.
-2. **Trục Kiểm soát Cân nặng (Thừa cân / Béo phì châu Á BMI ≥ 23 kg/m²)**:
-   - Ưu tiên các nhóm thuốc hỗ trợ giảm cân hoặc không gây tăng cân: **GLP-1 RA > SGLT2i > Metformin > DPP-4i**.
-   - Hạn chế tối đa việc dùng đơn độc Sulfonylurea hoặc Insulin liều cao sớm nếu chưa tối ưu hóa lối sống và các thuốc giảm cân.
-3. **Trục Tránh Hạ Đường Huyết (Người cao tuổi ≥ 65 tuổi, sống một mình, suy thận)**:
-   - Ưu tiên **Metformin** (nếu eGFR ≥ 45) và **DPP-4i (Linagliptin/Sitagliptin)** hoặc **SGLT2i**.
-   - Nới lỏng mục tiêu HbA1c ở mức **7,5% – 8,0%** để đảm bảo an toàn, phòng ngừa ngã và biến cố tim mạch do hạ đường huyết.
-4. **Trục Tăng Đường Huyết Nặng / Dị Hóa (HbA1c ≥ 10% hoặc Glucose lúc đói ≥ 250–300 mg/dL)**:
-   - Khởi trị **Insulin nền (Basal Insulin: Glargine/Degludec)** kết hợp thuốc viên, hoặc phác đồ phối hợp kép ngay từ đầu khi HbA1c cao hơn mục tiêu ≥ 1,5% (≥ 8,5%).
-
-## 2. Lộ trình bậc thang điều trị chuẩn hóa (Stepwise Regimen)
-- **Bậc 0 (Tiền đái tháo đường: HbA1c 5,7–6,4% hoặc FPG 100–125 mg/dL)**:
-  - Can thiệp lối sống tích cực (giảm 5–7% cân nặng, ăn giảm GI, vận động 150 phút/tuần + 2 buổi kháng lực).
-  - Chỉ cân nhắc **Metformin 500–850 mg/ngày** khi người bệnh < 60 tuổi, BMI ≥ 25–35 kg/m², FPG ≥ 110 mg/dL, HbA1c ≥ 6,0% hoặc có tiền sử đái tháo đường thai kỳ.
-- **Bậc 1 (Đái tháo đường mới chẩn đoán, HbA1c < 8,5%, chưa có biến chứng tim – thận)**:
-  - Khởi trị **Đơn trị liệu Metformin** (bắt đầu 500 mg/ngày sau ăn tối, tăng dần mỗi 1–2 tuần tới 1000–2000 mg/ngày) kết hợp thay đổi lối sống.
-  - Nếu không dung nạp Metformin hoặc chống chỉ định thận: chuyển sang **DPP-4i (Linagliptin 5 mg / Sitagliptin 100 mg)** hoặc **SGLT2i**.
-- **Bậc 2 (Phối hợp kép — Dual Therapy: Khi HbA1c ≥ 8,5% ngay từ đầu, hoặc sau 3 tháng chưa đạt mục tiêu HbA1c < 7,0%, hoặc có bệnh đồng mắc tim mạch/huyết áp/béo phì)**:
-  - **Metformin + SGLT2i (Forxiga 10 mg / Jardiance 10–25 mg)**: Phác đồ tối ưu cho bệnh nhân kèm tăng huyết áp, thừa cân/béo phì, bệnh tim mạch hoặc thận.
-  - **Metformin + GLP-1 RA**: Phác đồ tối ưu khi ưu tiên giảm cân mạnh hoặc có tiền sử đột quỵ / thiếu máu cơ tim.
-  - **Metformin + DPP-4i (Janumet / Trajenta Duo)**: Phác đồ an toàn, ít tác dụng phụ cho người không thừa cân nhiều hoặc sợ hạ đường huyết.
-- **Bậc 3 (Phối hợp ba thuốc hoặc Khởi trị Insulin & Hội chẩn Nội tiết)**:
-  - Khi glucose máu ≥ 180–250 mg/dL kéo dài, HbA1c ≥ 9–10%, hoặc có triệu chứng 4 nhiều (ăn nhiều, uống nhiều, tiểu nhiều, gầy nhiều): Khám chuyên khoa Nội tiết để khởi trị **Insulin nền** (10 UI/ngày hoặc 0,1–0,2 UI/kg/ngày) kèm theo dõi đường huyết mao mạch/CGM.
-"""
+# Trang danh mục (chỉ có tên + giá) và Glucophage 850mg (trùng nội dung bản 500mg) không đưa vào KB
+SKIP_KB = {"longchau_danh_muc_thuoc_tri_tieu_duong", "longchau_glucophage_850mg_metformin"}
+# Giữ id cũ cho 2 trang đã có trong KB để các "quotes" trong curated_triples.json vẫn khớp
+KB_IDS = {"longchau_cac_nhom_thuoc_tieu_duong": "longchau-cac-nhom-thuoc-tieu-duong",
+          "vinmec_phac_do_dieu_tri_tieu_duong_type_2": "vinmec-phac-do-dtd-tip-2"}
+MAX_SECTION_CHARS = 1200
+LC_PRODUCT_FIELDS = [("usage", "Chỉ định"), ("dosage", "Liều dùng"), ("adverseEffect", "Tác dụng phụ"),
+                     ("careful", "Chống chỉ định và thận trọng")]
 
 
-def write_processed_kb() -> None:
-    KB_OUT_DIR.mkdir(parents=True, exist_ok=True)
-    LONGCHAU_RAW_DIR.mkdir(parents=True, exist_ok=True)
-    VINMEC_RAW_DIR.mkdir(parents=True, exist_ok=True)
+def _fragment_to_lines(fragment: str) -> List[str]:
+    """HTML của phần nội dung chính → các dòng văn bản nguyên văn (giữ h2/h3 làm mốc mục)."""
+    t = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", fragment, flags=re.S | re.I)
+    t = re.sub(r"<h[23][^>]*>", "\n@@H@@", t, flags=re.I)
+    t = re.sub(r"<(p|li|br|div|tr|h[1-6])[^>]*>", "\n", t, flags=re.I)
+    t = html.unescape(html.unescape(re.sub(r"<[^>]+>", "", t)))  # Long Châu mã hóa thực thể 2 lần (&amp;lt;)
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in t.split("\n")]
+    return [ln for ln in lines if ln and ln != "@@H@@"]
 
-    (KB_OUT_DIR / "longchau-thuoc-dai-thao-duong.md").write_text(LONGCHAU_MD.strip() + "\n", encoding="utf-8")
-    (KB_OUT_DIR / "vinmec-phac-do-dieu-tri-ket-hop-ada.md").write_text(VINMEC_ADA_MD.strip() + "\n", encoding="utf-8")
 
-    (LONGCHAU_RAW_DIR / "longchau-thuoc-dai-thao-duong.md").write_text(LONGCHAU_MD.strip() + "\n", encoding="utf-8")
-    (VINMEC_RAW_DIR / "vinmec-phac-do-dieu-tri-ket-hop-ada.md").write_text(VINMEC_ADA_MD.strip() + "\n", encoding="utf-8")
-    print("Đã cập nhật tài liệu KB chuẩn hóa cho Long Châu & Vinmec.")
+def _sections(title: str, lines: List[str], prefix: bool = True) -> List[str]:
+    """Gom dòng thành mục '## ...', mục dài quá MAX_SECTION_CHARS chia thành '(tiếp n)' theo ranh giới dòng.
+    prefix=False: mục con chỉ giữ tiêu đề gốc (tiêu đề bài dài, lặp ở mọi mục sẽ lấn át tìm kiếm từ khóa)."""
+    out, heading, buf = [], title, []
+
+    def flush():
+        part, n = [], 1
+        for ln in buf:
+            if part and sum(len(x) for x in part) + len(ln) > MAX_SECTION_CHARS:
+                out.append((heading if n == 1 else f"{heading} (tiếp {n})", part))
+                part, n = [], n + 1
+            part.append(ln)
+        if part:
+            out.append((heading if n == 1 else f"{heading} (tiếp {n})", part))
+
+    for ln in lines:
+        if ln.startswith("@@H@@"):
+            flush()
+            sub = ln[5:].strip()
+            heading, buf = (sub if not prefix or title.endswith(sub) else f"{title} — {sub}"), []
+        else:
+            buf.append(ln)
+    flush()
+    return [f"## {h}\n" + "\n".join(p) for h, p in out]
+
+
+def _next_data(raw_html: str) -> dict:
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', raw_html, re.S)
+    return json.loads(m.group(1))["props"]["pageProps"]
+
+
+JUNK_LINES = {"Facebook", "Twitter", "Pinterest", "WhatsApp", "ĐẶT LỊCH HẸN", "XEM HỒ SƠ", "☰", "Mục lục"}
+
+
+def extract_main_content(item: Dict, raw_html: str) -> Tuple[str, List[str]]:
+    """Chỉ lấy phần nội dung chuyên môn (bỏ menu, bình luận hỏi giá, quiz, danh sách bệnh viện)."""
+    if item.get("start"):  # trang có mốc đầu/cuối của phần bài viết (vnras, Pharmacity, Tâm Anh)
+        start = raw_html.find(item["start"])
+        ends = [e for e in (raw_html.find(m, start) for m in item["end"]) if e > 0] if start >= 0 else []
+        if not ends:
+            raise ValueError(f"{item['slug']}: không thấy mốc nội dung, trang đã đổi cấu trúc?")
+        title = html.unescape(re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", raw_html, re.S).group(1))).strip()
+        fragment = raw_html[start:min(ends)].split(">", 1)[1]
+        fragment = re.sub(r"<script\b(?:(?!</script>).)*\Z", "", fragment, flags=re.S)  # bỏ thẻ script bị cắt dở ở cuối
+        lines = [ln for ln in _fragment_to_lines(fragment) if ln not in JUNK_LINES]
+        return title, _sections(title, lines, prefix=False)
+    if item["target_dir"] == "vinmec":
+        start = raw_html.find('class="post-detail"')
+        end = raw_html.find("Để đặt lịch khám", start)
+        fragment = raw_html[start:end if end > 0 else None]
+        title = re.search(r"<h1[^>]*>(.*?)</h1>", fragment, re.S).group(1)
+        title = html.unescape(re.sub(r"<[^>]+>|\s+", " ", title)).strip()
+        lines = _fragment_to_lines(fragment.split("</h1>", 1)[1])
+        lines = [ln for ln in lines if ln not in ("☰", "Mục lục")]
+        return title, _sections(title, lines, prefix=False)
+    pp = _next_data(raw_html)
+    if isinstance(pp.get("data"), dict) and "symptom" in pp["data"]:  # trang bệnh học Long Châu
+        d = pp["data"]
+        blocks = []
+        for key in ("overview", "symptom", "aetiologies", "risk", "diagnoseAndTreaty", "livingAndPreventive"):
+            if isinstance(d.get(key), str) and d[key].strip():
+                blocks += _sections(d["name"], _fragment_to_lines(d[key]), prefix=False)
+        return d["name"], blocks
+    if "detail" in pp:  # bài viết Long Châu
+        d = pp["detail"]["data"]
+        return d["name"], _sections(d["name"], _fragment_to_lines(d["description"]), prefix=False)
+    p, c = pp["product"], pp["content"]
+    title = p.get("name") or p["webName"]  # tên ngắn (vd. "Glucophage 500mg") cho tiêu đề mục
+    head = [f"Thành phần: " + ", ".join(f"{i['name']} {i.get('shortDescription') or ''}".strip() for i in p["ingredient"]),
+            f"Dạng bào chế: {p.get('dosageForm', '')}", f"Số đăng ký: {p.get('registNum', '')}",
+            f"Nhà sản xuất: {p.get('manufactor', '')}", f"Chống chỉ định (tóm tắt): {p.get('contraindication', '')}"]
+    blocks = _sections(f"{title} — Thông tin chung", head)
+    for key, label in LC_PRODUCT_FIELDS:
+        text = c.get(key) or p.get(key)
+        if text:
+            blocks += _sections(f"{title} — {label}", _fragment_to_lines(text))
+    return title, blocks
+
+
+def write_clean_sources() -> List[str]:
+    """Raw HTML trong data/download → Markdown nội dung chính (nguyên văn, có link gốc) trong kb_sources/."""
+    written = []
+    for item in SOURCES:
+        if item["slug"] in SKIP_KB:
+            continue
+        raw_dir = DOWNLOAD_DIR / item["target_dir"]
+        raw_html = (raw_dir / f"{item['slug']}.html").read_text(encoding="utf-8")
+        title, blocks = extract_main_content(item, raw_html)
+        doc_id = KB_IDS.get(item["slug"], item["slug"].replace("_", "-"))
+        body = (f"---\nid: {doc_id}\ntitle: {title} ({item['provider']})\n"
+                f"source: {item['provider']} — trang gốc\nurl: {item['url']}\n---\n# {title}\n\n" + "\n\n".join(blocks))
+        (KB_OUT_DIR / f"{doc_id}.md").write_text(body + "\n", encoding="utf-8")
+        written.append(doc_id)
+    print("Đã trích nội dung chính:", ", ".join(written))
+    return written
 
 
 if __name__ == "__main__":
     crawl_raw_sources()
-    write_processed_kb()
+    write_clean_sources()

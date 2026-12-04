@@ -13,12 +13,11 @@ Quá trình Quyết định Markov (\emph{Markov Decision Process} -- MDP) cho b
 \end{equation}
 trong đó:
 \begin{itemize}
-  \item $\mathcal{S}_{\text{RL}}$ là không gian trạng thái bệnh nhân mô phỏng đã rời rạc hóa với $|\mathcal{S}_{\text{RL}}| = 6 \times 4 \times 3 \times 3 = 216$ trạng thái, được tạo thành từ tích Descartes của 4~chiều lâm sàng:
+  \item $\mathcal{S}_{\text{RL}}$ là không gian trạng thái bệnh nhân mô phỏng đã rời rạc hóa với \upd{$|\mathcal{S}_{\text{RL}}| = 4 \times 3 \times 2 = 24$} trạng thái \upd{(đúng theo \texttt{src/models/qlearning\_treatment.py})}, được tạo thành từ tích Descartes của \upd{3}~chiều lâm sàng:
   \begin{enumerate}
-    \item Mức đường huyết lúc đói $\text{FPG} \in \{<90,\allowbreak\, [90,100),\allowbreak\, [100,110),\allowbreak\, [110,126),\allowbreak\, [126,180),\allowbreak\, \ge 180\}\text{ mg/dL}$ (6~mức);
-    \item Phân tầng BMI châu Á $\in \{<18{,}5,\, [18{,}5,23),\, [23,25),\, \ge 25\}\text{ kg/m}^2$ (4~mức);
-    \item Nhóm tuổi $\in \{<40,\, [40,60),\, \ge 60\}$ (3~mức);
-    \item Mức độ tuân thủ lối sống $\in \{\text{Thấp},\, \text{Trung bình},\, \text{Cao}\}$ (3~mức).
+    \item \upd{Mức đường huyết lúc đói $\text{FPG} \in \{<100,\, [100,126),\, [126,180),\, \ge 180\}\text{ mg/dL}$ (4~mức);}
+    \item \upd{Phân tầng BMI châu Á $\in \{<23,\, [23,25),\, \ge 25\}\text{ kg/m}^2$ (3~mức);}
+    \item \upd{Bệnh đồng mắc (tăng huyết áp hoặc bệnh tim) $\in \{\text{Không},\, \text{Có}\}$ (2~mức).}
   \end{enumerate}
   \item $\mathcal{A}_{\text{RL}} = \{a_0, a_1, a_2, a_3\}$ là không gian 4~hành động can thiệp mô phỏng được phép:
   \begin{itemize}
@@ -27,9 +26,9 @@ trong đó:
     \item $a_2$: Định hướng Phối hợp Kép Bảo vệ Tim -- Thận -- Cân nặng (\emph{Dual Therapy}: \emph{Metformin} + \emph{SGLT2i Forxiga 10mg / Jardiance 25mg} hoặc \emph{DPP-4i Januvia 100mg / Trajenta 5mg});
     \item $a_3$: Khám Chuyên khoa Nội tiết Khẩn \& Đánh giá Phác đồ Tích cực (\emph{Basal Insulin Lantus SoloStar} hoặc đa trị liệu).
   \end{itemize}
-  \item $P(s' \mid s, a)$ là phân phối xác suất chuyển trạng thái sinh lý mô phỏng sau mỗi chu kỳ tái khám 3~tháng.
-  \item $R(s, a, s')$ là hàm thưởng đa mục tiêu thưởng điểm dương cao ($+10$) khi đưa đường huyết về ngưỡng mục tiêu an toàn ($\text{FPG} < 110\text{ mg/dL}$), phạt nặng khi để tăng đường huyết kéo dài ($-12$), hạ đường huyết quá mức ($-15$) hoặc lạm dụng thuốc bậc cao khi chưa cần thiết ($-0{,}8 \cdot a$).
-  \item $\gamma = 0{,}95$ là hệ số chiết khấu tương lai.
+  \item \upd{$P(s' \mid s, a)$ là chuyển trạng thái tất định: hành động dùng thuốc ($a \ge 1$) hạ mức FPG xuống một bậc, can thiệp lối sống ($a_0$) giữ nguyên trạng thái.}
+  \item \upd{$R(s, a)$ là hàm thưởng do nhóm thiết kế từ phác đồ: thưởng $+3{,}5$ đến $+5$ cho hành động đúng bậc (lối sống khi bình thường/tiền ĐTĐ, đơn trị khi ĐTĐ chưa biến chứng, phối hợp khi béo phì hoặc có bệnh đồng mắc, chuyển chuyên khoa khi $\text{FPG} \ge 180$), phạt $-2$ đến $-4$ khi dùng sai bậc.}
+  \item \upd{$\gamma = 0{,}9$} là hệ số chiết khấu tương lai\upd{; $\alpha = 0{,}1$, $\varepsilon = 0{,}15$.}
 \end{itemize}
 
 Tác tử Học tăng cường tìm kiếm chính sách tối ưu $\pi^* : \mathcal{S}_{\text{RL}} \to \mathcal{A}_{\text{RL}}$ cực đại hóa tổng phần thưởng chiết khấu kỳ vọng:
@@ -37,16 +36,18 @@ Tác tử Học tăng cường tìm kiếm chính sách tối ưu $\pi^* : \math
   \pi^* = \arg\max_{\pi}\, \mathbb{E}_{\pi}\!\left[\sum_{t=0}^{T} \gamma^t r_t\right],
   \label{eq:optimal-policy}
 \end{equation}
-thông qua quy tắc cập nhật Tabular Q-Learning~\cite{watkins1992} trong 5.000~tập mô phỏng:
+thông qua quy tắc cập nhật Tabular Q-Learning~\cite{watkins1992} trong \upd{1.500~tập mô phỏng (seed 42), huấn luyện lại trong bộ nhớ mỗi lần khởi động tác tử}:
 \begin{equation}
   Q(s_t, a_t) \leftarrow Q(s_t, a_t) + \alpha \Big[r_t + \gamma \max_{a' \in \mathcal{A}_{\text{RL}}} Q(s_{t+1}, a') - Q(s_t, a_t)\Big].
   \label{eq:q-learning-update}
 \end{equation}
 
+\upd{\textbf{Vì sao vẫn giữ RL và giới hạn của nó.} Hàm thưởng trên mã hóa sẵn phác đồ, và mọi hành động dùng thuốc dẫn tới cùng một trạng thái kế tiếp, nên về bản chất đây là bài toán gần \emph{contextual bandit}: một bảng luật tra cứu cho kết quả tương đương. Kiểm tra trên mã nguồn cho thấy sau 1.500~tập, chính sách học được khác lựa chọn có phần thưởng tức thời cao nhất ở 7/24 trạng thái (một phần do $\gamma > 0$, một phần do khám phá chưa đủ). Vì vậy \agent{TreatmentRLAgent} được giữ lại như minh họa một tác tử học (\emph{learning agent}) trong kiến trúc, có thể thay bằng học tăng cường ngoại tuyến (\emph{offline RL}) khi có hồ sơ điều trị thật; còn khuyến cáo đưa cho người dùng luôn đi qua Cổng an toàn dưới đây.}
+
 \section{Cổng an toàn lâm sàng và giới hạn vận hành của RL (Clinical Safety Gate)}
 \label{sec:rl-safety-gate}
 
-Đúng theo yêu cầu an toàn y khoa nghiêm ngặt của đề cương, \textbf{chính sách RL tuyệt đối không tự động kê đơn thuốc, không tự ý thay đổi phác đồ điều trị hay điều khiển chăm sóc trực tiếp cho bệnh nhân thực}. Trong \texttt{src/agents/treatment\_rl\_agent.py}, đầu ra của bảng Q-table (\texttt{notebook/model/rl\_qtable.npz}) luôn phải đi qua một \textbf{Cổng An toàn Lâm sàng (\emph{Clinical Safety Gate})} cứng dựa trên luật:
+Đúng theo yêu cầu an toàn y khoa nghiêm ngặt của đề cương, \textbf{chính sách RL tuyệt đối không tự động kê đơn thuốc, không tự ý thay đổi phác đồ điều trị hay điều khiển chăm sóc trực tiếp cho bệnh nhân thực}. Trong \texttt{src/agents/treatment\_rl\_agent.py}, đầu ra của bảng Q-table luôn phải đi qua một \textbf{Cổng An toàn Lâm sàng (\emph{Clinical Safety Gate})} cứng dựa trên luật:
 \begin{enumerate}
   \item \textbf{Chặn chỉ định thuốc khi chưa xác nhận chẩn đoán}: Nếu trạng thái đường huyết ở mức bình thường, tiền đái tháo đường, hoặc mới có duy nhất 1~xét nghiệm vượt ngưỡng chưa được kiểm chứng lần~2 (\texttt{confirmation\_required = True}), mà chính sách $Q(s,a)$ lại chọn $a \in \{a_1, a_2\}$, Cổng an toàn tự động hạ bậc khuyến cáo về $a_0$ (Can thiệp lối sống tích cực và đi xét nghiệm lại).
   \item \textbf{Bảo vệ trường hợp tăng đường huyết cấp}: Nếu $\text{FPG} \ge 180\text{ mg/dL}$ hoặc $\text{HbA1c} \ge 8{,}5\%$, Cổng an toàn bắt buộc nâng lên hành động $a_3$ (Khám chuyên khoa Nội tiết sớm).

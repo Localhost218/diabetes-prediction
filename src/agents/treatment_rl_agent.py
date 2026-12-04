@@ -7,7 +7,8 @@ Kết quả được ràng buộc bởi kết luận hội đồng và tri thứ
 VẤN ĐÁP — VỊ TRÍ TRONG LUỒNG:
   Nhận: RECOMMEND_TREATMENT từ Orchestrator {profile, consensus, knowledge}
   Trả:  TREATMENT_SUGGESTION {recommended_action, intervention_details, reference_drugs_vn, monitoring_plan, notes}
-  Q-table: notebook/model/rl_qtable.npz (24 trạng thái × 4 hành động, γ = 0,9; src/models/qlearning_treatment.py)
+  Q-table: 24 trạng thái × 4 hành động, γ = 0,9 — huấn luyện lại trong bộ nhớ lúc khởi động (1.500 episode mô phỏng,
+           seed 42, src/models/qlearning_treatment.py); file notebook/model/rl_qtable.npz chỉ là bản lưu từ notebook, agent không đọc.
   Khóa an toàn: chưa đủ tiêu chí chẩn đoán thì không gợi ý thuốc kê đơn; chống chỉ định lấy từ đồ thị tri thức.
   Tác tử loại: tác tử học (learning agent).
 """

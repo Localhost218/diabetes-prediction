@@ -45,28 +45,6 @@ services:
       - seaweed:/data
       - ./src/storage/seaweedfs_s3.json:/etc/seaweedfs/s3.json:ro
 
-  # LLM nội bộ (qwen2.5:3b ~1,9 GB, vừa 4 GB VRAM). GPU NVIDIA cần nvidia-container-toolkit trên host.
-  ollama:
-    image: ollama/ollama:0.12.11
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollamadata:/root/.ollama
-    environment:
-      OLLAMA_KEEP_ALIVE: 24h        # giữ model trên GPU, tránh nạp lại mỗi lượt chat
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 10s
-      retries: 30
-
   backend:
     build: .
     env_file: .env
@@ -77,7 +55,6 @@ services:
       QDRANT_URL: http://qdrant:6333
       NEO4J_URI: bolt://neo4j:7687
       S3_ENDPOINT_URL: http://seaweedfs:8333
-      OLLAMA_BASE_URL: http://ollama:11434
     ports:
       - "8000:8000"
     restart: unless-stopped
@@ -92,8 +69,6 @@ services:
       - ./notebook:/app/notebook
       - ./app.py:/app/app.py
     depends_on:
-      ollama:
-        condition: service_healthy
       neo4j:
         condition: service_healthy
       qdrant:
@@ -115,7 +90,6 @@ services:
         condition: service_healthy
 
 volumes:
-  ollamadata:
   neo4jdata:
   qdrantdata:
   sqlitedata:

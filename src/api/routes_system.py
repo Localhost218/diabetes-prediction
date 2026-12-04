@@ -71,8 +71,7 @@ def system_info():
     pred = orc.bus.agents["PredictionAgent"]
     return {
         "agents": sorted(orc.bus.agents),
-        "llm": {"enabled": llm.enabled, "provider": llm.provider, "model": llm.model,
-                "fallback_models": list(settings.llm_fallback_models)},
+        "llm": {"enabled": llm.enabled, "provider": llm.provider, "model": llm.model},
         "storage": {"backend": settings.storage_backend, "endpoint": settings.s3_endpoint_url},
         "knowledge_graph": settings.kg_backend,
         "embedding": orc.bus.agents["KnowledgeAgent"].embedder.name,
