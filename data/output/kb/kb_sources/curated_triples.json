@@ -1465,5 +1465,125 @@
         "text": "CHẨN ĐOÁN VÀ ĐIỀU TRỊ NHIỄM TOAN CETON DO ĐÁI THÁO ĐƯỜNG"
       }
     ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "CAUSES",
+    "tail": "Hôn mê tăng áp lực thẩm thấu",
+    "tail_label": "Complication",
+    "evidence": "Biến chứng rất nặng, tỉ lệ tử vong 20–30%, thường gặp ở người lớn tuổi mắc đái tháo đường.",
+    "source_doc": "vinmec-hon-me-tang-ap-luc-tham-thau",
+    "quotes": [
+      {
+        "doc": "vinmec-hon-me-tang-ap-luc-tham-thau",
+        "text": "Hôn mê tăng áp lực thẩm thấu ở bệnh nhân đái tháo đường là một biến chứng rất nặng với tỉ lệ tử vong cao lên đến 20-30%, cao hơn cả nhiễm toan ceton do đái tháo đường. Hiện tượng này thường xảy ra ở người lớn tuổi mắc đái tháo đường."
+      }
+    ]
+  },
+  {
+    "head": "Nhiễm toan ceton",
+    "head_label": "Complication",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Nhiễm khuẩn cấp",
+    "tail_label": "RiskFactor",
+    "evidence": "Nhiễm trùng (viêm phổi, đường ruột, tiết niệu…) là yếu tố thuận lợi gây nhiễm toan ceton.",
+    "source_doc": "vinmec-nhiem-toan-ceton-dai-thao-duong",
+    "quotes": [
+      {
+        "doc": "vinmec-nhiem-toan-ceton-dai-thao-duong",
+        "text": "Nhiễm trùng trong cơ thể như viêm phổi, viêm màng não, nhiễm trùng đường ruột, nhiễm trùng tiểu"
+      }
+    ]
+  },
+  {
+    "head": "Nhiễm toan ceton",
+    "head_label": "Complication",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Tự ý ngừng insulin",
+    "tail_label": "RiskFactor",
+    "evidence": "Ngừng insulin đột ngột khi đang điều trị dễ dẫn đến nhiễm toan ceton.",
+    "source_doc": "vinmec-nhiem-toan-ceton-dai-thao-duong",
+    "quotes": [
+      {
+        "doc": "vinmec-nhiem-toan-ceton-dai-thao-duong",
+        "text": "đang điều trị insulin nhưng lại ngừng insulin đột ngột"
+      }
+    ]
+  },
+  {
+    "head": "Nhiễm toan ceton",
+    "head_label": "Complication",
+    "relation": "TREATED_BY",
+    "tail": "Insulin",
+    "tail_label": "Drug",
+    "evidence": "Bù insulin là yếu tố cần thiết trong điều trị nhiễm toan ceton (tại bệnh viện).",
+    "source_doc": "vinmec-nhiem-toan-ceton-dai-thao-duong",
+    "quotes": [
+      {
+        "doc": "vinmec-nhiem-toan-ceton-dai-thao-duong",
+        "text": "việc bù insulin là yếu tố cần thiết, quan trọng trong việc điều trị nhiễm toan ceton ở bệnh nhân đái tháo đường"
+      }
+    ]
+  },
+  {
+    "head": "Hôn mê tăng áp lực thẩm thấu",
+    "head_label": "Complication",
+    "relation": "HAS_RISK_FACTOR",
+    "tail": "Nhiễm khuẩn cấp",
+    "tail_label": "RiskFactor",
+    "evidence": "Nhiễm khuẩn là một yếu tố khởi phát hôn mê tăng áp lực thẩm thấu.",
+    "source_doc": "vinmec-hon-me-tang-ap-luc-tham-thau",
+    "quotes": [
+      {
+        "doc": "vinmec-hon-me-tang-ap-luc-tham-thau",
+        "text": "Biểu hiện triệu chứng của các yếu tố khởi phát khác như nhiễm khuẩn, tai biến mạch máu não"
+      }
+    ]
+  },
+  {
+    "head": "Đái tháo đường típ 2",
+    "head_label": "Disease",
+    "relation": "CAUSES",
+    "tail": "Loét bàn chân ĐTĐ",
+    "tail_label": "Complication",
+    "evidence": "Người đái tháo đường bị loét bàn chân có nguy cơ cắt cụt chi cao gấp 10–15 lần người bình thường.",
+    "source_doc": "vinmec-cham-soc-ban-chan-tieu-duong",
+    "quotes": [
+      {
+        "doc": "vinmec-cham-soc-ban-chan-tieu-duong",
+        "text": "Người bệnh đái tháo đường khi bị tổn thương loét bàn chân có nguy cơ cắt cụt chi cao gấp 10-15 lần so với người bình thường"
+      }
+    ]
+  },
+  {
+    "head": "Bệnh thần kinh ngoại biên",
+    "head_label": "Complication",
+    "relation": "CAUSES",
+    "tail": "Loét bàn chân ĐTĐ",
+    "tail_label": "Complication",
+    "evidence": "Tổn thương thần kinh làm giảm cảm giác đau, nóng, lạnh ở bàn chân nên không nhận ra vết thương.",
+    "source_doc": "vinmec-cham-soc-ban-chan-tieu-duong",
+    "quotes": [
+      {
+        "doc": "vinmec-cham-soc-ban-chan-tieu-duong",
+        "text": "làm giảm khả năng cảm nhận cảm giác ở bàn chân như đau, nóng, lạnh"
+      }
+    ]
+  },
+  {
+    "head": "Loét bàn chân ĐTĐ",
+    "head_label": "Complication",
+    "relation": "PREVENTED_BY",
+    "tail": "Tự kiểm tra bàn chân hằng ngày",
+    "tail_label": "Intervention",
+    "evidence": "Kiểm tra kẽ chân, kẽ móng xem có vết xước, chai sạn, rộp.",
+    "source_doc": "vinmec-cham-soc-ban-chan-tieu-duong",
+    "quotes": [
+      {
+        "doc": "vinmec-cham-soc-ban-chan-tieu-duong",
+        "text": "Cần kiểm tra cả những kẽ chân, kẽ móng xem có vết xước, vết chai sạn, vết rộp"
+      }
+    ]
   }
 ]

@@ -1,0 +1,51 @@
+% Hỏi đáp Câu 11–14 (cuối Chương 3)
+\section{Hỏi đáp: Mạng nơ-ron tích chập (Câu 11–14)}
+\label{sec:qa-cnn}
+
+\cauhoi{11}{Kiến trúc CNN}{Explain the architecture of a Convolutional Neural Network (CNN). What are convolutional layers, filters, feature maps, activation functions, and pooling layers?}
+\traloi CNN gồm phần \emph{trích đặc trưng}, lặp lại khối tích chập → chuẩn hóa → ReLU → gộp, và phần \emph{phân loại} gồm gộp trung bình toàn cục (hoặc trải phẳng), lớp kết nối đầy đủ và softmax.
+\begin{itemize}
+  \item \textbf{Lớp tích chập} trượt nhiều bộ lọc trên ảnh để dò các mẫu cục bộ.
+  \item \textbf{Bộ lọc} là một khối trọng số nhỏ (thường $3\times3$) được học, dùng chung cho mọi vị trí.
+  \item \textbf{Bản đồ đặc trưng} là ảnh đầu ra ứng với một bộ lọc; ô có giá trị lớn là nơi khớp với mẫu.
+  \item \textbf{Hàm kích hoạt} (ReLU) tạo tính phi tuyến và giúp gradient ít bị triệt tiêu.
+  \item \textbf{Lớp gộp} giảm kích thước, giữ giá trị nổi bật, không có tham số, giúp mạng bớt nhạy với dịch chuyển nhỏ.
+\end{itemize}
+CNN tự thiết kế ở \tabref{tab:cnn-arch} có bốn khối với số kênh 32–64–128–256, tổng 390.181 tham số.
+
+\cauhoi{12}{Phép tích chập và các tham số}{Explain how a convolution operation works. Describe the roles of kernel size, stride, padding, and the number of filters.}
+\traloi Tại mỗi vị trí, bộ lọc và vùng ảnh bên dưới được nhân theo từng ô, tổng các tích thành một ô của bản đồ đặc trưng. Bộ lọc dịch dần cho tới khi quét hết ảnh. Ví dụ với bộ lọc Sobel dò cạnh dọc:
+\[
+\begin{bmatrix}2&0&1\\3&1&0\\4&2&1\end{bmatrix}\ast
+\begin{bmatrix}1&0&-1\\2&0&-2\\1&0&-1\end{bmatrix}
+=(2-1)+2\,(3-0)+(4-1)=10.
+\]
+Kết quả dương lớn nghĩa là bên trái sáng hơn bên phải, tức vùng này có một cạnh dọc.
+\begin{itemize}
+  \item \textbf{Kích thước bộ lọc} $k$: độ rộng vùng nhìn; $k$ lớn thấy rộng hơn nhưng nhiều tham số hơn.
+  \item \textbf{Bước trượt} $s$: $s=2$ làm chiều rộng và chiều cao giảm một nửa.
+  \item \textbf{Đệm viền} $p$: thêm viền để giữ kích thước và không mất thông tin ở mép.
+  \item \textbf{Số bộ lọc} $C_{\text{out}}$: số kênh đầu ra, tức số loại mẫu học được.
+\end{itemize}
+Kích thước ra là $\lfloor(H+2p-k)/s\rfloor+1$. Với ảnh 128, $k=3$, $p=1$: $s=1$ cho 128, $s=2$ cho 64. Số tham số là $C_{\text{out}}(C_{\text{in}}k^2+1)$: 32 bộ lọc $3\times3$ trên ảnh màu cần $32\,(3\cdot9+1)=896$ tham số, không phụ thuộc kích thước ảnh.
+
+\cauhoi{13}{Vì sao CNN hiệu quả với ảnh}{Why are CNNs effective for image classification? Explain how a CNN learns features at different levels, from basic patterns to complex structures.}
+\traloi Kiến trúc CNN khớp với ba tính chất của ảnh:
+\begin{itemize}
+  \item \textbf{Cục bộ}: các điểm ảnh gần nhau liên quan với nhau, nên mỗi nơ-ron chỉ cần nhìn một vùng nhỏ.
+  \item \textbf{Lặp lại theo vị trí}: một vi phình mạch có thể nằm ở bất kỳ đâu trên võng mạc, nên dùng chung một bộ lọc cho mọi vị trí. Nhờ đó số tham số giảm mạnh.
+  \item \textbf{Phân cấp}: lớp đầu học cạnh và đốm màu; lớp giữa ghép thành đường cong, kết cấu, mạch máu; lớp sâu nhận ra cấu trúc lớn như đĩa thị hay vùng tổn thương. Qua mỗi lớp, vùng nhìn của nơ-ron rộng dần.
+\end{itemize}
+Bằng chứng trên RetinaMNIST: CNN tự thiết kế với 0,39 triệu tham số đạt QWK 0,557, trong khi MLP với 6,36 triệu tham số chỉ đạt 0,515. Bản đồ đặc trưng của các lớp được vẽ ở \figref{fig:ch3_feature_maps}.
+
+\cauhoi{14}{Quy trình phát triển ứng dụng phân loại ảnh}{Describe the process of developing a CNN-based image classification application. Explain image preprocessing, training, validation, inference, and deployment.}
+\traloi Ví dụ phân độ bệnh võng mạc ĐTĐ trên RetinaMNIST (1.600 ảnh, 5 mức):
+\begin{enumerate}
+  \item \textbf{Tiền xử lý}: đưa ảnh về $128\times128$, chuẩn hóa theo thống kê ImageNet; chỉ tập train được tăng cường bằng lật và xoay $\pm20^\circ$.
+  \item \textbf{Huấn luyện}: ResNet-18 học chuyển giao từ ImageNet, entropy chéo có trọng số lớp, AdamW.
+  \item \textbf{Kiểm định}: chọn epoch theo QWK trên validation, vì các mức bệnh có thứ tự.
+  \item \textbf{Kiểm tra}: accuracy 57,8\%, macro-F1 0,482, QWK 0,700.
+  \item \textbf{Suy luận}: ảnh mới qua đúng bước tiền xử lý (không tăng cường) → mạng → softmax → mức bệnh, kèm bản đồ nhiệt Grad-CAM.
+  \item \textbf{Triển khai}: lưu trọng số, nạp một lần khi khởi động, bọc trong API nhận ảnh và trả về mức bệnh, xác suất và bản đồ nhiệt.
+\end{enumerate}
+Accuracy 57,8\% chưa đủ cho lâm sàng; ứng dụng chỉ minh họa quy trình. Lỗi hay gặp nhất khi triển khai là lệch tiền xử lý, ví dụ đảo thứ tự kênh màu hoặc quên chuẩn hóa.

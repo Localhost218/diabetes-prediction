@@ -6,7 +6,7 @@
 
 Trong kiến trúc Hệ thống Đa Tác tử Lai, các mô hình Học sâu (\emph{Deep Learning}) và Học máy (\emph{Machine Learning}) đã huấn luyện tại thư mục \texttt{/notebook/model/} được đóng gói như các dịch vụ suy diễn tái sử dụng được (\emph{reusable inference services}) bên trong \agent{PredictionAgent}:
 \begin{equation}
-  \text{Đặc trưng bệnh nhân (\texttt{PatientProfile})} \longrightarrow \text{Mô hình DL/ML} \longrightarrow \text{Đầu ra dự báo \& Giải thích}.
+  \text{\texttt{PatientProfile}} \longrightarrow \text{Mô hình DL/ML} \longrightarrow \text{Đầu ra dự báo \& Giải thích}.
   \label{eq:dl-pipeline}
 \end{equation}
 
@@ -14,62 +14,110 @@ Theo đúng quy chuẩn tài liệu kỹ thuật, bảy thông số tích hợp 
 
 \begin{enumerate}
   \item \textbf{Kiến trúc mô hình (\emph{Model Architecture})}:
-  Hệ thống huấn luyện và đánh giá 9~kiến trúc mô hình thông qua chuỗi 10~notebook tại \texttt{/notebook/} (\texttt{00\_data\_preprocessing.ipynb} đến \texttt{09\_model\_evaluation.ipynb}):
+  Hệ thống huấn luyện và đánh giá 8~kiến trúc mô hình thông qua chuỗi 10~notebook tại \texttt{/notebook/} (\texttt{00\_data\_preprocessing.ipynb} đến \texttt{09\_model\_evaluation.ipynb}):
   \begin{itemize}
-    \item \emph{Mô hình Học sâu dữ liệu bảng chính (\texttt{MLPRisk} -- \texttt{05\_deep\_residual\_mlp.ipynb})}: Mạng nơ-ron PyTorch~\cite{paszke2019} \upd{gồm 3 lớp ẩn 128--64--32, mỗi lớp Linear $\rightarrow$ BatchNorm1d $\rightarrow$ ReLU $\rightarrow$ Dropout ($p=0{,}20$); tối ưu AdamW, hàm mất mát BCEWithLogits, dừng sớm theo AUC tập kiểm định}. Với mỗi đặc trưng $x_j$, mạng ghép nối giá trị đã chuẩn hóa Z-score với bit mặt nạ quan sát $m_j \in \{0,1\}$ (tạo vector đầu vào $2d$ chiều) giúp mạng học trực tiếp phân phối dữ liệu khuyết thiếu.
-    \item \emph{Mô hình Học sâu chú ý đặc trưng (\texttt{TabNetAttention} -- \texttt{06\_tabnet\_attention.ipynb})}: Mạng chú ý tuần tự lựa chọn đặc trưng thưa (\emph{sparse feature selection}) cho dữ liệu bảng.
-    \item \emph{Mô hình Học máy đồng hành (\texttt{GradientBoostingRisk} -- \texttt{04\_hist\_gradient\_boosting.ipynb})}: Cây tăng cường gradient theo histogram (\emph{HistGradientBoosting}~\cite{friedman2001,ke2017}) có xử lý nhánh \texttt{NaN} tự nhiên (\emph{native missing-value routing}) \upd{(không hiệu chỉnh xác suất)}, cùng các mô hình đối chứng Logistic Regression (\texttt{01}), Random Forest (\texttt{02}), Extra Trees (\texttt{03}).
-    \item \emph{Mô hình Học sâu đa phương thức}: Mạng tích chập \textbf{ResNet-18}~\cite{he2016} (\texttt{07\_cnn\_retinopathy\_resnet18.ipynb}) phân độ 5~mức bệnh võng mạc đái tháo đường kèm bản đồ nhiệt Grad-CAM~\cite{selvaraju2017}; và mạng hồi quy \upd{\textbf{LSTM 2 lớp một chiều}}~\cite{hochreiter1997} (\texttt{08\_rnn\_glucose\_lstm.ipynb}) dự báo đường huyết tương lai 15--60~phút từ chuỗi CGM.
+    \item \emph{Mô hình Học sâu dữ liệu bảng chính (\texttt{MLPRisk} -- \updiv{\texttt{05\_train\_mlp\_tabular.ipynb}})}: Mạng nơ-ron PyTorch~\cite{paszke2019} \updiii{gồm 3 lớp ẩn 128--64--32, mỗi lớp Linear $\rightarrow$ BatchNorm1d $\rightarrow$ ReLU $\rightarrow$ Dropout ($p=0{,}20$); tối ưu AdamW, hàm mất mát BCEWithLogits, dừng sớm theo AUC tập kiểm định}. Với mỗi đặc trưng $x_j$, mạng ghép nối giá trị đã chuẩn hóa Z-score với bit mặt nạ quan sát $m_j \in \{0,1\}$ (tạo vector đầu vào $2d$ chiều) giúp mạng học trực tiếp phân phối dữ liệu khuyết thiếu.
+    \item \emph{Mô hình Học sâu chú ý đặc trưng (\texttt{TabNetAttention} -- \updiv{\texttt{06\_train\_tabnet\_attention.ipynb}})}: Mạng chú ý tuần tự lựa chọn đặc trưng thưa (\emph{sparse feature selection}) cho dữ liệu bảng.
+    \item \emph{Mô hình Học máy đồng hành (\texttt{GradientBoostingRisk} -- \updiv{\texttt{04\_train\_gbdt.ipynb}})}: Cây tăng cường gradient theo histogram (\emph{Hist\-Gradient\-Boosting} \cite{friedman2001,ke2017}) có xử lý nhánh \texttt{NaN} tự nhiên (\emph{native missing-value routing}) \updiii{(không hiệu chỉnh xác suất)}, cùng các mô hình đối chứng Logistic Regression (\texttt{01}), Random Forest (\texttt{02}), Extra Trees (\texttt{03}).
+    \item \emph{Mô hình Học sâu đa phương thức}: Mạng tích chập \textbf{ResNet-18}~\cite{he2016} (\updiv{\texttt{07\_train\_cnn\_retinopathy.ipynb}}) phân độ 5~mức bệnh võng mạc đái tháo đường kèm bản đồ nhiệt Grad-CAM~\cite{selvaraju2017}; và mạng hồi quy \updiii{\textbf{LSTM 2 lớp một chiều}}~\cite{hochreiter1997} (\updiv{\texttt{08\_train\_rnn\_cgm\_and\_rl.ipynb}}) dự báo đường huyết tương lai 15--60~phút từ chuỗi CGM.
   \end{itemize}
 
   \item \textbf{Bộ dữ liệu huấn luyện (\emph{Training Datasets})}:
   Dữ liệu được chuẩn hóa thành hai phân vùng \texttt{/data/download/} (dữ liệu gốc) và \texttt{/data/output/} (dữ liệu đã làm sạch và nạp vào SQLite):
   \begin{itemize}
-    \item \emph{Bộ dữ liệu lâm sàng chính (\texttt{nhanes})}: Khảo sát CDC NHANES~\cite{nhanes} (\upd{$N = 20.646$} người trưởng thành $\ge 20$ tuổi, tỷ lệ mắc \upd{$19{,}8\%$}), trong đó nhãn đái tháo đường được xác nhận khách quan bằng xét nghiệm sinh hóa ($\text{HbA1c} \ge 6{,}5\%$ hoặc $\text{FPG} \ge 126\text{ mg/dL}$) kết hợp chẩn đoán của bác sĩ.
-    \item \emph{Bộ dữ liệu hành vi quy mô lớn (\texttt{brfss})}: Khảo sát CDC BRFSS 2021--2023 \upd{lọc sạch ở 11 đặc trưng cốt lõi ($N = 120.000$ mẫu, tỷ lệ mắc $14{,}7\%$); hai đặc trưng rau/trái cây chỉ có ở năm 2021 nên được phép thiếu}, dùng làm ý kiến đối chứng quy mô lớn (\emph{second opinion cohort}).
+    \item \emph{Bộ dữ liệu lâm sàng chính (\texttt{nhanes})}: Khảo sát CDC NHANES~\cite{nhanes} (\updiii{$N = 20.646$} người trưởng thành $\ge 20$ tuổi, tỷ lệ mắc \updiii{$19{,}8\%$}), trong đó nhãn đái tháo đường được xác nhận khách quan bằng xét nghiệm sinh hóa ($\text{HbA1c} \ge 6{,}5\%$ hoặc $\text{FPG} \ge 126\text{ mg/dL}$) kết hợp chẩn đoán của bác sĩ.
+    \item \emph{Bộ dữ liệu hành vi quy mô lớn (\texttt{brfss})}: Khảo sát CDC BRFSS 2021--2023 \updiii{lọc sạch ở 11 đặc trưng cốt lõi ($N = 120.000$ mẫu, tỷ lệ mắc $14{,}7\%$); hai đặc trưng rau/trái cây chỉ có ở năm 2021 nên được phép thiếu}, dùng làm ý kiến đối chứng quy mô lớn (\emph{second opinion cohort}).
   \end{itemize}
 
   \item \textbf{Danh sách và thứ tự đặc trưng (\emph{Feature Names and Order})}:
-  Mô hình chính trên NHANES nhận \upd{$d = 14$} đặc trưng phi đường huyết (để không rò rỉ nhãn xét nghiệm vào mô hình nguy cơ nền): \texttt{[age, sex\_male, bmi, waist, systolic\_bp, diastolic\_bp, high\_bp, high\_chol, family\_history, smoker, phys\_activity, heart\_disease, \upd{stroke, sleep\_hours}]}. Mô hình đối chứng trên BRFSS nhận \upd{13~đặc trưng: \texttt{[age, sex\_male, bmi, high\_bp, high\_chol, smoker, phys\_activity, heart\_disease, stroke, heavy\_alcohol, gen\_hlth, fruits\_daily, vegetables\_daily]}}.
+  Mô hình chính trên NHANES nhận \updiii{$d = 14$} đặc trưng phi đường huyết (để không rò rỉ nhãn xét nghiệm vào mô hình nguy cơ nền): \texttt{[age, sex\_male, bmi, waist, systolic\_bp, diastolic\_bp, high\_bp, high\_chol, family\_history, smoker, phys\_activity, heart\_disease, \updiii{stroke, sleep\_hours}]}. Mô hình đối chứng trên BRFSS nhận \updiii{13~đặc trưng: \texttt{[age, sex\_male, bmi, high\_bp, high\_chol, smoker, phys\_activity, heart\_disease, stroke, heavy\_alcohol, gen\_hlth, fruits\_daily, vegetables\_daily]}}.
 
   \item \textbf{Phương pháp tiền xử lý (\emph{Preprocessing Method})}:
-  Đặc trưng chưa được người dùng cung cấp được giữ nguyên là \texttt{NaN} (tuyệt đối không điền trung vị toàn cục khi suy diễn để tránh làm sai lệch hồ sơ cá nhân). Trong quá trình huấn luyện \texttt{MLPRisk} và \texttt{GradientBoostingRisk}, kỹ thuật \textbf{Tăng cường dữ liệu che khuyết (\emph{Masked-Feature Augmentation})} được áp dụng: \upd{tập huấn luyện được nhân đôi, bản sao che ngẫu nhiên mỗi đặc trưng không cốt lõi với xác suất $p = 0{,}4$}, chỉ giữ cố định hai đặc trưng cốt lõi (\texttt{age}, \texttt{bmi}), giúp mô hình duy trì độ chính xác cao ngay cả khi người bệnh mới khai báo một phần thông tin.
+  Đặc trưng chưa được người dùng cung cấp được giữ nguyên là \texttt{NaN} (tuyệt đối không điền trung vị toàn cục khi suy diễn để tránh làm sai lệch hồ sơ cá nhân). Trong quá trình huấn luyện \texttt{MLPRisk} và \texttt{GradientBoostingRisk}, kỹ thuật \textbf{Tăng cường dữ liệu che khuyết (\emph{Masked-Feature Augmentation})} được áp dụng: \updiii{tập huấn luyện được nhân đôi, bản sao che ngẫu nhiên mỗi đặc trưng không cốt lõi với xác suất $p = 0{,}4$}, chỉ giữ cố định hai đặc trưng cốt lõi (\texttt{age}, \texttt{bmi}), giúp mô hình duy trì độ chính xác cao ngay cả khi người bệnh mới khai báo một phần thông tin.
 
   \item \textbf{Định dạng đầu ra (\emph{Output Format})}:
-  Trả về từ điển có cấu trúc gồm xác suất hợp nhất \texttt{risk\_probability} $\in [0,1]$, tỷ số nguy cơ tương đối \texttt{relative\_risk} so với mức nền quần thể, độ lệch bất đồng \texttt{model\_disagreement}, xác suất riêng của từng nhánh (\texttt{models.ml}, \texttt{models.dl}, \texttt{large\_cohort}) và danh sách đóng góp đặc trưng \texttt{top\_drivers} tính bằng phép thế từng biến (\emph{single-feature ablation}).
+  Trả về từ điển có cấu trúc gồm xác suất hợp nhất \texttt{risk\_probability} $\in [0,1]$, tỷ số nguy cơ tương đối \texttt{relative\_risk} so với mức nền quần thể, độ lệch bất đồng \updiv{\texttt{disagreement}}, xác suất riêng của từng nhánh (\texttt{models.ml}, \texttt{models.dl}, \updiv{\texttt{large\_scale}}) và danh sách đóng góp đặc trưng \updiv{\texttt{top\_risk\_factors}} tính bằng phép thế từng biến (\emph{single-feature ablation}).
 
   \item \textbf{Phiên bản và tệp trọng số mô hình (\emph{Model Version \& Artifacts})}:
   Toàn bộ trọng số được lưu trữ và quản lý phiên bản tại \texttt{notebook/model/}: \texttt{nhanes\_mlp.pt}, \texttt{nhanes\_gbdt.joblib}, \texttt{brfss\_mlp.pt}, \texttt{brfss\_gbdt.joblib}, \texttt{logistic\_regression.joblib}, \texttt{random\_forest.joblib}, \texttt{extra\_trees.joblib}, \texttt{tabnet\_attention.pt}, \texttt{cnn\_retinopathy\_resnet18.pt}, \texttt{rnn\_glucose\_lstm.pt} và \texttt{rl\_qtable.npz}.
 
   \item \textbf{Độ đo đánh giá thực nghiệm (\emph{Evaluation Metrics})}:
-  \tabref{tab:model-leaderboard} tổng hợp kết quả đánh giá thực nghiệm từ tệp \texttt{notebook/model/evaluation\_leaderboard.csv}, và \figref{fig:ch2_roc_pr} minh họa đường cong ROC và Precision--Recall trên tập kiểm tra độc lập. Hệ thống luôn tuân thủ nguyên tắc: độ chính xác thống kê trên tập kiểm tra không đồng nghĩa với chẩn đoán lâm sàng xác định, do đó đầu ra của \agent{PredictionAgent} luôn phải đi qua tầng kiểm định luật và đồ thị tri thức.
+  \tabref{tab:model-leaderboard} tổng hợp kết quả đánh giá thực nghiệm từ tệp \texttt{notebook/model/evaluation\_leaderboard.csv}, và \figref{fig:v4_roc_pr} minh họa đường cong ROC và Precision--Recall trên tập kiểm tra độc lập. Hệ thống luôn tuân thủ nguyên tắc: độ chính xác thống kê trên tập kiểm tra không đồng nghĩa với chẩn đoán lâm sàng xác định, do đó đầu ra của \agent{PredictionAgent} luôn phải đi qua tầng kiểm định luật và đồ thị tri thức.
 \end{enumerate}
 
 \begin{table}[H]
 \centering
 \caption{Bảng xếp hạng thực nghiệm các mô hình Học máy và Học sâu trong \texttt{/notebook/model/}.}
 \label{tab:model-leaderboard}
-\small
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}L{4.8cm}L{2.8cm}L{3.2cm}Y@{}}
 \toprule
 \textbf{Mô hình (Notebook)} & \textbf{Tập dữ liệu} & \textbf{Tệp Artifact} & \textbf{Kết quả đánh giá chính} \\
 \midrule
-HistGradientBoosting (\texttt{04}) & NHANES (\upd{$N=20.646$}) & \texttt{nhanes\_gbdt.joblib} & \upd{ROC-AUC $= 0{,}8158$, PR-AUC $= 0{,}5185$, Brier $= 0{,}1249$, Masked AUC $= 0{,}7968$} \\
-\upd{MLP 3 lớp ẩn} (\texttt{05}) & NHANES (\upd{$N=20.646$}) & \texttt{nhanes\_mlp.pt} & \upd{ROC-AUC $= 0{,}8235$, PR-AUC $= 0{,}5213$, Brier $= 0{,}1247$, Masked AUC $= 0{,}8038$} \\
-\upd{Ensemble GBDT + MLP} & \upd{NHANES} & \upd{cả hai tệp} & \upd{ROC-AUC $= 0{,}8242$, PR-AUC $= 0{,}5283$, Brier $= 0{,}1225$} \\
-HistGradientBoosting (\texttt{04}) & BRFSS ($N=120.000$) & \texttt{brfss\_gbdt.joblib} & \upd{ROC-AUC $= 0{,}8160$, PR-AUC $= 0{,}4319$, Brier $= 0{,}1020$} \\
-\upd{MLP 3 lớp ẩn} (\texttt{05}) & BRFSS ($N=120.000$) & \texttt{brfss\_mlp.pt} & \upd{ROC-AUC $= 0{,}8161$, PR-AUC $= 0{,}4316$, Brier $= 0{,}1023$} \\
-TabNet Attention (\texttt{06}) & NHANES & \texttt{tabnet\_attention.pt} & \upd{Chỉ thử nghiệm, chưa đánh giá trên tập kiểm thử chung} \\
-Random Forest (\texttt{02}) & NHANES & \texttt{random\_forest.joblib} & \upd{ROC-AUC $= 0{,}8185$, Brier $= 0{,}1243$} \\
-Extra Trees (\texttt{03}) & NHANES & \texttt{extra\_trees.joblib} & \upd{ROC-AUC $= 0{,}8104$, Brier $= 0{,}1271$} \\
-Logistic Regression (\texttt{01}) & NHANES & \texttt{logistic\_regression.joblib} & \upd{ROC-AUC $= 0{,}8099$, Brier $= 0{,}1280$} \\
-ResNet-18 Retinopathy (\texttt{07}) & RetinaMNIST 5-class & \texttt{cnn\_retinopathy\_resnet18.pt} & \upd{Accuracy $= 57{,}75\%$, macro-F1 $= 0{,}4819$, QWK $= 0{,}7003$} \\
-\upd{LSTM 2 lớp} (\texttt{08}) & \upd{ShanghaiT1DM/T2DM, bước 15 phút} & \texttt{rnn\_glucose\_lstm.pt} & \upd{RMSE ($+30$p) $= 13{,}67\text{ mg/dL}$, Clarke A+B $= 99{,}75\%$} \\
+HistGradientBoosting (\texttt{04}) & NHANES (\updiii{$N=20.646$}) & \texttt{nhanes\_gbdt.joblib} & \updiii{ROC-AUC $= 0{,}8158$, PR-AUC $= 0{,}5185$, Brier $= 0{,}1249$, Masked AUC $= 0{,}7968$} \\
+\updiii{MLP 3 lớp ẩn} (\texttt{05}) & NHANES (\updiii{$N=20.646$}) & \texttt{nhanes\_mlp.pt} & \updiii{ROC-AUC $= 0{,}8235$, PR-AUC $= 0{,}5213$, Brier $= 0{,}1247$, Masked AUC $= 0{,}8038$} \\
+\updiii{Ensemble GBDT + MLP} & \updiii{NHANES} & \updiii{cả hai tệp} & \updiii{ROC-AUC $= 0{,}8242$, PR-AUC $= 0{,}5283$, Brier $= 0{,}1225$} \\
+HistGradientBoosting (\texttt{04}) & BRFSS ($N=120.000$) & \texttt{brfss\_gbdt.joblib} & \updiii{ROC-AUC $= 0{,}8160$, PR-AUC $= 0{,}4319$, Brier $= 0{,}1020$} \\
+\updiii{MLP 3 lớp ẩn} (\texttt{05}) & BRFSS ($N=120.000$) & \texttt{brfss\_mlp.pt} & \updiii{ROC-AUC $= 0{,}8161$, PR-AUC $= 0{,}4316$, Brier $= 0{,}1023$} \\
+TabNet Attention (\texttt{06}) & NHANES & \texttt{tabnet\_attention.pt} & \updiii{Chỉ thử nghiệm, chưa đánh giá trên tập kiểm thử chung} \\
+Random Forest (\texttt{02}) & NHANES & \texttt{random\_forest.joblib} & \updiii{ROC-AUC $= 0{,}8185$, Brier $= 0{,}1243$} \\
+Extra Trees (\texttt{03}) & NHANES & \texttt{extra\_trees.joblib} & \updiii{ROC-AUC $= 0{,}8104$, Brier $= 0{,}1271$} \\
+Logistic Regression (\texttt{01}) & NHANES & \texttt{logistic\_regression.joblib} & \updiii{ROC-AUC $= 0{,}8099$, Brier $= 0{,}1280$} \\
+ResNet-18 Retinopathy (\texttt{07}) & RetinaMNIST 5-class & \texttt{cnn\_retinopathy\_resnet18.pt} & \updiii{Accuracy $= 57{,}75\%$, macro-F1 $= 0{,}4819$, QWK $= 0{,}7003$} \\
+\updiii{LSTM 2 lớp} (\texttt{08}) & \updiii{Shanghai T1DM/T2DM, bước 15 phút} & \texttt{rnn\_glucose\_lstm.pt} & \updiii{RMSE ($+30$p) $= 13{,}67\text{ mg/dL}$, Clarke A+B $= 99{,}75\%$} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\figw[0.92\linewidth]{ch2_roc_pr}{Đường cong ROC và Precision--Recall của mô hình dự báo nguy cơ đái tháo đường trên tập kiểm tra độc lập.}
+\figw[0.92\linewidth]{v4_roc_pr}{\updiv{Đường cong ROC và Precision--Recall trên tập kiểm tra độc lập của NHANES. Logistic Regression, Random Forest và Extra Trees dùng 13~đặc trưng (chưa có giờ ngủ), GBDT và MLP dùng 14.}}
+
+\begin{moi}
+\textbf{Khảo sát dữ liệu huấn luyện.} NHANES mất cân bằng nhãn: 4.085/20.646~người mắc bệnh (19,8\%). Vì vậy độ chính xác (accuracy) dễ gây hiểu nhầm: luôn đoán “không bệnh” đã đúng 80,2\%. Báo cáo dùng ROC-AUC, PR-AUC và Brier làm độ đo chính. \tabref{tab:eda} so sánh hai nhóm.
+
+\begin{table}[H]
+\centering
+\caption{Một số đặc trưng của NHANES theo nhãn. Tính trên người có dữ liệu, không dùng trọng số khảo sát.}
+\label{tab:eda}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Đặc trưng} & \textbf{Không mắc} & \textbf{Mắc bệnh} & \textbf{Thiếu dữ liệu} \\
+\midrule
+Tuổi trung bình & 47,4 & 61,2 & 0\% \\
+BMI trung bình (kg/m$^2$) & 28,6 & 32,4 & 1,9\% \\
+Vòng eo trung bình (cm) & 97,6 & 109,1 & 6,0\% \\
+Huyết áp tâm thu (mmHg) & 123,2 & 132,5 & 4,2\% \\
+Có tăng huyết áp & 31\% & 65\% & 0,1\% \\
+Có rối loạn mỡ máu & 30\% & 58\% & 0,7\% \\
+Có tiền sử gia đình & 38\% & 67\% & 1,8\% \\
+Có vận động thể lực & 52\% & 35\% & 0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tỷ lệ mắc tăng rõ theo tuổi: 3,1\% ở nhóm 20--34, 27,1\% ở nhóm 50--64 và 35,6\% từ 65~tuổi.
+
+\textbf{Chọn ngưỡng.} \tabref{tab:threshold} tính trên 4.130~người của tập kiểm tra (817~người mắc bệnh) với xác suất của ensemble.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả của ensemble GBDT + MLP theo ngưỡng xác suất.}
+\label{tab:threshold}
+\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\textbf{Ngưỡng} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+0,15 & 698 & 1.236 & 119 & 2.077 & 0,361 & 0,854 & 0,507 \\
+0,30 & 541 & 651 & 276 & 2.662 & 0,454 & 0,662 & 0,539 \\
+0,50 & 284 & 193 & 533 & 3.120 & 0,595 & 0,348 & 0,439 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngưỡng mặc định 0,50 bỏ sót gần hai phần ba người bệnh, không phù hợp để sàng lọc. Hệ thống chia ba mức bằng hai ngưỡng 0,15 và 0,30 (\path{ML_LOW}, \path{ML_HIGH}). Trên tập kiểm tra, tỷ lệ mắc thật của ba mức thấp, trung bình, cao lần lượt là 5,4\%, 21,2\% và 45,4\%, tức ba mức tách nhau rõ. Tuy vậy, ở mức cao vẫn có hơn một nửa số người không mắc bệnh, và ngưỡng 0,30 bỏ sót 276/817~người bệnh. Đây là lý do kết luận phải dựa vào xét nghiệm, không dựa vào riêng xác suất.
+\end{moi}
 
 \section{Tích hợp Đồ thị Tri thức Neo4j và Hybrid RAG (Knowledge Graph and RAG Integration)}
 \label{sec:kg-rag-integration}
@@ -81,11 +129,80 @@ Kho tri thức y khoa của hệ thống được biểu diễn hình thức b�
 \end{equation}
 trong đó:
 \begin{itemize}
-  \item $G_{\text{Neo4j}} = (V, R_{\text{edge}})$ là Đồ thị Tri thức bệnh đái tháo đường lưu trữ trong hệ quản trị Neo4j~\cite{neo4j}, gồm \upd{$|V| = 64$} nút thuộc 6~nhãn thực thể (\texttt{Disease}, \texttt{RiskFactor}, \texttt{Test}, \texttt{Complication}, \texttt{Drug}, \texttt{Intervention}) và \upd{$|R_{\text{edge}}| = 96$} cạnh có hướng thuộc 7~kiểu quan hệ lâm sàng (\texttt{HAS\_RISK\_FACTOR}, \texttt{DIAGNOSED\_BY}, \texttt{CAUSES}, \texttt{SCREENED\_BY}, \texttt{TREATED\_BY}, \texttt{CONTRAINDICATED\_IN}, \texttt{PREVENTED\_BY}). Đặc biệt, đồ thị đã tích hợp \upd{15}~nút thuốc \texttt{:Drug} và 2~phác đồ phối hợp thuốc từ bốn nguồn dữ liệu thực tế: \textbf{ADA 2024}, \textbf{Bộ Y tế (QĐ 5481/QĐ-BYT)}, \textbf{Hệ thống Y tế Vinmec} và \textbf{Dược điển Nhà thuốc FPT Long Châu} (bao gồm \emph{Metformin / Glucophage 500mg--850mg}, \emph{Dapagliflozin / Forxiga 10mg}, \emph{Empagliflozin / Jardiance 25mg}, \emph{Sitagliptin / Januvia 100mg}, \emph{Linagliptin / Trajenta 5mg}, \emph{Gliclazide MR / Diamicron MR 60mg}, \emph{Insulin Glargine / Lantus SoloStar}, \emph{Đồng vận GLP-1} và \emph{Statin}\upd{; v3 thêm Pioglitazone, nhóm Glinide và Acarbose}). Mỗi cạnh trên Neo4j lưu thuộc tính \texttt{chunk\_ids} trỏ trực tiếp về đoạn văn bản gốc.
-  \item $D_{\text{RAG}}$ là tập hợp \upd{923}~đoạn văn bản y khoa (\texttt{kb\_chunks}) được chia theo mục từ \upd{38}~tài liệu \upd{(5 PDF tiếng Việt: QĐ 5481, 1470, 5904/QĐ-BYT, sổ tay võng mạc của Cục QLKCB, cẩm nang HCDC; 22 trang web được trích nguyên văn phần nội dung chính: Long Châu 10, Vinmec 5, Pharmacity 3, BV Tâm Anh 2 và 2 bản đăng lại QĐ 3087, 1760/QĐ-BYT; 4 tài liệu ADA 2024; 7 bản tóm tắt chủ đề do nhóm biên soạn)} trong \texttt{data/output/kb/kb\_sources/}, được nhúng thành vector 384~chiều bằng mô hình đa ngữ \texttt{paraphrase-multilingual-MiniLM-L12-v2}~\cite{reimers2020} lưu trong Qdrant~\cite{qdrant} (chỉ mục HNSW~\cite{malkov2018}) song song với chỉ mục toàn văn BM25 trong SQLite FTS5~\cite{sqlitefts5}.
+  \item $G_{\text{Neo4j}} = (V, R_{\text{edge}})$ là Đồ thị Tri thức bệnh đái tháo đường lưu trữ trong hệ quản trị Neo4j~\cite{neo4j}, gồm \updiv{$|V| = 69$} nút thuộc 6~nhãn thực thể (\texttt{Disease}, \texttt{RiskFactor}, \texttt{Test}, \texttt{Complication}, \texttt{Drug}, \texttt{Intervention}) và \updiv{$|R_{\text{edge}}| = 104$} cạnh có hướng thuộc 7~kiểu quan hệ lâm sàng (\texttt{HAS\_RISK\_FACTOR}, \texttt{DIAGNOSED\_BY}, \texttt{CAUSES}, \texttt{SCREENED\_BY}, \texttt{TREATED\_BY}, \texttt{CONTRAINDICATED\_IN}, \texttt{PREVENTED\_BY}). Đặc biệt, đồ thị đã tích hợp \updiii{15}~nút thuốc \texttt{:Drug} từ bốn nguồn: \textbf{ADA 2024}, \textbf{Bộ Y tế (QĐ 5481/QĐ-BYT)}, \textbf{Hệ thống Y tế Vinmec} và \textbf{Dược điển Nhà thuốc FPT Long Châu} (bao gồm \emph{Metformin / Glucophage 500mg--850mg}, \emph{Dapagliflozin / Forxiga 10mg}, \emph{Empagliflozin / Jardiance 25mg}, \emph{Sitagliptin / Januvia 100mg}, \emph{Linagliptin / Trajenta 5mg}, \emph{Gliclazide MR / Diamicron MR 60mg}, \emph{Insulin Glargine / Lantus SoloStar}, \emph{Đồng vận GLP-1} và \emph{Statin}\updiii{; cùng Pioglitazone, nhóm Glinide và Acarbose}). Mỗi cạnh trên Neo4j lưu thuộc tính \texttt{chunk\_ids} trỏ trực tiếp về đoạn văn bản gốc.
+  \item $D_{\text{RAG}}$ là tập hợp \updiv{1.137}~đoạn văn bản y khoa (\texttt{kb\_chunks}) được chia theo mục từ \updiv{56}~tài liệu \updiii{(5 PDF tiếng Việt: QĐ 5481, 1470, 5904/QĐ-BYT, sổ tay võng mạc của Cục QLKCB, cẩm nang HCDC; \updiv{40 trang web được trích nguyên văn phần nội dung chính: Vinmec 14, Long Châu 13, BV Tâm Anh 8, Pharmacity 3} và 2 bản đăng lại QĐ 3087, 1760/QĐ-BYT; 4 tài liệu ADA 2024; 7 bản tóm tắt chủ đề do nhóm biên soạn)} trong \texttt{data/output/kb/kb\_sources/}, được nhúng thành vector 384~chiều bằng mô hình đa ngữ \texttt{paraphrase-multilingual-MiniLM-L12-v2}~\cite{reimers2020} \updiv{(mỗi đoạn được chia thành các cửa sổ 350~ký tự, gối nhau 50~ký tự, rồi lấy trung bình vector)} lưu trong Qdrant~\cite{qdrant} (chỉ mục HNSW~\cite{malkov2018}) song song với chỉ mục toàn văn BM25 trong SQLite FTS5~\cite{sqlitefts5}.
 \end{itemize}
 
-\figw[0.95\linewidth]{ch5_kg}{Cấu trúc Đồ thị Tri thức bệnh đái tháo đường $G_{\text{Neo4j}}$ liên kết bệnh lý, yếu tố nguy cơ, xét nghiệm, biến chứng và các nhóm thuốc điều trị.}
+\figw{v4_kg}{\updiv{Đồ thị Tri thức $G_{\text{Neo4j}}$ (69~nút, 104~cạnh), màu nút theo loại thực thể.}}
+
+\begin{moi}
+\begin{table}[htbp]
+\centering
+\caption{Bảy loại quan hệ của đồ thị: nối từ đâu tới đâu, bao nhiêu cạnh.}
+\label{tab:kg-relations}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{4.0cm}C{0.9cm}L{4.6cm}Y@{}}
+\toprule
+\textbf{Quan hệ} & \textbf{Cạnh} & \textbf{Từ $\rightarrow$ tới (số cạnh)} & \textbf{Ví dụ} \\
+\midrule
+\path{TREATED_BY} & 31 & Disease $\rightarrow$ Drug (16), Intervention (5); Complication $\rightarrow$ Drug (6), Intervention (1); RiskFactor $\rightarrow$ Drug (3) & Rối loạn lipid máu $\rightarrow$ Statin \\
+\addlinespace[2pt]
+\path{CAUSES} & 27 & Drug (17), Disease (8), RiskFactor (1), Complication (1) $\rightarrow$ Complication & Insulin $\rightarrow$ Hạ đường huyết \\
+\addlinespace[2pt]
+\path{HAS_RISK_FACTOR} & 18 & Disease (13), Complication (5) $\rightarrow$ RiskFactor & ĐTĐ típ 2 $\rightarrow$ Thừa cân/béo phì \\
+\addlinespace[2pt]
+\path{CONTRAINDICATED_IN} & 12 & Drug $\rightarrow$ Disease (12) & Pioglitazone $\rightarrow$ Suy tim \\
+\addlinespace[2pt]
+\path{DIAGNOSED_BY} & 8 & Disease (7), Complication (1) $\rightarrow$ Test & ĐTĐ típ 2 $\rightarrow$ Glucose lúc đói \\
+\addlinespace[2pt]
+\path{SCREENED_BY} & 5 & Complication (4), Disease (1) $\rightarrow$ Test & Bệnh võng mạc $\rightarrow$ Soi đáy mắt \\
+\addlinespace[2pt]
+\path{PREVENTED_BY} & 3 & Disease (2), Complication (1) $\rightarrow$ Intervention & ĐTĐ típ 2 $\rightarrow$ Giảm $\ge$ 7\% cân nặng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Cách dựng kho tri thức.} Kho văn bản và đồ thị được dựng từ cùng một bộ tài liệu, nối với nhau bằng \path{chunk_ids} (\figref{fig:kb-pipeline}).
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[font=\footnotesize,
+  b/.style={draw=accent,text=black,fill=accent!6,rounded corners=3pt,align=center,minimum width=3.7cm,minimum height=1.1cm},
+  g/.style={b,draw=teal!70!black,fill=teal!7},
+  a/.style={-{Stealth[length=2mm]},draw=black!75}, l/.style={font=\scriptsize,text=black,fill=white,inner sep=1.5pt}]
+\node[b] (d) at (0,0) {\textbf{56 tài liệu}\\PDF, trang web, tóm tắt};
+\node[b] (c) at (4.9,0) {Chia theo mục\\1.137 đoạn};
+\node[b] (e) at (9.8,0) {Nhúng vector\\384 chiều};
+\node[g] (q) at (14.7,0) {\textbf{Qdrant + FTS5}\\tìm văn bản};
+\node[b] (t) at (0,-2.2) {\textbf{105 bộ ba biên soạn}\\kèm câu trích nguyên văn};
+\node[b] (v) at (4.9,-2.2) {Đối chiếu trích dẫn\\\texttt{verify\_kb.py}};
+\node[b] (k) at (9.8,-2.2) {Gắn \texttt{chunk\_ids}\\gộp bộ ba trùng};
+\node[g] (n) at (14.7,-2.2) {\textbf{Neo4j}\\69 nút, 104 cạnh};
+\draw[a] (d)--(c); \draw[a] (c)--(e); \draw[a] (e)--(q); \draw[a] (t)--(v); \draw[a] (v)--(k); \draw[a] (k)--(n);
+\draw[a] (c.south east) -- node[l]{đoạn chứa câu trích} (k.north west);
+\draw[a,dashed] (n)-- node[l]{dẫn về đoạn gốc} (q);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Dựng kho văn bản và đồ thị tri thức từ tài liệu gốc.}
+\label{fig:kb-pipeline}
+\end{figure}
+
+\textbf{Ví dụ một bộ ba.} Mỗi cạnh giữ câu làm căn cứ, nên có thể kiểm tra lại bằng mắt:
+\begin{quote}\small
+\emph{Empagliflozin (Jardiance 25mg)} $\xrightarrow{\text{\texttt{CONTRAINDICATED\_IN}}}$ \emph{Suy thận nặng (eGFR~$<$~30)}\\
+Câu trích: “chống chỉ định ở bệnh nhân có eGFR dưới 30ml/phút/1,73m2”\\
+Tài liệu: \path{longchau-jardiance-25mg-empagliflozin}
+\end{quote}
+
+\textbf{Ví dụ truy vấn}: những thuốc nào không dùng khi suy thận nặng?
+\begin{minted}{text}
+MATCH (d:Drug)-[r:CONTRAINDICATED_IN]->(x:Disease)
+WHERE x.name = 'Suy thận nặng (eGFR < 30)'
+RETURN d.name, r.evidence, r.source_doc
+\end{minted}
+Truy vấn trả về bốn nút: Metformin, Metformin (Glucophage), Empagliflozin (Jardiance) và Gliclazide MR (Diamicron MR). Đồ thị chỉ chứa điều đã ghi trong tài liệu được nạp, nên thuốc không có trong kết quả không có nghĩa là an toàn cho người suy thận.
+\end{moi}
 
 Khi được kích hoạt, tác tử \agent{KnowledgeAgent} thực hiện quy trình truy xuất 6~bước chuẩn hóa:
 \begin{enumerate}
@@ -93,6 +210,28 @@ Khi được kích hoạt, tác tử \agent{KnowledgeAgent} thực hiện quy tr
   \item \textbf{Nhận diện và liên kết thực thể (\emph{Entity Identification \& Linking})}: Ánh xạ các yếu tố nguy cơ trong hồ sơ (\texttt{graph\_entities()}) và các từ khóa / tên biệt dược trong câu hỏi tự nhiên (\texttt{link\_entities()} trong \texttt{src/knowledge/entity\_linking.py}) sang tên nút chính xác trên Neo4j.
   \item \textbf{Truy vấn đồ thị (\emph{Graph Retrieval})}: Duyệt lân cận đa bước ($k \le 2$ hops) trên Neo4j bằng truy vấn Cypher \texttt{MATCH p = (s)-[*1..2]-(t) WHERE s.name IN \$names} để trích xuất chuỗi suy luận (\texttt{paths}), danh sách xét nghiệm tầm soát (\texttt{screenings}), thuốc điều trị (\texttt{drug\_classes}) và chống chỉ định (\texttt{contraindications}).
   \item \textbf{Truy xuất tài liệu liên quan (\emph{Relevant Document Retrieval})}: Thực hiện tìm kiếm lai (\emph{hybrid search}) kết hợp điểm tương đồng cosine trên Qdrant và điểm BM25 trên FTS5, đồng thời thu thập các đoạn văn được liên kết trực tiếp qua thuộc tính \texttt{chunk\_ids} trên các cạnh đồ thị bước~1.
-  \item \textbf{Xếp hạng bằng chứng (\emph{Evidence Ranking})}: Hợp nhất danh sách đoạn văn từ tìm kiếm vector, tìm kiếm từ khóa và liên kết đồ thị bằng công thức Reciprocal Rank Fusion~\eq{eq:kg-agent}, loại bỏ trùng lặp và giữ lại top-$k$ đoạn có độ liên quan cao nhất.
-  \item \textbf{Gắn nhãn nguồn trích dẫn (\emph{Source Attribution})}: Mỗi đoạn bằng chứng đều đi kèm tiêu đề tài liệu, mục lục và đường dẫn URL gốc đã kiểm chứng (\texttt{HTTP 200 OK}) từ ADA, Bộ Y tế, Vinmec và Nhà thuốc FPT Long Châu, đảm bảo tri thức truy xuất luôn đóng vai trò bằng chứng hỗ trợ có nguồn gốc chứ không tự lập thành chẩn đoán độc lập.
+  \item \textbf{Xếp hạng bằng chứng (\emph{Evidence Ranking})}: Hợp nhất danh sách từ tìm kiếm vector và tìm kiếm từ khóa bằng công thức Reciprocal Rank Fusion~\eq{eq:kg-agent}, rồi nối thêm các đoạn mà cạnh đồ thị trỏ tới, bỏ trùng lặp và giữ tối đa 6~đoạn.
+  \item \textbf{Gắn nhãn nguồn trích dẫn (\emph{Source Attribution})}: Mỗi đoạn bằng chứng đều đi kèm tiêu đề tài liệu, mục lục và đường dẫn URL gốc \updiv{(nếu tài liệu có bản trực tuyến)}, đảm bảo tri thức truy xuất luôn đóng vai trò bằng chứng hỗ trợ có nguồn gốc chứ không tự lập thành chẩn đoán độc lập.
 \end{enumerate}
+
+\updiv{\textbf{Tệp khởi tạo đồ thị.} Toàn bộ đồ thị được lưu ở \path{data/output/kb/db_diabet.cypher}, đúng vai trò của tệp \texttt{DB\_diabet.cypher} trong đề cương: ràng buộc duy nhất cho 6~nhãn, 69~lệnh tạo nút và 104~lệnh tạo cạnh kèm \texttt{source\_doc}, \texttt{evidence}, \texttt{chunk\_ids}. Tệp được xuất từ Neo4j bằng \texttt{scripts/export\_cypher.py} và nạp lại bằng \texttt{cypher-shell}. Khi cần dựng lại cả đồ thị lẫn kho văn bản từ tài liệu gốc thì chạy \texttt{scripts/ingest\_kb.py}.}
+
+\updiv{\textbf{Đánh giá kho tri thức.} Về nguồn gốc, 89/105~bộ ba biên soạn có trích dẫn nguyên văn; \texttt{verify\_kb.py} tự động xác nhận 75, còn 14~bộ ba cần người đọc lại và 16~bộ ba chưa có trích dẫn. Về truy xuất, nhóm soạn 24~câu hỏi tiếng Việt, mỗi câu kèm một mẫu nhận diện câu trả lời, rồi chạy trên kho 1.137~đoạn bằng \texttt{scripts/evaluate\_system.py} (\tabref{tab:retrieval-eval}). \emph{Hit@k} là số câu có đoạn chứa câu trả lời trong $k$~kết quả đầu; MRR là trung bình nghịch đảo thứ hạng của đoạn đúng đầu tiên.}
+
+\begin{table}[H]
+\centering
+\caption{\updiv{Kết quả truy xuất trên 24~câu hỏi tự soạn.}}
+\label{tab:retrieval-eval}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Cách tìm} & \textbf{Hit@1} & \textbf{Hit@5} & \textbf{MRR} \\
+\midrule
+\updiv{Từ khóa (BM25, FTS5)} & \updiv{14/24} & \updiv{21/24} & \updiv{0,724} \\
+\updiv{Vector (MiniLM, Qdrant)} & \updiv{11/24} & \updiv{18/24} & \updiv{0,595} \\
+\updiv{Lai (RRF), đang dùng} & \updiv{14/24} & \updiv{21/24} & \updiv{0,713} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\updiv{Tìm kiếm lai đưa đoạn đúng vào năm kết quả đầu ở 21/24~câu, nhưng trên bộ câu hỏi này chỉ ngang tìm bằng từ khóa. Nhánh vector được giữ cho các câu hỏi không trùng từ với tài liệu; lợi ích đó chưa được đo riêng.}

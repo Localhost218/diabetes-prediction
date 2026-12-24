@@ -9,16 +9,55 @@ Luồng tương tác giữa các tác tử trong một lượt hội chẩn (\em
 \begin{enumerate}
   \item \textbf{Bước 1}: Người dùng gửi các chỉ số sức khỏe, tệp bệnh án đính kèm (nếu có) và câu hỏi tự nhiên qua giao diện Web.
   \item \textbf{Bước 2}: Tầng Cổng API (\texttt{routes\_chat.py}) tiếp nhận yêu cầu, tạo mã phiên và chuyển luồng điều khiển cho Tác tử Điều phối (\agent{Orchestrator}).
-  \item \textbf{Bước 3}: Tác tử Dữ liệu Bệnh nhân (\agent{DocumentAgent} và \agent{ConversationAgent}) bóc tách chỉ số, chuẩn hóa đơn vị đo lường, kiểm tra tính hợp lệ của \texttt{PatientProfile} và phối hợp với \agent{ClarificationAgent} kiểm tra phạm vi sàng lọc.
-  \item \textbf{Bước 4}: \upd{Nếu thiếu tuổi hoặc BMI, hoặc gặp điều kiện chặn luồng (\texttt{blocking=True} như đang mang thai, bệnh nhi), Tác tử Điều phối dừng sớm và hỏi bổ sung. Khi chưa có xét nghiệm đường huyết/HbA1c, hệ thống vẫn chạy đủ hội đồng nhưng kết luận được gắn nhãn “ước tính từ yếu tố nguy cơ, chưa có xét nghiệm đường huyết” và hỏi kèm đường huyết lúc đói (không chặn kết quả).}
+  \item \textbf{Bước 3}: \updiv{Bốn việc tiếp nhận chạy song song: phân loại ý định, bóc tách chỉ số từ tin nhắn (\agent{ConversationAgent}), đọc tệp đính kèm (\agent{DocumentAgent}) và kiểm tra phạm vi sàng lọc (\agent{ClarificationAgent}). Kết quả được chuẩn hóa đơn vị rồi hợp nhất vào \texttt{PatientProfile}.}
+  \item \textbf{Bước 4}: \updiii{Nếu thiếu tuổi hoặc BMI, hoặc gặp điều kiện chặn luồng (\texttt{blocking=True}, ví dụ nữ 15--49 tuổi có xét nghiệm bất thường mà chưa rõ có thai hay không), Tác tử Điều phối dừng sớm và hỏi bổ sung. Khi chưa có xét nghiệm đường huyết/HbA1c, hệ thống vẫn chạy đủ hội đồng nhưng kết luận được gắn nhãn “ước tính từ yếu tố nguy cơ, chưa có xét nghiệm đường huyết” và hỏi kèm đường huyết lúc đói (không chặn kết quả).}
   \item \textbf{Bước 5}: Tác tử Dự đoán Học sâu (\agent{PredictionAgent}) thực thi song song cặp mô hình đã huấn luyện (\texttt{nhanes\_mlp.pt} + \texttt{nhanes\_gbdt.joblib}) cùng mô hình đối chứng quy mô lớn BRFSS (\texttt{brfss\_mlp.pt} + \texttt{brfss\_gbdt.joblib}).
   \item \textbf{Bước 6}: Tác tử Truy xuất Tri thức (\agent{KnowledgeAgent}) đối chiếu xét nghiệm với ngưỡng ADA 2024 / Bộ Y tế, đồng thời truy xuất đường đi trên Đồ thị Tri thức Neo4j và các đoạn hướng dẫn từ Qdrant/FTS5.
   \item \textbf{Bước 7}: Tác tử Luật và Phản biện (\agent{ConsensusCriticAgent}) đánh giá các luật lâm sàng tường minh; nếu phát hiện mâu thuẫn giữa dự báo Học sâu và xét nghiệm sinh hóa, tác tử này phát thông điệp chất vấn (\texttt{CHALLENGE}) để các tác tử liên quan giải trình.
-  \item \textbf{Bước 8}: Tác tử Học tăng cường (\agent{TreatmentRLAgent}) ánh xạ trạng thái bệnh nhân vào bảng Q-table (\texttt{rl\_qtable.npz}) và áp dụng Cổng an toàn lâm sàng để chọn khuyến cáo can thiệp kèm danh mục thuốc tham chiếu.
+  \item \textbf{Bước 8}: Tác tử Học tăng cường (\agent{TreatmentRLAgent}) ánh xạ trạng thái bệnh nhân vào bảng Q-table \updiv{(huấn luyện trong bộ nhớ lúc khởi động)} và áp dụng Cổng an toàn lâm sàng để chọn khuyến cáo can thiệp kèm danh mục thuốc tham chiếu.
   \item \textbf{Bước 9}: Tác tử Điều phối (\agent{Orchestrator}) thu thập và hợp nhất toàn bộ đầu ra từ các tác tử chuyên môn.
-  \item \textbf{Bước 10}: Tác tử Giải thích (\agent{ResponseAgent}) sinh báo cáo hỗ trợ quyết định lâm sàng có cấu trúc 5~phần, \upd{trong khi \texttt{MessageBus} ghi lại toàn bộ thông điệp của lượt (bảng \texttt{agent\_messages}) và đẩy từng thông điệp lên giao diện dưới dạng luồng NDJSON}.
+  \item \textbf{Bước 10}: Tác tử Giải thích (\agent{ResponseAgent}) sinh báo cáo hỗ trợ quyết định lâm sàng có cấu trúc \updiv{ba~phần}, \updiii{trong khi \texttt{MessageBus} ghi lại toàn bộ thông điệp của lượt (bảng \texttt{agent\_messages}) và đẩy từng thông điệp lên giao diện dưới dạng luồng NDJSON}.
   \item \textbf{Bước 11}: Báo cáo hoàn chỉnh kèm vết suy luận và trích dẫn nguồn được trả về cho người dùng.
 \end{enumerate}
+
+\begin{moi}
+11~bước trên là đường đi đầy đủ khi đánh giá nguy cơ. Không phải tin nhắn nào cũng đi hết đường này: \agent{Orchestrator} chọn nhánh theo ý định và dữ liệu đang có (\figref{fig:branches}).
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[font=\footnotesize,
+  b/.style={draw=accent,text=black,fill=accent!6,rounded corners=3pt,align=center,minimum width=3.5cm,minimum height=1.05cm},
+  g/.style={b,draw=teal!70!black,fill=teal!7}, ox/.style={b,draw=orange!80!black,fill=orange!8},
+  a/.style={-{Stealth[length=2mm]},draw=black!75}, l/.style={font=\scriptsize,text=black,fill=white,inner sep=1.5pt,align=center}]
+\node[b] (in) at (0,0) {\textbf{Tiếp nhận}\\ý định, chỉ số, phạm vi};
+\node[b] (or) at (5.2,0) {\texttt{Orchestrator}\\rẽ nhánh};
+\node[g] (kq) at (10.6,2) {\texttt{KnowledgeAgent}\\tìm tài liệu, đồ thị};
+\node[ox] (mem) at (10.6,0) {Bộ nhớ phiên};
+\node[g] (cl) at (5.2,-2.3) {\texttt{ClarificationAgent}\\đủ dữ liệu, đúng phạm vi?};
+\node[ox] (ask) at (0,-2.3) {Hỏi lại và dừng};
+\node[g] (pr) at (10.6,-1.75) {\texttt{PredictionAgent}\\xác suất};
+\node[g] (kn) at (10.6,-3.05) {\texttt{KnowledgeAgent}\\bằng chứng, ngưỡng};
+\node[g] (cr) at (15.8,-2.4) {\texttt{ConsensusCritic}\\phản biện, kết luận};
+\node[g] (rl) at (15.8,-0.6) {\texttt{TreatmentRL}\\gợi ý + cổng an toàn};
+\node[b] (re) at (15.8,2) {\texttt{ResponseAgent}\\viết câu trả lời};
+\draw[a] (in)--(or); \draw[a] (or.north) |- node[l,pos=.75]{hỏi kiến thức} (kq.west);
+\draw[a] (or)-- node[l]{hỏi tiếp} (mem); \draw[a] (or)-- node[l]{đánh giá nguy cơ} (cl);
+\draw[a] (cl)-- node[l]{không} (ask); \draw[a] (cl.east) -- ++(.8,0) |- (pr.west); \draw[a] (cl.east) -- ++(.8,0) |- (kn.west);
+\draw[a] (pr.east) -- ++(.5,0) |- (cr.west); \draw[a] (kn.east) -- ++(.5,0) |- (cr.west);
+\draw[a] (cr)--(rl); \draw[a] (rl)--(re); \draw[a] (kq)--(re); \draw[a] (mem.east) -- ++(.5,0) |- ([yshift=-7pt]re.west);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Ba nhánh xử lý một tin nhắn. Lời chào đi thẳng tới \texttt{ResponseAgent} (không vẽ).}
+\label{fig:branches}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Hỏi kiến thức} (“HbA1c bao nhiêu là tiền tiểu đường?”): chỉ tìm tài liệu và đồ thị, không chạy mô hình dự đoán.
+  \item \textbf{Hỏi tiếp} (“vì sao kết quả của tôi cao?”): trả lời từ hồ sơ, lịch sử và kết quả gần nhất, không chạy lại hội đồng.
+  \item \textbf{Đánh giá nguy cơ}: chạy khi tin nhắn hoặc tệp có chỉ số mới. Dữ liệu mới luôn được ưu tiên hơn ý định do LLM phân loại (\path{_decide_intent()}).
+\end{itemize}
+\end{moi}
 
 \section{Biểu đồ tuần tự (Sequence Diagram)}
 \label{sec:sequence-diagram}
@@ -54,7 +93,7 @@ Luồng tương tác giữa các tác tử trong một lượt hội chẩn (\em
 \draw[msg] (0,-0.9) -- node[above, font=\tiny]{1. Yêu cầu khám / Câu hỏi} (2.4,-0.9);
 
 % Step 2: Coordinator -> Data Agent
-\draw[msg] (2.4,-1.55) -- node[above, font=\tiny]{2. \texttt{PROCESS\_TURN} (Kiểm định)} (4.9,-1.55);
+\draw[msg] (2.4,-1.55) -- node[above, font=\tiny]{\updiv{2. \texttt{EXTRACT\_FROM\_TEXT}}} (4.9,-1.55);
 \draw[ret] (4.9,-2.15) -- node[above, font=\tiny]{3. Hồ sơ hợp lệ (\texttt{PatientProfile})} (2.4,-2.15);
 
 % Step 3: Coordinator -> DL Agent
@@ -66,15 +105,15 @@ Luồng tương tác giữa các tác tử trong một lượt hội chẩn (\em
 \draw[ret] (12.4,-4.75) -- node[above, font=\tiny]{7. Bằng chứng Neo4j KG + Qdrant RAG} (2.4,-4.75);
 
 % Step 5: Coordinator -> Rule/Critic Agent (+ Debate + RL)
-\draw[msg] (2.4,-5.45) -- node[above, font=\tiny]{8. \texttt{EVALUATE\_CONSENSUS} (+ RL)} (9.9,-5.45);
+\draw[msg] (2.4,-5.45) -- node[above, font=\tiny]{\updiv{8. \texttt{DELIBERATE}} (+ RL)} (9.9,-5.45);
 \draw[ret] (9.9,-6.10) -- node[above, font=\tiny]{9. Kết quả luật, cờ phản biện \& phác đồ} (2.4,-6.10);
 
 % Step 6: Coordinator -> Explanation Agent
 \draw[msg] (2.4,-6.85) -- node[above, font=\tiny]{10. \texttt{COMPOSE\_ASSESSMENT}} (14.9,-6.85);
-\draw[ret] (14.9,-7.45) -- node[above, font=\tiny]{11. Báo cáo 5 phần có dẫn chứng} (2.4,-7.45);
+\draw[ret] (14.9,-7.45) -- node[above, font=\tiny]{11. Báo cáo \updiv{ba phần} có dẫn chứng} (2.4,-7.45);
 
 % Step 7: Coordinator -> User
-\draw[ret] (2.4,-8.15) -- node[above, font=\tiny]{12. Trả báo cáo + Vết kiểm toán (\texttt{Trace})} (0,-8.15);
+\draw[ret] (2.4,-8.15) -- node[above, font=\tiny]{12. Trả báo cáo + Vết kiểm toán \updiv{(\texttt{transcript})}} (0,-8.15);
 
 \end{tikzpicture}
 \end{adjustbox}
@@ -88,61 +127,51 @@ Luồng tương tác giữa các tác tử trong một lượt hội chẩn (\em
 Tác tử điều phối \agent{Orchestrator} hiện thực hóa thuật toán điều khiển 12~bước chuẩn hóa sau đây trong phương thức \texttt{run\_turn()}:
 \begin{enumerate}
   \item Tiếp nhận yêu cầu từ người dùng (kèm văn bản, danh sách tệp đính kèm và trạng thái hồ sơ hiện tại).
-  \item Khởi tạo mã định danh lượt xử lý (\texttt{trace\_id}) và đối tượng giám sát \texttt{TraceCollector}.
-  \item Gọi Tác tử Dữ liệu Bệnh nhân (\agent{DocumentAgent} nếu có tệp, sau đó là \agent{ConversationAgent}) để bóc tách và hợp nhất \texttt{PatientProfile}.
-  \item Kiểm tra trạng thái hợp lệ, ý định hội thoại và điều kiện phạm vi qua \agent{ClarificationAgent}.
+  \item \updiv{Khởi tạo mã hội thoại (\texttt{conversation\_id}) để \texttt{MessageBus} gom các thông điệp của lượt.}
+  \item \updiv{Gửi song song (\texttt{asyncio.gather}) \texttt{EXTRACT\_FROM\_TEXT} tới \agent{ConversationAgent}, \texttt{SCOPE\_CHECK} tới \agent{ClarificationAgent} và \texttt{PARSE\_DOCUMENT} tới \agent{DocumentAgent} (mỗi tệp một thông điệp), rồi hợp nhất vào \texttt{PatientProfile}.}
+  \item \updiv{Xác định ý định hội thoại và gửi \texttt{PLAN\_QUESTIONS} tới \agent{ClarificationAgent} để biết thông tin còn thiếu và điều kiện phạm vi.}
   \item Nếu hồ sơ chưa đủ chỉ số tối thiểu hoặc gặp điều kiện chặn (\texttt{blocking\_questions}), trả về ngay thông báo hướng dẫn bổ sung dữ liệu.
-  \item Kích hoạt Tác tử Dự đoán Học sâu (\agent{PredictionAgent}) với thông điệp \texttt{PREDICT\_RISK}.
+  \item Kích hoạt Tác tử Dự đoán Học sâu (\agent{PredictionAgent}) với thông điệp \texttt{PREDICT\_RISK} \updiv{(song song với bước kế tiếp)}.
   \item Kích hoạt Tác tử Truy xuất Tri thức (\agent{KnowledgeAgent}) với thông điệp \texttt{RETRIEVE\_EVIDENCE}.
-  \item Kích hoạt Tác tử Luật và Phản biện (\agent{ConsensusCriticAgent}) với thông điệp \texttt{EVALUATE\_CONSENSUS} (bao gồm việc thực thi các thông điệp \texttt{CHALLENGE} nếu phát hiện mâu thuẫn).
+  \item Kích hoạt Tác tử Luật và Phản biện (\agent{ConsensusCriticAgent}) với thông điệp \updiv{\texttt{DELIBERATE}} (bao gồm việc thực thi các thông điệp \texttt{CHALLENGE} nếu phát hiện mâu thuẫn).
   \item Kích hoạt Tác tử Học tăng cường (\agent{TreatmentRLAgent}) với thông điệp \texttt{RECOMMEND\_TREATMENT} và thu thập toàn bộ đầu ra.
-  \item Gọi Tác tử Giải thích (\agent{ResponseAgent}) với thông điệp \texttt{COMPOSE\_ASSESSMENT} để tổng hợp báo cáo 5~phần.
-  \item Ghi nhận toàn bộ vết thực thi (\texttt{trace.transcript()}) và biểu đồ tương tác (\texttt{trace.interaction\_graph()}).
+  \item Gọi Tác tử Giải thích (\agent{ResponseAgent}) với thông điệp \texttt{COMPOSE\_ASSESSMENT} để tổng hợp báo cáo \updiv{ba~phần}.
+  \item \updiv{Lấy toàn bộ vết thông điệp của lượt bằng \texttt{bus.pop\_transcript()}.}
   \item Trả về cấu trúc kết quả hoàn chỉnh cho tầng API.
 \end{enumerate}
 
-\coderef{code:orchestrator-core} trích dẫn đoạn mã thực tế của phương thức \texttt{Orchestrator.run\_turn()} trong tệp \texttt{src/agents/orchestrator.py}.
+\coderef{code:orchestrator-core} trích dẫn đoạn mã thực tế \updiv{(đã lược phần ghi log và nhánh hỏi đáp)} của phương thức \texttt{run\_turn()} trong tệp \texttt{src/agents/orchestrator.py}.
 
 \begin{code}{Thuật toán điều phối trung tâm trong \texttt{src/agents/orchestrator.py}}
 \label{code:orchestrator-core}
 \begin{minted}{python}
-# Bước 5 & 6: Kích hoạt song song DL Prediction Agent và KG/RAG Agent
-pred_msg, know_msg = await asyncio.gather(
-    self.request("PredictionAgent", "PREDICT_RISK",
-                 {"profile": profile.model_dump()}, trace),
-    self.request("KnowledgeAgent", "RETRIEVE_EVIDENCE",
-                 {"profile": profile.model_dump()}, trace),
+# Bước 5 & 6: PredictionAgent và KnowledgeAgent chạy song song
+snapshot = profile.model_dump()
+pred, know = await asyncio.gather(
+    self.ask("PredictionAgent", "PREDICT_RISK", {"profile": snapshot}, conv),
+    self.ask("KnowledgeAgent", "RETRIEVE_EVIDENCE", {"profile": snapshot}, conv),
 )
-prediction, knowledge = pred_msg.payload, know_msg.payload
+failed = [r for r in (pred, know) if r.performative == "FAILURE"]
+if failed:
+    raise RuntimeError(f"{failed[0].sender}: {failed[0].payload.get('error')}")
 
-# Bước 7: Rule-Based & Consensus Critic Agent kiểm định và tranh biện đa vòng
-consensus = await self._run_consensus_debate(profile, prediction, knowledge, trace)
+# Bước 7: hội đồng phản biện (CHALLENGE / RESPONSE diễn ra bên trong)
+consensus = await self.ask("ConsensusCriticAgent", "DELIBERATE",
+                           {"profile": snapshot, "prediction": pred.payload,
+                            "knowledge": know.payload}, conv)
 
-# Bước 8: RL Agent tra cứu chính sách can thiệp + Safety Gate
-treat_msg = await self.request("TreatmentRLAgent", "RECOMMEND_TREATMENT", {
-    "profile": profile.model_dump(),
-    "consensus": consensus,
-    "knowledge": knowledge,
-}, trace)
+# Bước 8: tra chính sách RL rồi đi qua Cổng an toàn
+treatment = await self.ask("TreatmentRLAgent", "RECOMMEND_TREATMENT",
+                           {"profile": snapshot, "consensus": consensus.payload,
+                            "knowledge": know.payload}, conv)
 
-# Bước 10: Explanation Agent tổng hợp báo cáo 5 phần có dẫn chứng
-resp = await self.request("ResponseAgent", "COMPOSE_ASSESSMENT", {
-    "profile": profile.model_dump(), "prediction": prediction,
-    "knowledge": knowledge, "consensus": consensus,
-    "treatment": treat_msg.payload, "questions": questions,
-}, trace)
+# Bước 9 & 10: hợp nhất và tổng hợp câu trả lời ba phần
+assessment = {"prediction": pred.payload, "knowledge": know.payload,
+              "consensus": consensus.payload, "treatment": treatment.payload}
+reply = await self.ask("ResponseAgent", "COMPOSE_ASSESSMENT", {
+    **assessment, "missing_recommended": profile.missing_recommended(),
+    "updated_fields": updated, "question": text, "history": history,
+    "questions": questions,
+}, conv)
 \end{minted}
 \end{code}
-
-\section{\upd{Các cập nhật của phiên bản v3 (27/11/2026)}}
-\label{sec:v3-updates}
-\upd{Phiên bản v3 sửa các số liệu chưa khớp với mã nguồn của bản v2 (xem Bảng~\ref{tab:model-leaderboard}) và bổ sung các thay đổi sau, tất cả đều có kiểm thử tự động (64 test Pytest, 15 test giao diện):}
-\begin{enumerate}
-  \item \upd{\textbf{Dự đoán khi chưa có xét nghiệm}: chỉ cần tuổi và BMI là hội đồng chạy đủ; kết luận gắn nhãn “ước tính từ yếu tố nguy cơ” và mọi kết quả đều kèm ghi chú: “Kết quả chỉ mang tính tương đối: mô hình ước tính nguy cơ so với quần thể có đặc điểm giống bạn, không phải chẩn đoán” (\texttt{RELATIVE\_NOTE}, \texttt{NO\_LABS\_NOTE} trong \texttt{consensus\_critic\_agent.py}).}
-  \item \upd{\textbf{Lối sống có trong dữ liệu huấn luyện}: rau xanh và trái cây (biến CDC \texttt{\_VEGLT1A}, \texttt{\_FRTLT1A}, mô hình BRFSS) và giờ ngủ (bảng SLQ, mô hình NHANES, quan hệ hình chữ U: ngủ dưới 6 giờ hoặc từ 10 giờ trở lên nguy cơ cao hơn). Các đặc trưng đã thử và loại bỏ: thói quen ăn uống của NHANES (đồ ăn nhanh, đường, tinh bột, chất xơ) học ngược chiều do nhân quả ngược (người đã được chẩn đoán đã kiêng ăn), che dữ liệu của họ thì lộ nhãn (AUC 0,94 giả tạo); giờ ngồi cũng ngược chiều.}
-  \item \upd{\textbf{Chống LLM bịa số liệu}: mọi con số do LLM bóc tách phải xuất hiện nguyên văn trong tin nhắn (\texttt{ExtractedClinicalData.to\_profile}); câu trả lời cụt (“chắc khoảng 165 mg/dL”) chỉ được gán cho chỉ số vừa hỏi khi ngắn và đúng đơn vị; câu hỏi làm rõ do LLM tự sinh bị lọc nếu không chỉ ra điểm mơ hồ cụ thể.}
-  \item \upd{\textbf{Giao diện một màn hình}: sổ tay hồ sơ (bên trái) được cập nhật ngay sau bước tiếp nhận, trước khi hội đồng chạy (sự kiện \texttt{profile} trong luồng NDJSON); khung chat kèm thanh kế hoạch 7 bước; sidebar phải vẽ thông điệp chạy qua 9 tác tử, Qdrant và Neo4j theo thời gian thực. Form hồ sơ mở sẵn khi vào trang, có nút “Hoàn thành” để lưu hồ sơ mà không cần xét nghiệm (\texttt{PUT /api/sessions/\{id\}/profile}).}
-  \item \upd{\textbf{Câu trả lời cho người không chuyên}: \texttt{ResponseAgent} trả lời ba phần — khả năng mắc bệnh (\%), vì sao (giải thích bằng lời thường), nên làm gì (bước tiếp theo, lối sống, điều trị và thuốc, dấu hiệu cần đi khám ngay). Chi tiết mô hình và đồ thị tri thức được thu gọn trong mục “Chi tiết hội chẩn”.}
-  \item \upd{\textbf{Hạ tầng}: LLM là Qwen3.5-9B trên server vLLM bên ngoài (giao thức OpenAI-compatible, giới hạn 8.192 token/lượt), container \texttt{ollama} cục bộ đã bị loại khỏi \texttt{docker-compose.yml}. Client đặt thời gian chờ kết nối 5~giây; server lỗi thì trong 60~giây tiếp theo mọi tác tử dùng nhánh luật/mẫu câu thay vì chờ. Đo thực tế: phân loại ý định và trích xuất hồ sơ khoảng 2--3~giây/lần gọi, câu trả lời tri thức dài khoảng 30--40~giây.}
-\end{enumerate}
-

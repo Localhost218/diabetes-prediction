@@ -1,0 +1,166 @@
+% Hỏi đáp Câu 19–28 (cuối Chương 5)
+\section{Hỏi đáp: Đồ thị tri thức, Neo4j và RAG (Câu 19–28)}
+\label{sec:qa-kg}
+
+Phần thực nghiệm của chương này dùng Apache AGE và bộ máy Python. Đồ án môn học (báo cáo Project 01) dùng \textbf{Neo4j} cho đồ thị và Qdrant cho vector. Các ví dụ Neo4j dưới đây lấy từ đồ án: đồ thị 69 nút, 104 cạnh.
+
+\cauhoi{19}{Đồ thị tri thức là gì}{What is a Knowledge Graph? Explain entities, relationships, properties, and attributes. Give an example from the diabetes domain.}
+\traloi Đồ thị tri thức biểu diễn tri thức bằng đồ thị có hướng, có nhãn: nút là thực thể, cạnh là quan hệ.
+\begin{itemize}
+  \item \textbf{Thực thể}: đối tượng hoặc khái niệm, có loại, ví dụ \texttt{Metformin} thuộc loại \texttt{Drug}.
+  \item \textbf{Quan hệ}: cạnh có tên và có hướng, ví dụ \texttt{CONTRAINDICATED\_IN} (chống chỉ định).
+  \item \textbf{Thuộc tính} (\emph{property}): cặp khóa–giá trị gắn trên nút hoặc cạnh, ví dụ \texttt{name}, \texttt{evidence}, \texttt{source\_doc}.
+  \item \textbf{Đặc điểm} (\emph{attribute}): thường chỉ đặc điểm ở mức khái niệm, như tuổi hay đơn vị đo. Khi lưu vào Neo4j, nó trở thành property.
+\end{itemize}
+Ví dụ: (Metformin) –[\texttt{CONTRAINDICATED\_IN}]→ (Suy thận nặng, eGFR < 30), trong đó cạnh mang thuộc tính \texttt{evidence} là ``Chống chỉ định khi eGFR < 30; không khởi trị khi eGFR 30–45''.
+
+\cauhoi{20}{Biểu diễn bằng bộ ba}{Explain the graph representation of knowledge using subject-predicate-object triples. Construct at least five triples for a simple diabetes Knowledge Graph.}
+\traloi Mỗi sự kiện là một bộ ba (chủ thể, vị từ, đối tượng), tức một cạnh có nhãn. Các bộ ba dùng chung thực thể tự nối với nhau thành đồ thị. Sáu bộ ba có trong đồ án:
+\begin{bang}
+\begin{tabular}{@{}cL{4.2cm}lL{4.6cm}@{}}
+\toprule
+ & \textbf{Chủ thể} & \textbf{Vị từ} & \textbf{Đối tượng} \\
+\midrule
+1 & Đái tháo đường típ 2 & \texttt{HAS\_RISK\_FACTOR} & Thừa cân/béo phì \\
+2 & Đái tháo đường típ 2 & \texttt{DIAGNOSED\_BY} & HbA1c \\
+3 & Đái tháo đường típ 2 & \texttt{CAUSES} & Bệnh thận ĐTĐ \\
+4 & Bệnh thận ĐTĐ & \texttt{SCREENED\_BY} & uACR và eGFR \\
+5 & Bệnh thận ĐTĐ & \texttt{TREATED\_BY} & Ức chế SGLT2 \\
+6 & Metformin & \texttt{CONTRAINDICATED\_IN} & Suy thận nặng (eGFR < 30) \\
+\bottomrule
+\end{tabular}
+\end{bang}
+Bộ ba 3 và 5 có chung nút ``Bệnh thận ĐTĐ'', nên nối lại được một điều không bộ ba nào ghi trực tiếp: người ĐTĐ có biến chứng thận thì cân nhắc nhóm ức chế SGLT2.
+
+\cauhoi{21}{Neo4j và mô hình đồ thị thuộc tính}{What is Neo4j? Explain the property graph model. How are nodes, relationships, and properties stored and represented?}
+\traloi Neo4j là hệ quản trị cơ sở dữ liệu đồ thị, truy vấn bằng ngôn ngữ Cypher. Mô hình đồ thị thuộc tính gồm:
+\begin{itemize}
+  \item \textbf{Nút}: có không, một hoặc nhiều nhãn, ví dụ \texttt{(:Drug \{name: 'Metformin'\})}.
+  \item \textbf{Quan hệ}: có đúng một kiểu, một hướng, nối hai nút; cũng mang thuộc tính. Khi truy vấn vẫn đi được cả hai chiều.
+  \item \textbf{Thuộc tính}: cặp khóa–giá trị, kiểu chuỗi, số, ngày hoặc danh sách.
+\end{itemize}
+\textbf{Lưu trữ}: quan hệ được lưu trực tiếp và liên kết với hai nút đầu cuối. Từ một nút có thể đi thẳng sang láng giềng mà không cần phép JOIN như cơ sở dữ liệu quan hệ. Chỉ mục chỉ dùng để tìm \emph{nút xuất phát}; ràng buộc duy nhất giúp tránh tạo nút trùng.
+
+\cauhoi{22}{Cypher cơ bản: Patient và Disease}{Explain the basic Cypher query language. Write Cypher queries to create a Patient, a Disease, and a relationship between them. Then retrieve the corresponding information.}
+\traloi Cypher mô tả mẫu đồ thị bằng ký hiệu gần giống hình vẽ: nút trong ngoặc tròn, quan hệ trong ngoặc vuông có mũi tên. Nhóm ghi gồm \texttt{CREATE} (luôn tạo), \texttt{MERGE} (chỉ tạo khi mẫu chưa tồn tại) và \texttt{SET} (ghi thuộc tính). Nhóm đọc gồm \texttt{MATCH} (tìm mẫu), \texttt{WHERE} (thêm điều kiện) và \texttt{RETURN} (chọn cột xuất ra).
+\begin{code}{Tạo và truy xuất bệnh nhân, bệnh và quan hệ bằng Cypher}
+\begin{minted}{cypher}
+// 1) Tạo hai nút
+MERGE (p:Patient {id: 'P01'}) SET p.name = 'Bệnh nhân A', p.age = 55;
+MERGE (:Disease {name: 'Đái tháo đường típ 2'});
+
+// 2) Tạo quan hệ có thuộc tính
+MATCH (p:Patient {id: 'P01'}), (d:Disease {name: 'Đái tháo đường típ 2'})
+MERGE (p)-[r:HAS_DISEASE]->(d) SET r.since = 2024;
+
+// 3) Truy xuất
+MATCH (p:Patient)-[r:HAS_DISEASE]->(d:Disease)
+RETURN p.name, p.age, d.name, r.since;
+\end{minted}
+\end{code}
+Dùng \texttt{MERGE} thay cho \texttt{CREATE} để chạy lại không sinh nút trùng. Đây là ví dụ minh họa: đồ thị của đồ án không lưu bệnh nhân (xem \cauref{23}).
+
+\cauhoi{23}{Thiết kế đồ thị tri thức cho đái tháo đường}{Design a simple Knowledge Graph for diabetes. Identify appropriate entities and relationships among patients, symptoms, risk factors, measurements, diseases, and recommendations.}
+\traloi Thiết kế tách hai lớp: lớp \emph{bệnh nhân} (dữ liệu cá nhân) và lớp \emph{tri thức} (kiến thức chung, trích từ hướng dẫn điều trị).
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[font=\footnotesize,
+  kn/.style={draw=teal!70!black,fill=teal!8,rounded corners=3pt,minimum width=2.9cm,minimum height=0.8cm,align=center},
+  pn/.style={draw=accent,dashed,fill=accent!6,rounded corners=3pt,minimum width=2.9cm,minimum height=0.8cm,align=center},
+  e/.style={-{Stealth[length=2mm]},draw=black!70}, l/.style={font=\scriptsize\ttfamily,fill=white,inner sep=1pt}]
+\node[pn] (p) at (0,0) {Patient};
+\node[pn] (m) at (0,2.6) {Measurement\\value, unit, date};
+\node[pn] (s) at (0,-2.6) {Symptom};
+\node[kn] (d) at (6.6,0) {Disease};
+\node[kn] (r) at (6.6,-2.6) {RiskFactor};
+\node[kn] (t) at (6.6,2.6) {Test};
+\node[kn] (c) at (13.2,2.6) {Complication};
+\node[kn] (rec) at (13.2,-2.6) {Drug, Intervention\\(khuyến nghị)};
+\draw[e] (p) -- node[l]{HAS\_MEASUREMENT} (m);
+\draw[e] (p) -- node[l]{HAS\_SYMPTOM} (s);
+\draw[e] (p) -- node[l]{HAS\_DISEASE} (d);
+\draw[e] (p) -- node[l]{HAS\_RISK\_FACTOR} (r);
+\draw[e] (m) -- node[l]{OF\_TEST} (t);
+\draw[e] (d) -- node[l]{DIAGNOSED\_BY} (t);
+\draw[e] (d) -- node[l]{HAS\_RISK\_FACTOR} (r);
+\draw[e] (d) -- node[l]{CAUSES} (c);
+\draw[e] (d) -- node[l,align=center]{TREATED\_BY} (rec);
+\draw[e] (c) -- node[l]{SCREENED\_BY} (t);
+\draw[e] (c) -- node[l]{TREATED\_BY} (rec);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Thiết kế đồ thị tri thức đái tháo đường: nét liền là lớp tri thức đã hiện thực, nét đứt là lớp bệnh nhân mới ở mức thiết kế}
+\label{fig:qa-kg-design}
+\end{figure}
+\texttt{Measurement} là nút riêng, không phải thuộc tính của bệnh nhân, để lưu được nhiều lần đo theo thời gian.
+
+\textbf{Đã hiện thực} trong đồ án: 6 nhãn (\texttt{Disease}, \texttt{RiskFactor}, \texttt{Test}, \texttt{Complication}, \texttt{Drug}, \texttt{Intervention}) và 7 kiểu quan hệ. \textbf{Mới thiết kế}: các nút \texttt{Patient}, \texttt{Measurement}, \texttt{Symptom}. Hồ sơ bệnh nhân được giữ ở cơ sở dữ liệu quan hệ để tách dữ liệu cá nhân khỏi tri thức chung.
+
+\cauhoi{24}{Neo4j hỗ trợ truy xuất và suy luận}{Explain how Neo4j can support knowledge retrieval and reasoning. Give an example of traversing multiple relationships to retrieve relevant information.}
+\traloi Neo4j hỗ trợ truy xuất bằng cách tìm nút xuất phát, rồi \emph{đi theo nhiều quan hệ} để nối các mẩu tri thức nằm ở những tài liệu khác nhau. Ví dụ hai bước: ``người ĐTĐ típ 2 cần tầm soát biến chứng nào, bằng xét nghiệm gì?''
+\begin{code}{Truy vấn hai bước: bệnh → biến chứng → xét nghiệm tầm soát}
+\begin{minted}{cypher}
+MATCH (:Disease {name: 'Đái tháo đường típ 2'})-[:CAUSES]->(c:Complication)
+      -[:SCREENED_BY]->(t:Test)
+RETURN c.name, t.name;
+\end{minted}
+\end{code}
+Kết quả trên đồ thị của đồ án: bệnh võng mạc → soi đáy mắt; bệnh thận → uACR và eGFR; thần kinh ngoại biên → khám bàn chân; tim mạch xơ vữa → mỡ máu và huyết áp.
+
+Cần phân biệt: Neo4j \emph{tìm đường đi}, tức nối các sự kiện đã có. Phần suy luận theo luật, như ``eGFR dưới 30 thì không gợi ý metformin'', nằm trong mã nguồn của tác tử.
+
+\cauhoi{25}{RAG là gì và vì sao kết hợp với LLM}{What is Retrieval-Augmented Generation (RAG)? Explain why a RAG system combines information retrieval with a Large Language Model (LLM).}
+\traloi RAG là cách trả lời gồm hai bước: \emph{tìm} các đoạn tài liệu liên quan, rồi \emph{đưa} chúng cho LLM để viết câu trả lời dựa trên đó \cite{lewis2020}. Hai thành phần bù nhau:
+\begin{itemize}
+  \item LLM diễn đạt tốt nhưng có thể bịa, kiến thức có thể cũ và không chỉ ra được nguồn.
+  \item Bộ truy xuất có nguồn rõ ràng nhưng chỉ trả về đoạn văn, không trả lời thẳng câu hỏi.
+  \item Kết hợp lại thì câu trả lời có trích dẫn, và cập nhật tri thức chỉ cần thêm tài liệu, không phải huấn luyện lại.
+\end{itemize}
+Thực nghiệm ở \tabref{tab:ch5-gen}: độ phủ dữ kiện tăng từ 0,904 (chỉ LLM) lên 0,951 (RAG), và câu trả lời của RAG không chứa con số nào nằm ngoài tài liệu. Do một số câu bị lỗi API nên các chế độ không tính trên cùng một tập câu, vì vậy mức chênh này chỉ nên đọc như một xu hướng.
+
+\cauhoi{26}{Kiến trúc đầy đủ của hệ RAG}{Describe the complete architecture of a RAG system. Explain document ingestion, text chunking, embedding generation, vector storage, retrieval, and response generation.}
+\traloi Hệ RAG có pha nạp (chạy trước) và pha hỏi (chạy với mỗi câu hỏi). Sơ đồ chung ở \figref{fig:ch5-pipeline}; bảng dưới là cách đồ án hiện thực từng khâu.
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{1.3cm}L{3.0cm}Y@{}}
+\toprule
+\textbf{Pha} & \textbf{Khâu} & \textbf{Trong đồ án} \\
+\midrule
+Nạp & Thu nhận tài liệu & 56 tài liệu (Bộ Y tế, ADA, bệnh viện, nhà thuốc), trích văn bản từ PDF, HTML, Markdown \\
+ & Chia đoạn & Cắt theo mục của tài liệu, được 1.137 đoạn; mỗi đoạn giữ tên tài liệu và tên mục \\
+ & Nhúng & MiniLM đa ngữ, vector 384 chiều \\
+ & Lưu trữ & Vector ở Qdrant; chỉ mục từ khóa ở SQLite FTS5 \\
+\midrule
+Hỏi & Truy xuất & Tìm vector và từ khóa song song, gộp bằng RRF, thêm đoạn gắn với cạnh Neo4j \\
+ & Sinh câu trả lời & Đưa các đoạn vào prompt, Qwen3.5-9B viết câu trả lời kèm nguồn \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Chia đoạn quá ngắn thì mất ngữ cảnh, quá dài thì vector bị loãng nghĩa. Ảnh hưởng của cỡ đoạn được đo ở \tabref{tab:ch5-chunk}.
+
+\cauhoi{27}{So sánh truy xuất từ khóa, vector và đồ thị}{Compare traditional keyword retrieval, vector similarity search, and Knowledge Graph retrieval. What are their advantages and limitations?}
+\traloi Ba cách tìm bù cho nhau:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}YYY@{}}
+\toprule
+ & \textbf{Từ khóa (BM25)} & \textbf{Vector} & \textbf{Đồ thị} \\
+\midrule
+Cách tìm & Khớp từ, tính theo tần suất và độ hiếm & Độ tương tự cosin giữa hai vector nghĩa & Tìm thực thể rồi đi theo quan hệ \\
+Ưu điểm & Nhanh; chính xác với thuật ngữ và số như ``eGFR'', ``SGLT2'' & Hiểu đồng nghĩa và cách nói dân dã & Nối nhiều bước; giải thích được đường đi \\
+Hạn chế & Không hiểu đồng nghĩa & Có thể mờ với thuật ngữ hiếm; phụ thuộc mô hình nhúng & Tốn công xây; chỉ biết điều đã nạp \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Trên 60 câu hỏi tiếng Việt (\tabref{tab:ch5-vi}), Hit@1 của BM25 là 0,800, của MiniLM là 0,567 và của E5-large là 0,933. Như vậy vector không mặc nhiên hơn từ khóa: kết quả tùy vào mô hình nhúng.
+
+Đồ án kết hợp cả ba. Từ khóa và vector được gộp bằng RRF: $\text{điểm}(d)=\sum_r 1/(60+\text{hạng}_r(d))$. Ví dụ, đoạn đứng hạng 1 theo từ khóa và hạng 3 theo vector có điểm $1/61+1/63\approx0{,}032$.
+
+\cauhoi{28}{Tích hợp Neo4j và RAG trong trợ lý đái tháo đường}{How can Neo4j Knowledge Graphs and RAG be integrated into a diabetes intelligent assistant? Explain how the system retrieves relevant knowledge and generates grounded responses.}
+\traloi Cách tích hợp này gọi là GraphRAG. Trong đồ án:
+\begin{enumerate}
+  \item \textbf{Nhận diện thực thể} trong câu hỏi hoặc hồ sơ và khớp với tên nút.
+  \item \textbf{Duyệt 1–2 bước} trên Neo4j để lấy biến chứng, thuốc, chống chỉ định.
+  \item \textbf{Nối đồ thị với văn bản}: mỗi cạnh mang \texttt{chunk\_ids} trỏ về đoạn văn gốc. Các đoạn này được gộp với kết quả tìm vector và từ khóa.
+  \item \textbf{Sinh câu trả lời}: đường đi trên đồ thị và đoạn văn được đưa vào prompt; LLM viết câu trả lời kèm nguồn.
+\end{enumerate}
+Ví dụ ``eGFR 25 còn dùng metformin không, thay bằng gì?'': tìm văn bản cho ý đầu (chống chỉ định khi eGFR dưới 30); đi thêm cạnh \texttt{TREATED\_BY} của bệnh thận ĐTĐ mới có ý thứ hai là nhóm SGLT2. Đây chỉ là gợi ý để trao đổi: thuốc SGLT2 cũng có giới hạn eGFR (trong đồ thị, Jardiance bị chống chỉ định khi eGFR dưới 30), nên việc chọn thuốc do bác sĩ quyết định.

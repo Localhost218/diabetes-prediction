@@ -26,8 +26,8 @@ data/
     │   ├── brfss_diabetes.csv.gz        # 120.000 mẫu sạch 2021–2023 (0% missing)
     │   └── vietnam_diabetes_dataset.csv # 150.000 mẫu đặc trưng nhân trắc người Việt
     ├── kb/                          # Dữ liệu Knowledge Base & Knowledge Graph đã chuẩn hóa
-    │   ├── kb_sources/                  # PDF Bộ Y tế (QĐ 5481, 1470, 5904, sổ tay võng mạc ĐTĐ Cục QLKCB) + HCDC (Sở Y tế TP.HCM) + ADA + trang Long Châu/Vinmec/Pharmacity/BV Tâm Anh/vnras (nội dung chính trích nguyên văn) + curated_triples.json (97 bộ ba, 81 có trích dẫn gốc)
-    │   ├── db_diabet.cypher             # Đồ thị tri thức xuất từ Neo4j (scripts/export_cypher.py): 64 nút, 96 cạnh
+    │   ├── kb_sources/                  # PDF Bộ Y tế (QĐ 5481, 1470, 5904, sổ tay võng mạc ĐTĐ Cục QLKCB) + HCDC (Sở Y tế TP.HCM) + ADA + trang Long Châu/Vinmec/Pharmacity/BV Tâm Anh/vnras (nội dung chính trích nguyên văn) + curated_triples.json (105 bộ ba, 89 có trích dẫn gốc)
+    │   ├── db_diabet.cypher             # Đồ thị tri thức xuất từ Neo4j (scripts/export_cypher.py): 69 nút, 104 cạnh
     │   └── kb_export_full.zip           # Gói xuất toàn bộ chunks & đồ thị tri thức
     └── storage/                     # Cơ sở dữ liệu vận hành hệ thống
         ├── multiagent.db                # SQLite (bảng phiên chat, FTS5 full-text, nhanes/brfss samples)

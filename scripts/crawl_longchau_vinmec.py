@@ -6,7 +6,7 @@ Crawl dữ liệu thuốc và phác đồ điều trị đái tháo đường t�
   2. Chuẩn hóa thành tài liệu Markdown & cập nhật bộ ba đồ thị tri thức vào `data/output/kb/kb_sources/`
 
 Chạy:
-    .venv/bin/python scripts/crawl_longchau_vinmec.py
+    .venv/bin/python scripts/crawl_longchau_vinmec.py     # chỉ tải trang chưa có; xóa file .html để tải lại
 """
 
 import html
@@ -157,6 +157,49 @@ SOURCES = [
      "url": "https://nhathuoclongchau.com.vn/benh/ha-duong-huyet-tieu-duong.html", "drug_group": "Bệnh học: hạ đường huyết ở người tiểu đường"},
     {"slug": "vinmec_phat_hien_ha_duong_huyet", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
      "url": "https://www.vinmec.com/vie/bai-viet/phat-hien-ha-duong-huyet-o-nguoi-benh-dai-thao-vi", "drug_group": "Phát hiện hạ đường huyết"},
+    # ---- Biến chứng, cấp cứu, vận động, thai kỳ, xét nghiệm (bổ sung 12/2026) ----
+    {"slug": "vinmec_benh_than_do_dai_thao_duong", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/benh-do-dai-thao-duong-vi", "drug_group": "Biến chứng thận do đái tháo đường"},
+    {"slug": "vinmec_cac_giai_doan_benh_than_dai_thao_duong", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/cac-giai-doan-va-dac-diem-cua-benh-dai-thao-duong-vi", "drug_group": "Các giai đoạn bệnh thận đái tháo đường"},
+    {"slug": "vinmec_cham_soc_ban_chan_tieu_duong", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/cach-cham-soc-ban-chan-nguoi-benh-tieu-duong-vi", "drug_group": "Chăm sóc bàn chân người bệnh tiểu đường"},
+    {"slug": "vinmec_bien_chung_than_kinh_dai_thao_duong", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/canh-giac-bien-chung-kinh-o-benh-nhan-dai-thao-duong-vi", "drug_group": "Biến chứng thần kinh do đái tháo đường"},
+    {"slug": "vinmec_nhiem_toan_ceton_dai_thao_duong", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/chan-doan-va-dieu-tri-nhiem-toan-ceton-o-benh-nhan-dai-thao-duong-vi", "drug_group": "Cấp cứu: nhiễm toan ceton"},
+    {"slug": "vinmec_hon_me_tang_ap_luc_tham_thau", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/hon-me-tang-ap-luc-tham-thau-do-dai-thao-duong-vi", "drug_group": "Cấp cứu: hôn mê tăng áp lực thẩm thấu"},
+    {"slug": "vinmec_bien_chung_tim_mach_tieu_duong", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/cac-bien-chung-tim-mach-tren-benh-nhan-tieu-duong-vi", "drug_group": "Biến chứng tim mạch do tiểu đường"},
+    {"slug": "vinmec_che_do_luyen_tap_dai_thao_duong", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/nguoi-bi-tieu-duong-nen-tap-thao-van-dong-nao-cho-phu-hop-vi", "drug_group": "Chế độ luyện tập cho người đái tháo đường"},
+    {"slug": "vinmec_dinh_duong_dai_thao_duong_thai_ky", "provider": "Hệ thống Y tế Vinmec", "target_dir": "vinmec",
+     "url": "https://www.vinmec.com/vie/bai-viet/dai-thao-duong-thai-ky-va-che-do-dinh-duong-cho-dai-thao-duong-thai-ky-vi", "drug_group": "Dinh dưỡng cho đái tháo đường thai kỳ"},
+    {"slug": "tamanh_ban_chan_dai_thao_duong", "provider": "Bệnh viện Đa khoa Tâm Anh", "target_dir": "tam_anh",
+     "start": "XEM HỒ SƠ", "end": ["Hệ thống Bệnh viện", "HỆ THỐNG BỆNH VIỆN", "Nguồn tham khảo"],
+     "url": "https://tamanhhospital.vn/benh/ban-chan-dai-thao-duong/", "drug_group": "Bàn chân đái tháo đường"},
+    {"slug": "tamanh_bai_tap_the_duc_tieu_duong", "provider": "Bệnh viện Đa khoa Tâm Anh", "target_dir": "tam_anh",
+     "start": "XEM HỒ SƠ", "end": ["Hệ thống Bệnh viện", "HỆ THỐNG BỆNH VIỆN", "Nguồn tham khảo"],
+     "url": "https://tamanhhospital.vn/bai-tap-the-duc-cho-nguoi-tieu-duong/", "drug_group": "Bài tập thể dục cho người tiểu đường"},
+    {"slug": "tamanh_xet_nghiem_hba1c", "provider": "Bệnh viện Đa khoa Tâm Anh", "target_dir": "tam_anh",
+     "start": "XEM HỒ SƠ", "end": ["Hệ thống Bệnh viện", "HỆ THỐNG BỆNH VIỆN", "Nguồn tham khảo"],
+     "url": "https://tamanhhospital.vn/xet-nghiem-hba1c/", "drug_group": "Xét nghiệm HbA1c"},
+    {"slug": "tamanh_chi_so_tien_tieu_duong", "provider": "Bệnh viện Đa khoa Tâm Anh", "target_dir": "tam_anh",
+     "start": "XEM HỒ SƠ", "end": ["Hệ thống Bệnh viện", "HỆ THỐNG BỆNH VIỆN", "Nguồn tham khảo"],
+     "url": "https://tamanhhospital.vn/chi-so-duong-huyet-tien-tieu-duong/", "drug_group": "Chỉ số đường huyết tiền tiểu đường"},
+    {"slug": "tamanh_bien_chung_tieu_duong", "provider": "Bệnh viện Đa khoa Tâm Anh", "target_dir": "tam_anh",
+     "start": "XEM HỒ SƠ", "end": ["Hệ thống Bệnh viện", "HỆ THỐNG BỆNH VIỆN", "Nguồn tham khảo"],
+     "url": "https://tamanhhospital.vn/bien-chung-tieu-duong/", "drug_group": "Tổng quan biến chứng tiểu đường"},
+    {"slug": "tamanh_chan_doan_dai_thao_duong_type_1", "provider": "Bệnh viện Đa khoa Tâm Anh", "target_dir": "tam_anh",
+     "start": "XEM HỒ SƠ", "end": ["Hệ thống Bệnh viện", "HỆ THỐNG BỆNH VIỆN", "Nguồn tham khảo"],
+     "url": "https://tamanhhospital.vn/chan-doan-dai-thao-duong-type-1/", "drug_group": "Chẩn đoán đái tháo đường típ 1"},
+    {"slug": "longchau_benh_dai_thao_duong_tong_quan", "provider": "Nhà thuốc FPT Long Châu", "target_dir": "long_chau",
+     "url": "https://nhathuoclongchau.com.vn/benh/benh-tieu-duong-289.html", "drug_group": "Bệnh học: đái tháo đường"},
+    {"slug": "longchau_6_bien_chung_tieu_duong", "provider": "Nhà thuốc FPT Long Châu", "target_dir": "long_chau",
+     "url": "https://nhathuoclongchau.com.vn/bai-viet/6-bien-chung-benh-tieu-duong-thuong-gap-va-cach-phong-ngua.html", "drug_group": "Biến chứng tiểu đường thường gặp"},
+    {"slug": "longchau_tien_tieu_duong_co_nguy_hiem_khong", "provider": "Nhà thuốc FPT Long Châu", "target_dir": "long_chau",
+     "url": "https://nhathuoclongchau.com.vn/bai-viet/tien-tieu-duong-co-nguy-hiem-khong.html", "drug_group": "Tiền tiểu đường có nguy hiểm không"},
 ]
 
 
@@ -172,12 +215,18 @@ def crawl_raw_sources() -> List[Dict]:
     VINMEC_RAW_DIR.mkdir(parents=True, exist_ok=True)
     manifest_lc = []
     manifest_vm = []
+    previous = {m["slug"]: m for d in (LONGCHAU_RAW_DIR, VINMEC_RAW_DIR) if (d / "manifest.json").exists()
+                for m in json.loads((d / "manifest.json").read_text(encoding="utf-8"))}
 
     for item in SOURCES:
         slug = item["slug"]
         out_dir = DOWNLOAD_DIR / item["target_dir"]
         out_dir.mkdir(parents=True, exist_ok=True)
         html_file = out_dir / f"{slug}.html"
+        if html_file.exists():  # đã tải: giữ nguyên để trích dẫn trong curated_triples không lệch
+            if slug in previous:
+                (manifest_lc if item["target_dir"] == "long_chau" else manifest_vm).append(previous[slug])
+            continue
         status_code = None
         extracted_len = 0
         title = ""

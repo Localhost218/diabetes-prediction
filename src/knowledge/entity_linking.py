@@ -58,6 +58,9 @@ ALIASES = {
     "Bệnh thần kinh ngoại biên": ["ban chan", "than kinh", "te bi", "loet chan"],
     "Bệnh tim mạch xơ vữa": ["tim mach", "xo vua", "nhoi mau", "dot quy", "ascvd"],
     "Hạ đường huyết": ["ha duong", "tut duong", "run tay", "va mo hoi"],
+    "Nhiễm toan ceton": ["ceton", "hon me"],
+    "Hôn mê tăng áp lực thẩm thấu": ["tham thau", "hon me"],
+    "Loét bàn chân ĐTĐ": ["loet", "ban chan", "cat cut"],
     "Hút thuốc lá": ["hut thuoc", "thuoc la"],
     "Tuổi ≥ 35": ["tuoi", "35 tuoi", " sàng lọc"],
 }

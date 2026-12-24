@@ -19,6 +19,17 @@ STATUS_VI = {"normal": "Bình thường", "prediabetes_range": "Ngưỡng tiền
              "diabetes_range": "Ngưỡng đái tháo đường", "unknown": "Chưa có xét nghiệm"}
 
 
+# ADA 2024: hạ đường huyết mức 2 là glucose < 54 mg/dL
+HYPOGLYCEMIA_MGDL = 54.0
+
+
+def lowest_glucose(profile: PatientProfile) -> Optional[float]:
+    """Giá trị glucose thấp nhất đã ghi nhận (chỉ số đo lẻ lẫn chuỗi đo)."""
+    single = [profile.get(f) for f in ("glucose_fasting_mgdl", "glucose_random_mgdl", "ogtt_2h_mgdl")]
+    values = [v for v in single if v is not None] + list(profile.glucose_history or [])
+    return min(values) if values else None
+
+
 def evaluate_glycemia(profile: PatientProfile) -> Dict[str, Any]:
     findings: List[Dict[str, Any]] = []
     for field, test, pre, dm, unit in GLYCEMIC_CRITERIA:
@@ -34,9 +45,12 @@ def evaluate_glycemia(profile: PatientProfile) -> Dict[str, Any]:
             continue  # glucose bất kỳ < 200 không dùng để loại trừ hay chẩn đoán tiền ĐTĐ
         else:
             status, threshold = "normal", f"< {pre:g} {unit}"
+        # Glucose quá thấp vẫn là "normal" theo nghĩa không có bằng chứng ĐTĐ, nhưng không được gọi là bình thường
+        low = unit == "mg/dL" and v < HYPOGLYCEMIA_MGDL
         findings.append({
             "field": field, "test": test, "value": v, "unit": unit, "status": status,
-            "status_vi": STATUS_VI[status], "threshold": threshold,
+            "status_vi": "Hạ đường huyết" if low else STATUS_VI[status],
+            "threshold": f"< {HYPOGLYCEMIA_MGDL:g} {unit}" if low else threshold,
             "source": fv.source, "confidence": fv.confidence, "flags": fv.flags, "evidence": fv.evidence,
             "source_doc": "ada-2024-chan-doan" if status == "diabetes_range" else "ada-2024-tien-dtd",
         })

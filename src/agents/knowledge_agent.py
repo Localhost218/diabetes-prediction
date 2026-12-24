@@ -79,7 +79,7 @@ class KnowledgeAgent(BaseAgent):
 
     # ------------------------------------------------------------------
     def _search(self, query: str, k: int) -> List[Dict[str, Any]]:
-        """RAG văn bản (hybrid search) trên 923 đoạn của 38 tài liệu KB (PDF QĐ 5481 + Vinmec + Long Châu + ADA…)."""
+        """RAG văn bản (hybrid search) trên 1.137 đoạn của 56 tài liệu KB (PDF QĐ 5481 + Vinmec + Long Châu + ADA…)."""
         vec = self.embedder.embed([query])[0]                # nhúng câu truy vấn: paraphrase-multilingual-MiniLM-L12-v2
         with session_scope() as s:
             # Qdrant (vector, cosine) + SQLite FTS5 (BM25 từ khóa) → gộp Reciprocal Rank Fusion (vector_store.py)
@@ -89,7 +89,7 @@ class KnowledgeAgent(BaseAgent):
                  "score": round(float(r["score"]), 4)} for r in rows]
 
     def _graph(self, entities: List[str]) -> Dict[str, Any]:
-        """GraphRAG trên đồ thị tri thức Neo4j (64 nút, 96 cạnh — bản xuất là data/output/kb/db_diabet.cypher)."""
+        """GraphRAG trên đồ thị tri thức Neo4j (69 nút, 104 cạnh — bản xuất là data/output/kb/db_diabet.cypher)."""
         with session_scope() as s:
             # Cypher: MATCH p = (s)-[*1..2]-(t) WHERE s.name IN $names  (graph_store.py: neighborhood)
             edges = get_graph_store(s).neighborhood(entities, max_hops=2, limit=60)

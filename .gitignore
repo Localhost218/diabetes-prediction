@@ -44,22 +44,24 @@ web/.playwright-cli/
 .playwright-cli/
 
 # Docs / LaTeX build artifacts
-docs/**/*.aux
-docs/**/*.log
-docs/**/*.out
-docs/**/*.toc
-docs/**/*.lof
-docs/**/*.lot
-docs/**/*.bbl
-docs/**/*.bcf
-docs/**/*.blg
-docs/**/*.run.xml
-docs/**/*.fdb_latexmk
-docs/**/*.fls
-docs/**/*.xdv
-docs/**/*.synctex.gz
-docs/**/*-SAVE-ERROR
-docs/**/_minted*/
+docs/main.pdf
+tieuluan_final/report/main.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*.fdb_latexmk
+*.fls
+*.xdv
+*.synctex.gz
+*-SAVE-ERROR
+_minted*/
 
 # Logs & OS / Editor temporary files
 *.log

@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+import numpy as np
 from sqlalchemy import delete, select
 
 from src.config import settings
@@ -35,6 +36,8 @@ log = logging.getLogger(__name__)
 
 CURATED_TRIPLES = settings.kb_sources_dir / "curated_triples.json"
 MAX_CHUNK_CHARS = 1200
+EMBED_WINDOW_CHARS = 350  # MiniLM chỉ đọc 128 token đầu; dài hơn thì phần sau của đoạn không được embed
+EMBED_WINDOW_OVERLAP = 50
 
 
 @dataclass
@@ -169,11 +172,39 @@ def discover_sources(directory: Path) -> List[SourceDoc]:
 
 
 # ------------------------------------------------------------------ nạp vào KB
+def _windows(text: str) -> List[str]:
+    """Cắt đoạn thành các cửa sổ chồng lấp vừa giới hạn token của mô hình embedding, không cắt giữa từ."""
+    out, start = [], 0
+    while True:
+        end = min(len(text), start + EMBED_WINDOW_CHARS)
+        if end < len(text):
+            space = text.rfind(" ", start + EMBED_WINDOW_CHARS // 2, end)
+            end = space if space > 0 else end
+        out.append(text[start:end])
+        if end >= len(text):
+            return out
+        start = end - EMBED_WINDOW_OVERLAP
+
+
+def embed_sections(embedder, sections: List[Tuple[str, str]]) -> List[List[float]]:
+    """Mỗi đoạn một vector = trung bình vector (đã chuẩn hóa) của các cửa sổ, để toàn bộ nội dung đều được embed."""
+    windows = [(i, f"{heading}. {w}") for i, (heading, content) in enumerate(sections) for w in _windows(content)]
+    if not windows:
+        return []
+    vectors = np.asarray(embedder.embed([w for _, w in windows]), dtype=float)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    pooled = np.zeros((len(sections), vectors.shape[1]))
+    np.add.at(pooled, [i for i, _ in windows], vectors)
+    return (pooled / np.linalg.norm(pooled, axis=1, keepdims=True)).tolist()
+
+
 CONTENT_TYPES = {".md": "text/markdown", ".pdf": "application/pdf", ".html": "text/html"}
 
 
 def ingest_documents(docs: List[SourceDoc], force: bool = False) -> Dict[str, int]:
     embedder = get_embedder()
+    # tên kèm cách cắt cửa sổ: đổi cách embed thì lần nạp sau tự embed lại
+    model_tag = f"{embedder.name}+win{EMBED_WINDOW_CHARS}"
     storage = get_storage()
     stats = {"documents": 0, "skipped": 0, "chunks": 0}
     for doc in docs:
@@ -181,7 +212,7 @@ def ingest_documents(docs: List[SourceDoc], force: bool = False) -> Dict[str, in
             vstore = get_vector_store(s)
             existing = s.get(KbDocument, doc.id)
             same_model = existing is not None and s.scalar(
-                select(KbChunk.embedding_model).where(KbChunk.document_id == doc.id).limit(1)) == embedder.name
+                select(KbChunk.embedding_model).where(KbChunk.document_id == doc.id).limit(1)) == model_tag
             if existing and existing.sha256 == doc.sha256 and same_model and vstore.has_document(doc.id) and not force:
                 # nội dung không đổi → không embed lại, nhưng vẫn cập nhật tiêu đề/nguồn/link (vd. sửa link chết)
                 existing.title, existing.source, existing.url = doc.title, doc.source, doc.url
@@ -205,9 +236,9 @@ def ingest_documents(docs: List[SourceDoc], force: bool = False) -> Dict[str, in
                                  bucket=settings.s3_bucket_kb, object_key=key))
             s.flush()
 
-            vectors = embedder.embed([f"{doc.title}. {h}. {c}" for h, c in doc.sections])
+            vectors = embed_sections(embedder, doc.sections)
             chunks = [KbChunk(document_id=doc.id, chunk_index=i, heading=heading, content=content,
-                              embedding_model=embedder.name)
+                              embedding_model=model_tag)
                       for i, (heading, content) in enumerate(doc.sections)]
             s.add_all(chunks)
             s.flush()  # cần id của chunk làm point id trong Qdrant

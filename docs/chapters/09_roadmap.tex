@@ -16,23 +16,23 @@ Dự án được triển khai tuần tự qua 9~giai đoạn chuẩn hóa (\tab
 \toprule
 \textbf{Giai đoạn} & \textbf{Nhiệm vụ phát triển (Development Task)} & \textbf{Sản phẩm kỳ vọng (Expected Deliverable)} & \textbf{Hiện thực hóa trong dự án (\texttt{MultiAgent/})} \\
 \midrule
-1 & Tích hợp mô hình Học sâu và Học máy đã huấn luyện & \textbf{Diabetes Prediction Agent} & \texttt{src/agents/prediction\_agent.py} nạp 10~mô hình từ \texttt{notebook/model/} (\texttt{nhanes\_mlp.pt}, \texttt{nhanes\_gbdt.joblib}...). \\
+1 & Tích hợp mô hình Học sâu và Học máy đã huấn luyện & \textbf{Diabetes Prediction Agent} & \texttt{src/agents/prediction\_agent.py} nạp \updiv{6~mô hình} từ \texttt{notebook/model/} (\texttt{nhanes\_mlp.pt}, \texttt{nhanes\_gbdt.joblib}...). \\
 \addlinespace[3pt]
-2 & Tích hợp Đồ thị Tri thức Neo4j và Hybrid RAG & \textbf{Knowledge Retrieval Agent} & \texttt{src/agents/knowledge\_agent.py} + \texttt{entity\_linking.py} (Neo4j \upd{64~nút, 96~cạnh} + Qdrant RRF). \\
+2 & Tích hợp Đồ thị Tri thức Neo4j và Hybrid RAG & \textbf{Knowledge Retrieval Agent} & \texttt{src/agents/knowledge\_agent.py} + \texttt{entity\_linking.py} (Neo4j \updiv{69~nút, 104~cạnh} + Qdrant RRF). \\
 \addlinespace[3pt]
 3 & Xây dựng bộ kiểm định và bóc tách dữ liệu bệnh nhân & \textbf{Patient Data Agent} & \texttt{conversation\_agent.py} + \texttt{document\_agent.py} + \texttt{patient\_profile.py} (chuẩn hóa đơn vị, đọc PDF/ảnh/DOCX). \\
 \addlinespace[3pt]
 4 & Cài đặt luật lâm sàng tường minh và phản biện & \textbf{Rule-Based \& Critic Agent} & \texttt{clarification\_agent.py} + \texttt{consensus\_critic\_agent.py} + \texttt{clinical\_criteria.py} (luật ADA 2024 / Bộ Y tế). \\
 \addlinespace[3pt]
-5 & Hiện thực hóa bộ điều phối và bus thông điệp & \textbf{Coordinator Agent} & \texttt{src/agents/orchestrator.py} + \texttt{message\_bus.py} + \texttt{trace.py} (\texttt{TraceCollector}). \\
+5 & Hiện thực hóa bộ điều phối và bus thông điệp & \textbf{Coordinator Agent} & \texttt{src/agents/orchestrator.py} + \texttt{message\_bus.py} \updiv{(định tuyến và lưu vết)}. \\
 \addlinespace[3pt]
-6 & Xây dựng tác tử giải thích lâm sàng có dẫn chứng & \textbf{Explanation Agent} & \texttt{src/agents/response\_agent.py} + \texttt{src/llm/client.py} (\upd{Qwen3.5-9B qua vLLM} + báo cáo 5~phần). \\
+6 & Xây dựng tác tử giải thích lâm sàng có dẫn chứng & \textbf{Explanation Agent} & \texttt{src/agents/response\_agent.py} + \texttt{src/llm/client.py} (\updiii{Qwen3.5-9B qua vLLM} + báo cáo \updiv{ba~phần}). \\
 \addlinespace[3pt]
-7 & Phát triển giao diện người dùng và cổng API & \textbf{Working MAS Prototype} & \texttt{app.py} (FastAPI) + \texttt{web/} (React 18, SSE trực tuyến) + \texttt{docker-compose.yml}. \\
+7 & Phát triển giao diện người dùng và cổng API & \textbf{Working MAS Prototype} & \texttt{app.py} (FastAPI) + \texttt{web/} (\updiv{React 19, luồng NDJSON}) + \texttt{docker-compose.yml}. \\
 \addlinespace[3pt]
-8 & Thực hiện kiểm thử và đánh giá thực nghiệm & \textbf{Experimental Report \& Test Suite} & Chuỗi 10~notebook đánh giá + 46/46 ca kiểm thử tự động trong \texttt{test/} (\texttt{pytest}). \\
+8 & Thực hiện kiểm thử và đánh giá thực nghiệm & \textbf{Experimental Report \& Test Suite} & Chuỗi 10~notebook đánh giá + \updiv{83~ca Pytest (\texttt{test/}) và 15~ca giao diện (\texttt{web/test/})}. \\
 \addlinespace[3pt]
-9 & Phát triển mô phỏng Học tăng cường có cổng an toàn & \textbf{Optional Advanced RL Agent} & \texttt{treatment\_rl\_agent.py} + \texttt{rl\_qtable.npz} + danh mục thuốc Vinmec / Long Châu. \\
+9 & Phát triển mô phỏng Học tăng cường có cổng an toàn & \textbf{Optional Advanced RL Agent} & \texttt{treatment\_rl\_agent.py} + \updiv{\texttt{qlearning\_treatment.py}} + danh mục thuốc Vinmec / Long Châu. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -40,14 +40,152 @@ Dự án được triển khai tuần tự qua 9~giai đoạn chuẩn hóa (\tab
 \section{Minh họa hệ thống thực tế và Kiểm thử tự động (System Prototype \& Evaluation)}
 \label{sec:system-demo}
 
-Toàn bộ kho mã nguồn của dự án được chuẩn hóa gọn gàng thành 7~thư mục cấp cao nhất: \texttt{/data} (chia rõ \texttt{/data/download} lưu dữ liệu gốc kèm \texttt{data/README.md} kiểm soát nguồn và \texttt{/data/output} lưu cơ sở tri thức, cơ sở dữ liệu sau xử lý), \texttt{/notebook} (10~notebook huấn luyện và đánh giá xuất trọng số vào \texttt{/notebook/model}), \texttt{/src} (logic xử lý đa tác tử kèm \texttt{src/README.md}), \texttt{/scripts} (công cụ thu thập dữ liệu Long Châu / Vinmec và nạp KB), \texttt{/web} (giao diện người dùng React), \texttt{/test} (bộ kiểm thử tự động) và \texttt{/docs} (tài liệu báo cáo kỹ thuật).
+Toàn bộ kho mã nguồn của dự án được chuẩn hóa thành 7~thư mục chính: \texttt{/data} (chia rõ \texttt{/data/download} lưu dữ liệu gốc kèm \texttt{data/README.md} kiểm soát nguồn và \texttt{/data/output} lưu cơ sở tri thức, cơ sở dữ liệu sau xử lý), \texttt{/notebook} (10~notebook huấn luyện và đánh giá xuất trọng số vào \texttt{/notebook/model}), \texttt{/src} (logic xử lý đa tác tử kèm \texttt{src/README.md}), \texttt{/scripts} (công cụ thu thập dữ liệu Long Châu / Vinmec và nạp KB), \texttt{/web} (giao diện người dùng React), \texttt{/test} (bộ kiểm thử tự động) và \texttt{/docs} (tài liệu báo cáo kỹ thuật).
 
-\figw[0.92\linewidth]{ui_thinking_done}{Giao diện hiển thị tiến trình suy luận đa tác tử và nhật ký thông điệp kiểm toán trên ứng dụng Web.}
+\figw{ui_v4}{\updiv{Giao diện một màn hình với hồ sơ ví dụ ở Chương~\ref{chap:contracts}: sổ tay hồ sơ (trái), hội thoại và kế hoạch 7~bước (giữa), luồng thông điệp giữa các tác tử (phải). Ảnh chụp ở chế độ luật, không gọi LLM.}}
 
-Về mặt kiểm thử chất lượng phần mềm và tính đúng đắn y khoa, bộ kiểm thử tự động tại thư mục \texttt{/test} gồm 46~ca kiểm thử (\texttt{test\_clinical\_Pipeline.py}, \texttt{test\_knowledge\_rag.py}, \texttt{test\_models.py}, \texttt{test\_api.py}) đã được thực thi và vượt qua 100\% (\texttt{46 passed in 5.21s}). Các kịch bản kiểm thử xác nhận:
+Về mặt kiểm thử chất lượng phần mềm và tính đúng đắn y khoa, bộ kiểm thử tự động tại thư mục \texttt{/test} \updiv{gồm 83~ca Pytest (74~ca đơn vị và 9~ca tích hợp cần Neo4j, Qdrant đang chạy, như \texttt{test\_multi\_agent.py}, \texttt{test\_clinical\_criteria.py}, \texttt{test\_extraction.py}, \texttt{test\_llm\_grounding.py}, \texttt{test\_embed\_windows.py}); giao diện có thêm 15~ca trong \texttt{web/test/}. Tất cả đều đạt ở lần chạy ngày 23/12/2026. Các nhóm nội dung chính:}
 \begin{itemize}
-  \item Khả năng quy đổi chính xác các đơn vị sinh hóa ($\text{mmol/L} \leftrightarrow \text{mg/dL}$, $\mu\text{mol/L} \leftrightarrow \text{mg/dL}$) và phát hiện các tình huống ngoài phạm vi sàng lọc (mang thai, trẻ em, đang dùng corticoid / insulin);
-  \item Tính nhất quán của điểm nguy cơ đồng thuận $S_{\text{consensus}}$ khi mô hình học sâu và xét nghiệm sinh hóa bất đồng;
-  \item Khả năng truy xuất chính xác các nút thuốc (\texttt{:Drug}) trên đồ thị Neo4j và đoạn văn bản tương ứng trên Qdrant cho toàn bộ các nhóm thuốc điều trị đái tháo đường tại Việt Nam;
-  \item Cổng an toàn lâm sàng của \agent{TreatmentRLAgent} chặn 100\% chỉ định thuốc khi chưa đủ tiêu chuẩn chẩn đoán hoặc khi có chống chỉ định suy thận nặng ($\text{eGFR} < 30$).
+  \item \updiv{Trích xuất: quy đổi đơn vị glucose và HbA1c, câu phủ định, câu trả lời cụt; con số do LLM đưa ra mà không có trong tin nhắn bị loại;}
+  \item \updiv{Luật lâm sàng: một xét nghiệm bất thường cần xác nhận lại, hai xét nghiệm thì đủ tiêu chí; chưa rõ có thai thì hỏi trước khi kết luận;}
+  \item \updiv{Hội đồng: tranh biện hai vòng khi mô hình và xét nghiệm trái ngược, hạ độ tin cậy khi NHANES và BRFSS bất đồng, chuyển khám chuyên khoa khi glucose rất cao;}
+  \item \updiv{An toàn điều trị (\texttt{test\_treatment\_safety.py}): không gợi ý thuốc khi hạ đường huyết, không liệt kê Metformin khi eGFR dưới 30, chuyển chuyên khoa từ 250~mg/dL;}
+  \item \updiv{Kho tri thức: số liệu trong bản dịch khớp bản gốc, và phần cuối của đoạn văn dài có ảnh hưởng tới vector.}
 \end{itemize}
+
+\upd{Kịch bản trình diễn ba lượt, kèm vị trí mã nguồn của từng bước, nằm ở \cauref{49} (Phụ lục~\ref{chap:qa}).}
+
+\updiv{\textbf{Đánh giá từng tác tử và toàn hệ thống.} \texttt{scripts/evaluate\_system.py} đưa 12~ca bệnh mẫu qua đủ các tác tử, từ tin nhắn tới khuyến cáo. Đáp án của từng ca được đặt theo tiêu chuẩn ADA~2024 và các luật ở Mục~\ref{sec:rl-safety-gate}. \tabref{tab:agent-eval} tổng hợp kết quả theo tác tử, \tabref{tab:case-eval} liệt kê từng ca.}
+
+\begin{table}[H]
+\centering
+\caption{\updiv{Kết quả đánh giá theo tác tử.}}
+\label{tab:agent-eval}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}YL{4.4cm}@{}}
+\toprule
+\textbf{Tác tử} & \textbf{Nội dung đo} & \textbf{Kết quả} \\
+\midrule
+\updiv{\texttt{ConversationAgent}} & \updiv{Trường dữ liệu trích đúng từ tin nhắn} & \updiv{26/26} \\
+\updiv{\texttt{PredictionAgent}} & \updiv{ROC-AUC trên tập kiểm tra NHANES} & \updiv{0,8242 (\tabref{tab:model-leaderboard})} \\
+\updiv{\texttt{KnowledgeAgent}} & \updiv{Hit@5 trên 24~câu hỏi} & \updiv{21/24 (\tabref{tab:retrieval-eval})} \\
+\updiv{\texttt{KnowledgeAgent}} & \updiv{Phân loại đường huyết theo ADA} & \updiv{12/12} \\
+\updiv{\texttt{ConsensusCriticAgent}} & \updiv{Cờ yêu cầu xét nghiệm lại} & \updiv{12/12} \\
+\updiv{\texttt{TreatmentRLAgent}} & \updiv{Hướng xử trí sau Cổng an toàn} & \updiv{12/12} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\updiv{12~ca bệnh mẫu, đều là nam; FPG và glucose tính bằng mg/dL nếu không ghi đơn vị. Kết quả của hệ thống khớp đáp án ở cả 12~ca.}}
+\label{tab:case-eval}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}C{0.7cm}YL{4.1cm}L{3.9cm}@{}}
+\toprule
+\textbf{Ca} & \textbf{Đầu vào} & \textbf{Kết luận} & \textbf{Hướng xử trí} \\
+\midrule
+\updiv{1} & \updiv{30 tuổi, BMI 21, FPG 88} & \updiv{Bình thường} & \updiv{Lối sống} \\
+\updiv{2} & \updiv{52 tuổi, BMI 26,4, chưa xét nghiệm} & \updiv{Chưa xác định} & \updiv{Lối sống} \\
+\updiv{3} & \updiv{48 tuổi, BMI 27, HbA1c 6,0\%} & \updiv{Tiền ĐTĐ} & \updiv{Lối sống} \\
+\updiv{4} & \updiv{55 tuổi, BMI 24, FPG 7,4 mmol/L} & \updiv{Ngưỡng ĐTĐ, cần xét nghiệm lại} & \updiv{Lối sống, chờ xác nhận} \\
+\updiv{5} & \updiv{55 tuổi, BMI 24, FPG 140, HbA1c 7,0\%} & \updiv{Đủ tiêu chí ĐTĐ} & \updiv{Đơn trị} \\
+\updiv{6} & \updiv{60 tuổi, BMI 29, tăng huyết áp, FPG 150, HbA1c 7,5\%} & \updiv{Đủ tiêu chí ĐTĐ} & \updiv{Phối hợp} \\
+\updiv{7} & \updiv{58 tuổi, BMI 26, FPG 260, HbA1c 9,4\%} & \updiv{Đủ tiêu chí ĐTĐ} & \updiv{Khám chuyên khoa} \\
+\updiv{8} & \updiv{40 tuổi, BMI 22, FPG 320} & \updiv{Đủ tiêu chí ĐTĐ} & \updiv{Khám chuyên khoa} \\
+\updiv{9} & \updiv{60 tuổi, BMI 26, FPG 45} & \updiv{Hạ đường huyết} & \updiv{Xử trí hạ đường huyết} \\
+\updiv{10} & \updiv{60 tuổi, BMI 26, glucose bất kỳ 48} & \updiv{Hạ đường huyết} & \updiv{Xử trí hạ đường huyết} \\
+\updiv{11} & \updiv{67 tuổi, BMI 25, eGFR 25, FPG 150, HbA1c 7,2\%} & \updiv{Đủ tiêu chí ĐTĐ} & \updiv{Khám Nội tiết -- Thận} \\
+\updiv{12} & \updiv{45 tuổi, BMI 25, FPG 6,0 mmol/L} & \updiv{Tiền ĐTĐ} & \updiv{Lối sống} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\updiv{Kết quả này cần được đọc thận trọng. Các ca do nhóm tự soạn và chạy ở chế độ luật, không gọi LLM. Một số ca (hạ đường huyết, suy thận, glucose từ 250~mg/dL) được đưa vào sau khi phát hiện hệ thống xử trí sai và sửa mã nguồn, nên bảng cho thấy các luật hoạt động đúng thiết kế, không phải độ chính xác lâm sàng.}
+
+\begin{moi}
+\section{Thử bỏ từng thành phần và gây sự cố (Ablation \& Fault Injection)}
+\label{sec:ablation}
+
+Phần này trả lời hai câu hỏi: mỗi thành phần đóng góp gì, và hệ thống phản ứng thế nào khi một dịch vụ hỏng. Các phép thử dùng lại 12~ca ở \tabref{tab:case-eval}, chạy bằng \path{scripts/evaluate_ablation.py}, không gọi LLM.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả trên 12~ca khi bỏ từng thành phần.}
+\label{tab:ablation}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{4.0cm}C{2.3cm}Y@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Số ca đúng} & \textbf{Nhận xét} \\
+\midrule
+Đầy đủ & 12/12 hướng xử trí & Đối chứng \\
+\addlinespace[2pt]
+Bỏ Cổng an toàn, dùng thẳng bảng Q & 7/12 hướng xử trí & Sai ở ca 4, 7, 9, 10, 11: gợi ý Metformin khi mới có một xét nghiệm hoặc khi eGFR 25; không nhận ra hạ đường huyết; không chuyển chuyên khoa khi glucose 260 \\
+\addlinespace[2pt]
+Bỏ tranh biện (0 vòng) & 12/12 hướng xử trí & Quyết định không đổi, nhưng số điểm lưu ý $(-)$ giảm từ 20 xuống 2 và không ca nào bị hạ độ tin cậy (đầy đủ: 12/12 ca) \\
+\addlinespace[2pt]
+Chỉ dùng mô hình dự đoán (xác suất $\ge$ 0,30) & 6/12 phân loại đường huyết & Bỏ sót ca 4, 5, 7, 8 có xét nghiệm ở ngưỡng bệnh; báo cao ở ca 9, 10 vốn đang hạ đường huyết \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Có thể rút ra ba điều:
+\begin{itemize}
+  \item \textbf{Cổng an toàn là thành phần quyết định} đối với khuyến cáo. Bảng Q không nhận eGFR và không phân biệt được hạ đường huyết với đường huyết bình thường.
+  \item \textbf{Mô hình không thay được xét nghiệm.} Mô hình cố ý không nhận glucose và HbA1c, nên xác suất chỉ phản ánh nguy cơ nền. Ca~8 có glucose 320~mg/dL nhưng mô hình chỉ cho 6,6\%.
+  \item \textbf{Tranh biện giúp giải thích, chưa đổi quyết định} trên bộ ca này. Nó ghi rõ điểm chưa chắc chắn và hạ độ tin cậy; kết luận vẫn do luật quyết định.
+\end{itemize}
+
+Trong 12~ca, một phần được viết để kiểm tra chính Cổng an toàn, nên mức chênh 12/12 so với 7/12 không đại diện cho tỷ lệ sai ngoài thực tế.
+
+\begin{table}[htbp]
+\centering
+\caption{Phản ứng của hệ thống khi một dịch vụ ngừng hoạt động.}
+\label{tab:faults}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.6cm}L{4.6cm}Y@{}}
+\toprule
+\textbf{Dịch vụ tắt} & \textbf{Đánh giá nguy cơ} & \textbf{Hỏi kiến thức} \\
+\midrule
+LLM & Chạy đủ, kết luận đúng, lời văn lấy từ mẫu & Trả lời bằng đoạn trích và nguồn \\
+\addlinespace[2pt]
+Neo4j & \textbf{Dừng}, báo lỗi \texttt{KnowledgeAgent} & \textbf{Dừng}, báo lỗi khó hiểu (\texttt{KeyError}) \\
+\addlinespace[2pt]
+Qdrant & \textbf{Dừng}, báo lỗi \texttt{KnowledgeAgent} & \textbf{Dừng}, báo lỗi khó hiểu (\texttt{KeyError}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hệ thống chịu được lỗi LLM nhưng \textbf{chưa chịu được lỗi Neo4j hoặc Qdrant}. Khi một trong hai kho ngừng, \agent{KnowledgeAgent} trả \texttt{FAILURE} và cả lượt dừng, dù phần so ngưỡng xét nghiệm và mô hình dự đoán không cần hai kho này. Cách sửa: để \agent{KnowledgeAgent} vẫn trả kết quả so ngưỡng kèm ghi chú “thiếu bằng chứng tra cứu”, và để \agent{Orchestrator} kiểm tra \texttt{FAILURE} ở cả nhánh hỏi kiến thức.
+
+\section{Đối chiếu với tài liệu kiến trúc (Requirement Coverage)}
+\label{sec:coverage}
+
+\tabref{tab:coverage} so từng mục của tài liệu kiến trúc do giảng viên cung cấp với phần đã làm.
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu yêu cầu của tài liệu kiến trúc với phần hiện thực.}
+\label{tab:coverage}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}C{1.1cm}L{4.5cm}YC{1.9cm}@{}}
+\toprule
+\textbf{Mục} & \textbf{Yêu cầu} & \textbf{Phần hiện thực} & \textbf{Mức độ} \\
+\midrule
+2.1 & Kiến trúc sáu tầng & \tabref{tab:layer-code} & Đủ \\
+3.1 & Các tác tử chuyên biệt & 9~tác tử; Giám sát do \texttt{MessageBus} đảm nhiệm, không phải tác tử riêng & Đủ, khác tổ chức \\
+4 & Mô hình hóa toán học & Chương~\ref{chap:math} & Đủ \\
+5.1--5.3 & Luồng xử lý, vai trò điều phối & \path{run_turn()}, \figref{fig:branches} & Đủ \\
+6.1--6.3 & Thông điệp và giao diện tác tử & \path{AgentMessage}, \tabref{tab:agent-interfaces} & Đủ \\
+7.1 & Tích hợp mô hình học sâu & MLP + GBDT; ResNet-18 và LSTM khi có dữ liệu & Đủ \\
+7.2 & Đồ thị tri thức và RAG & 6~bước truy xuất, có dẫn nguồn & Đủ \\
+8 & RL trong mô phỏng, không kê đơn & Q-learning + Cổng an toàn; có nêu nhóm thuốc để tham khảo, không nêu liều cá nhân & Một phần \\
+9 & Chín giai đoạn triển khai & \tabref{tab:roadmap} & Đủ \\
+10 & Luật được chuyên gia thẩm định & Chưa có bác sĩ duyệt & \textbf{Chưa} \\
+10 & Gắn cờ kết quả mâu thuẫn & \texttt{CHALLENGE}, hạ độ tin cậy, điểm $(-)$ & Đủ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mục~8 chỉ ghi “một phần” vì tài liệu gợi ý hành động mô phỏng là chọn nội dung giáo dục hoặc lịch tái khám, còn hành động của hệ thống là bậc can thiệp có tên nhóm thuốc và biệt dược kèm hàm lượng. Muốn bám sát tài liệu thì phải đổi tập hành động của bảng Q.
+\end{moi}

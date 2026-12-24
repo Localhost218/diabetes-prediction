@@ -21,7 +21,7 @@ Xử lý tất định kết hợp trích xuất cấu trúc (\emph{Deterministi
 Phân loại ý định, bóc tách chỉ số lâm sàng từ hội thoại hoặc bệnh án (PDF, ảnh, DOCX, CSV), chuẩn hóa đơn vị đo lường, kiểm tra kiểu dữ liệu, giá trị khuyết thiếu và tính nhất quán của \texttt{PatientProfile}. \\
 \addlinespace[3pt]
 \textbf{DL Prediction Agent}\newline (\agent{PredictionAgent}) &
-Học sâu \& Học máy kết hợp (\emph{Deep Learning \& Calibrated Ensemble ML}) &
+Học sâu \& Học máy kết hợp (\updiv{\emph{Deep Learning \& Ensemble ML}}) &
 Thực thi mô hình Học sâu (\texttt{nhanes\_mlp.pt}) và Học máy (\texttt{nhanes\_gbdt.joblib}) đã huấn luyện sẵn, đối chiếu với quần thể BRFSS (\texttt{brfss\_mlp.pt}, \texttt{brfss\_gbdt.joblib}), phân tích chuỗi CGM (\texttt{rnn\_glucose\_lstm.pt}) và ảnh võng mạc (\texttt{cnn\_retinopathy\_resnet18.pt}). \\
 \addlinespace[3pt]
 \textbf{Rule-Based Agent}\newline (\agent{ClarificationAgent}, \agent{ConsensusCriticAgent}) &
@@ -37,16 +37,16 @@ Liên kết thực thể y khoa, truy vấn lân cận $k$-bước trên đồ t
 Lập lịch kích hoạt các tác tử chuyên môn qua \texttt{MessageBus}, điều khiển vòng lặp tranh biện, hợp nhất đầu ra và xử lý lỗi dừng an toàn. \\
 \addlinespace[3pt]
 \textbf{Explanation Agent}\newline (\agent{ResponseAgent}) &
-Suy luận bằng LLM cục bộ kết hợp khung biện luận (\emph{LLM \& Grounded Reasoning}) &
-Tổng hợp báo cáo lâm sàng 5~phần có dẫn chứng bằng tiếng Việt sử dụng \upd{Qwen3.5-9B (vLLM)} và cơ chế biện luận sinh lý bệnh, tuyệt đối không sinh dữ liệu ngoài bằng chứng. \\
+Suy luận bằng LLM kết hợp khung biện luận (\emph{LLM \& Grounded Reasoning}) &
+Tổng hợp báo cáo \updiv{ba~phần} có dẫn chứng bằng tiếng Việt sử dụng \updiii{Qwen3.5-9B (vLLM)} và cơ chế biện luận sinh lý bệnh, \updiv{được ràng buộc chỉ diễn đạt lại kết quả của các tác tử khác}. \\
 \addlinespace[3pt]
-\textbf{Monitoring Agent}\newline (\texttt{TraceCollector}) &
+\textbf{\updiv{Giám sát}}\newline (\updiv{\texttt{MessageBus}, không phải tác tử riêng}) &
 Giám sát \& Kiểm toán (\emph{Monitoring \& Audit}) &
-Theo dõi thời gian thực từng bước thực thi, lưu vết thông điệp, độ trễ (ms), phiên bản mô hình và bản ghi kiểm toán vào cơ sở dữ liệu. \\
+Theo dõi thời gian thực từng bước thực thi, lưu vết thông điệp, độ trễ (ms) và bản ghi kiểm toán vào cơ sở dữ liệu \updiv{(bảng \texttt{agent\_messages})}. \\
 \addlinespace[3pt]
 \textbf{RL Agent}\newline (\agent{TreatmentRLAgent}) &
 Học tăng cường có cổng an toàn (\emph{Safe Reinforcement Learning}) &
-Học và tra cứu chính sách can thiệp tối ưu trên bảng Q-table \upd{huấn luyện lại trong bộ nhớ lúc khởi động, không gian mô phỏng 24~trạng thái $\times$ 4~hành động}, kết hợp Cổng an toàn lâm sàng và thuốc tham chiếu Vinmec / Long Châu. \\
+Học và tra cứu chính sách can thiệp tối ưu trên bảng Q-table \updiii{huấn luyện lại trong bộ nhớ lúc khởi động, không gian mô phỏng 24~trạng thái $\times$ 4~hành động}, kết hợp Cổng an toàn lâm sàng và thuốc tham chiếu Vinmec / Long Châu. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -64,13 +64,13 @@ Học và tra cứu chính sách can thiệp tối ưu trên bảng Q-table \upd
   Mỗi tác tử kế thừa từ lớp cơ sở trừu tượng \texttt{BaseAgent} (\texttt{src/communication/message\_bus.py}), khai báo tập thông điệp tiếp nhận qua thuộc tính \texttt{handles} và có thể được khởi tạo, kiểm thử đơn vị (\emph{unit test}) hoàn toàn độc lập với các tác tử còn lại.
 
   \item \textbf{Giao diện và hợp đồng dữ liệu tường minh (\emph{Explicit Interfaces})}:
-  Các tác tử không gọi trực tiếp phương thức nội bộ của nhau mà chỉ trao đổi qua đối tượng \texttt{AgentMessage} bất biến (\texttt{frozen=True}) và lược đồ dữ liệu chuẩn hóa \texttt{PatientProfile} (Pydantic). Mọi giá trị lâm sàng đều đi kèm độ tin cậy (\texttt{confidence}), nguồn trích xuất (\texttt{source}), đoạn trích nguyên văn (\texttt{evidence}) và cờ cảnh báo đơn vị (\texttt{flags}).
+  Các tác tử không gọi trực tiếp phương thức nội bộ của nhau mà chỉ trao đổi qua đối tượng \texttt{AgentMessage} \updiv{(\emph{dataclass}, được \texttt{MessageBus} ghi lại khi gửi và khi nhận)} và lược đồ dữ liệu chuẩn hóa \texttt{PatientProfile} (Pydantic). Mọi giá trị lâm sàng đều đi kèm độ tin cậy (\texttt{confidence}), nguồn trích xuất (\texttt{source}), đoạn trích nguyên văn (\texttt{evidence}) và cờ cảnh báo đơn vị (\texttt{flags}).
 
   \item \textbf{Khả năng truy vết toàn diện (\emph{Traceability})}:
-  Mọi kết luận quan trọng trong báo cáo cuối cùng đều gắn liền với bằng chứng gốc (\emph{evidence}) hoặc lý giải định lượng (\emph{rationale}): dự báo học sâu đi kèm độ đóng góp của từng đặc trưng (\texttt{top\_drivers}); khuyến cáo lâm sàng đi kèm đường đi trên đồ thị Neo4j (\texttt{graph\_paths}) và mã định danh đoạn văn (\texttt{chunk\_ids}) trỏ về tài liệu gốc của ADA 2024, Bộ Y tế, Vinmec và Nhà thuốc FPT Long Châu.
+  Mọi kết luận quan trọng trong báo cáo cuối cùng đều gắn liền với bằng chứng gốc (\emph{evidence}) hoặc lý giải định lượng (\emph{rationale}): dự báo học sâu đi kèm độ đóng góp của từng đặc trưng (\updiv{\texttt{top\_risk\_factors}}); khuyến cáo lâm sàng đi kèm đường đi trên đồ thị Neo4j (\texttt{graph\_paths}) và mã định danh đoạn văn (\texttt{chunk\_ids}) trỏ về tài liệu gốc của ADA 2024, Bộ Y tế, Vinmec và Nhà thuốc FPT Long Châu.
 
   \item \textbf{Nhận thức lỗi và suy giảm êm (\emph{Failure Awareness \& Graceful Degradation})}:
-  Các lỗi định dạng tệp, \upd{thiếu tuổi hoặc BMI} hoặc tình huống nằm ngoài phạm vi sàng lọc (mang thai, nhi khoa, cấp cứu tăng đường huyết) đều được trả về tường minh thông qua thông điệp \texttt{FAILURE} hoặc câu hỏi làm rõ chặn luồng (\texttt{blocking=True}) thay vì bị che giấu. Khi dịch vụ LLM cục bộ tạm ngừng, từng tác tử tự động chuyển sang nhánh xử lý tất định (\emph{deterministic fallback}) mà không làm gián đoạn hệ thống.
+  Các lỗi định dạng tệp, \updiii{thiếu tuổi hoặc BMI} hoặc tình huống nằm ngoài phạm vi sàng lọc (mang thai, trẻ em, tăng đường huyết cấp cứu) đều được báo tường minh bằng thông điệp \texttt{FAILURE}, câu hỏi làm rõ (có thể chặn luồng, \texttt{blocking=True}) hoặc cảnh báo kèm kết quả, thay vì bị che giấu. Khi dịch vụ LLM tạm ngừng, từng tác tử tự động chuyển sang nhánh xử lý tất định (\emph{deterministic fallback}) mà không làm gián đoạn hệ thống. \upd{Cơ chế này chưa áp dụng cho Neo4j và Qdrant (Mục~\ref{sec:ablation}).}
 
   \item \textbf{Khả năng mở rộng (\emph{Extensibility})}:
   Nhờ cơ chế đăng ký động \texttt{bus.register(agent)} trên \texttt{MessageBus}, việc thay thế một mô hình học sâu mới trong \texttt{/notebook/model/} hoặc bổ sung một tác tử chuyên khoa mới (ví dụ: tác tử dinh dưỡng cá thể hóa) hoàn toàn không đòi hỏi thiết kế lại kiến trúc tổng thể của hệ thống.

@@ -1,0 +1,146 @@
+% Hỏi đáp Câu 29–38 (cuối Chương 7)
+\section{Hỏi đáp: Tác tử thông minh và hệ đa tác tử (Câu 29–38)}
+\label{sec:qa-mas}
+
+Ví dụ được lấy từ hai bài thực nghiệm của chương và từ đồ án môn học (báo cáo Project 01).
+
+\cauhoi{29}{Tác tử thông minh}{What is an Intelligent Agent? Explain the concepts of environment, perception, state, action, goal, and decision-making.}
+\traloi Tác tử thông minh là thực thể nhận biết môi trường và tự chọn hành động để đạt mục tiêu.
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.4cm}YY@{}}
+\toprule
+\textbf{Khái niệm} & \textbf{Mèo đuổi chuột} & \textbf{\texttt{KnowledgeAgent} của đồ án} \\
+\midrule
+Môi trường & Lưới 8×8 có tường và chuột & Kho tài liệu, đồ thị Neo4j, các tác tử khác \\
+Tri giác & Vị trí mèo và chuột & Thông điệp chứa hồ sơ hoặc câu hỏi \\
+Trạng thái & Cặp (ô mèo, ô chuột) & Hồ sơ hiện tại, thực thể đã nhận diện \\
+Hành động & Lên, xuống, trái, phải & Tìm văn bản, duyệt đồ thị, so ngưỡng \\
+Mục tiêu & Bắt chuột trong ít bước nhất & Đưa ra bằng chứng đúng và có nguồn \\
+Ra quyết định & Chọn $a$ có $Q(s,a)$ lớn nhất & Xếp hạng RRF và luật ngưỡng \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+
+\cauhoi{30}{Kiến trúc chung của tác tử}{Describe the general architecture of an Intelligent Agent. What are the roles of the agent's input, internal processing, knowledge, decision mechanism, and output?}
+\traloi Kiến trúc chung gồm năm phần nối tiếp:
+\begin{itemize}
+  \item \textbf{Đầu vào}: dữ liệu cảm biến hoặc thông điệp từ tác tử khác.
+  \item \textbf{Xử lý nội bộ}: chuẩn hóa đầu vào và cập nhật trạng thái.
+  \item \textbf{Tri thức}: luật, mô hình đã học, bảng Q hoặc cơ sở tri thức.
+  \item \textbf{Cơ chế quyết định}: chọn hành động từ trạng thái và tri thức, bằng luật, bằng chính sách học được hoặc bằng LLM.
+  \item \textbf{Đầu ra}: hành động lên môi trường hoặc thông điệp gửi đi.
+\end{itemize}
+Ví dụ \texttt{PredictionAgent}: đầu vào là hồ sơ bệnh nhân; xử lý là đổi hồ sơ thành vector đặc trưng; tri thức là trọng số MLP và GBDT; quyết định là lấy trung bình hai xác suất và so độ lệch giữa chúng; đầu ra là thông điệp \texttt{RISK\_PREDICTION}.
+
+\cauhoi{31}{Đơn tác tử và đa tác tử}{Distinguish a single-agent system from a Multi-Agent System (MAS). What problems can be solved more effectively through multiple cooperating agents?}
+\traloi Hệ đơn tác tử có một tác tử làm mọi việc: đơn giản, rẻ, dễ gỡ lỗi. Hệ đa tác tử có nhiều tác tử, mỗi tác tử có vai trò và tri thức riêng, phối hợp qua thông điệp hoặc qua môi trường chung. Hệ đa tác tử hợp với bài toán:
+\begin{itemize}
+  \item cần nhiều chuyên môn khác nhau (bảng, ảnh, chuỗi, văn bản);
+  \item có phần việc chạy song song được, hoặc vốn phân tán;
+  \item cần kiểm tra chéo trước khi kết luận.
+\end{itemize}
+Số liệu của chương cho thấy cả hai mặt. \emph{Có lợi}: hai mèo theo luật bắt được 52\%, một mèo chỉ 24,3\%. \emph{Không có lợi}: trên MedMCQA, hệ đa tác tử LLM đạt 56,0\%, thấp hơn một tác tử trả lời thẳng (64,0\%) dù tốn trung bình 2,84 lượt gọi LLM mỗi câu. Trong đó có 23/150 câu mà ít nhất một tác tử đã trả lời đúng nhưng hệ vẫn chọn sai. Vì vậy chỉ nên dùng nhiều tác tử khi bài toán thật sự phân rã được.
+
+\cauhoi{32}{Kiến trúc hệ đa tác tử}{Explain the architecture of a Multi-Agent System. Describe agent roles, communication, coordination, cooperation, and task allocation.}
+\traloi Kiến trúc hệ đa tác tử được mô tả qua năm yếu tố:
+\begin{itemize}
+  \item \textbf{Vai trò}: mỗi tác tử phụ trách một chuyên môn. Đồ án có 1 tác tử điều phối và 8 tác tử chuyên trách (Câu 44, báo cáo Project 01).
+  \item \textbf{Giao tiếp}: thông điệp có cấu trúc chung, đi qua một kênh ghi lại mọi trao đổi.
+  \item \textbf{Điều phối}: quyết định ai chạy, khi nào, tuần tự hay song song, và khi nào dừng.
+  \item \textbf{Hợp tác}: tác tử dùng kết quả của nhau và chất vấn khi thấy mâu thuẫn.
+  \item \textbf{Phân công}: \emph{tĩnh} theo năng lực, như đồ án, nơi mỗi tác tử khai báo loại tác vụ nó xử lý; hoặc \emph{động}, như đấu thầu Contract Net \cite{smith1980}, nơi các tác tử chào giá để nhận việc.
+\end{itemize}
+
+\cauhoi{33}{Tập trung, phi tập trung và phân cấp}{What is the difference between centralized, decentralized, and hierarchical multi-agent architectures? Discuss the advantages and disadvantages of each architecture.}
+\traloi Ba kiến trúc khác nhau ở nơi đặt quyền quyết định:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}YYY@{}}
+\toprule
+ & \textbf{Tập trung} & \textbf{Phi tập trung} & \textbf{Phân cấp} \\
+\midrule
+Tổ chức & Một điều phối viên giao việc và gom kết quả & Các tác tử ngang hàng tự quyết & Nhiều tầng, cấp trên quản lý một nhóm cấp dưới \\
+Ưu điểm & Dễ kiểm soát thứ tự, dễ truy vết & Không có điểm lỗi duy nhất, dễ mở rộng & Chia nhỏ độ phức tạp, hợp hệ lớn \\
+Nhược điểm & Điểm nghẽn và điểm lỗi duy nhất & Khó đồng bộ, khó gỡ lỗi & Thiết kế phức tạp, trễ qua nhiều tầng \\
+Ví dụ & \texttt{Orchestrator} của đồ án & Hai mèo IQL & Điều phối viên quản lý các trưởng nhóm (chưa hiện thực) \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Đồ án chọn \textbf{tập trung} để bước kiểm tra an toàn luôn chạy sau dự đoán và trước câu trả lời, và để mọi quyết định đều lưu ở một nơi. Riêng tác tử phản biện được gửi chất vấn trực tiếp tới tác tử khác.
+
+\cauhoi{34}{Giao tiếp và trao đổi thông tin}{Explain how agents can communicate and exchange information. Describe message-based communication, shared knowledge, and task delegation.}
+\traloi Có ba cách chính, đồ án dùng cả ba:
+\begin{itemize}
+  \item \textbf{Thông điệp}: đồ án gửi thông điệp qua \texttt{MessageBus} theo kiểu FIPA-ACL \cite{fipa2002}. Mỗi thông điệp có người gửi, người nhận, loại hành động lời nói (\texttt{REQUEST}, \texttt{INFORM}, \texttt{CHALLENGE}, \texttt{RESPONSE}, \texttt{FAILURE}), loại nội dung, dữ liệu và mã hội thoại.
+  \item \textbf{Tri thức dùng chung}: các tác tử cùng đọc hồ sơ bệnh nhân, Neo4j và Qdrant, nên không phải gửi lại toàn bộ dữ liệu trong từng thông điệp.
+  \item \textbf{Ủy thác}: một tác tử giao việc cho tác tử khác rồi chờ kết quả.
+\end{itemize}
+Ví dụ một chuỗi trao đổi:
+\begin{enumerate}
+  \item \texttt{Orchestrator} → \texttt{PredictionAgent}: \texttt{REQUEST PREDICT\_RISK} kèm hồ sơ.
+  \item \texttt{PredictionAgent} → \texttt{Orchestrator}: \texttt{INFORM RISK\_PREDICTION} kèm xác suất.
+  \item \texttt{ConsensusCriticAgent} → \texttt{KnowledgeAgent}: \texttt{CHALLENGE} yêu cầu kiểm tra lại tiêu chí chẩn đoán.
+  \item \texttt{KnowledgeAgent} → \texttt{ConsensusCriticAgent}: \texttt{RESPONSE} kèm giải trình.
+\end{enumerate}
+
+\cauhoi{35}{Học tăng cường}{What is Reinforcement Learning? Explain the concepts of state, action, reward, policy, and environment. How can an agent learn through interaction?}
+\traloi Học tăng cường là học bằng thử và sai. Ở \textbf{trạng thái} $s$, tác tử chọn \textbf{hành động} $a$; \textbf{môi trường} trả về \textbf{phần thưởng} $r$ và trạng thái mới $s'$. \textbf{Chính sách} $\pi(s)$ là quy tắc chọn hành động; mục tiêu là tối đa tổng thưởng chiết khấu $\sum_k\gamma^k r_{t+k}$.
+
+\textbf{Học qua tương tác} bằng Q-learning: sau mỗi bước, tác tử kéo ước lượng $Q(s,a)$ về phía giá trị vừa quan sát được:
+\[
+Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big].
+\]
+Ví dụ một bước của mèo với $\alpha=0{,}2$, $\gamma=0{,}95$, $r=-1$: nếu $Q(s,a)=40$ và $\max Q(s',\cdot)=50$ thì mục tiêu là $-1+47{,}5=46{,}5$, sai số là 6,5 và giá trị mới là $40+0{,}2\cdot6{,}5=41{,}3$.
+
+Tác tử dùng chính sách $\epsilon$-tham lam: đôi khi thử ngẫu nhiên để khám phá, còn lại chọn hành động tốt nhất đã biết. Sau 15.000 ván, mèo Q-learning bắt được chuột trong 100\% ván kiểm tra; mèo theo luật chỉ 24,3\% (\tabref{tab:ch7-catmouse}).
+
+\cauhoi{36}{Quá trình quyết định Markov}{Describe the Markov Decision Process (MDP). Explain the state space, action space, transition probability, reward function, and policy.}
+\traloi MDP là bộ năm $(\mathcal S,\mathcal A,P,R,\gamma)$ mô tả bài toán quyết định tuần tự có tính Markov: tương lai chỉ phụ thuộc trạng thái và hành động hiện tại.
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}YY@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Mèo đuổi chuột} & \textbf{\texttt{TreatmentRLAgent} của đồ án} \\
+\midrule
+Trạng thái $\mathcal S$ & $54\times54=2.916$ cặp vị trí & $4\times3\times2=24$: mức đường huyết, mức BMI, có bệnh kèm hay không \\
+Hành động $\mathcal A$ & 4 hướng đi & 4: lối sống, đơn trị, phối hợp, khám chuyên khoa \\
+Chuyển $P(s'|s,a)$ & Ngẫu nhiên do chuột di chuyển & Tất định: dùng thuốc giảm một bậc đường huyết \\
+Phần thưởng $R$ & $-1$ mỗi bước, $-3$ khi đâm tường, $+100$ khi bắt được & $+3{,}5$ đến $+5$ khi đúng bậc điều trị, $-2$ đến $-4$ khi sai \\
+Chiết khấu $\gamma$ & 0,95 & 0,9 \\
+Chính sách $\pi$ & $\arg\max_a Q(s,a)$ & $\arg\max_a Q(s,a)$, sau đó qua cổng an toàn \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Môi trường điều trị của đồ án là mô phỏng đơn giản với phần thưởng tự đặt, không học từ bệnh nhân thật. Vì vậy đầu ra của nó luôn phải qua cổng an toàn và chỉ dùng để trao đổi với bác sĩ.
+
+\cauhoi{37}{Tác tử AI và thành phần phần mềm truyền thống}{What are the differences between an AI agent and a traditional software component? Discuss autonomy, goal-directed behavior, reasoning, tool usage, and interaction with other agents.}
+\traloi Khác biệt cốt lõi là ai quyết định bước tiếp theo:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.8cm}YY@{}}
+\toprule
+ & \textbf{Phần mềm truyền thống} & \textbf{Tác tử AI} \\
+\midrule
+Tự chủ & Được gọi thì chạy theo luồng cố định & Tự chọn bước tiếp theo theo tình huống \\
+Hướng mục tiêu & Thực hiện một hàm & Theo đuổi kết quả, có thể thử lại \\
+Suy luận & Luật viết sẵn trong mã & Dùng mô hình, tri thức hoặc LLM \\
+Dùng công cụ & Gọi cố định & Chọn công cụ và tham số phù hợp \\
+Tương tác & Gọi hàm & Trao đổi, ủy thác, chất vấn \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Ranh giới này là một dải liên tục. Trong đồ án, \texttt{Orchestrator} đổi kế hoạch theo ý định người dùng và \texttt{ConsensusCriticAgent} chủ động chất vấn, nên có mức tự chủ rõ. \texttt{ResponseAgent} chủ yếu biến kết quả thành văn bản, nên gần với một thành phần phần mềm thông thường.
+
+\cauhoi{38}{Thách thức khi phát triển hệ đa tác tử}{Explain the main challenges in developing a Multi-Agent System. Discuss coordination, communication, conflicting decisions, reliability, security, and performance evaluation.}
+\traloi Sáu nhóm thách thức và cách đồ án xử lý:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.7cm}YY@{}}
+\toprule
+\textbf{Thách thức} & \textbf{Khó ở đâu} & \textbf{Cách đồ án xử lý} \\
+\midrule
+Điều phối & Thứ tự, chạy song song, vòng lặp không dừng & Điều phối tập trung, tối đa 2 vòng tranh biện \\
+Giao tiếp & Lệch định dạng, độ trễ & Một khuôn thông điệp chung cho mọi tác tử \\
+Quyết định mâu thuẫn & Mô hình và xét nghiệm nói khác nhau & Xét nghiệm được ưu tiên hơn mô hình; tác tử phản biện yêu cầu giải trình \\
+Độ tin cậy & Một tác tử hoặc LLM hỏng & Thông điệp \texttt{FAILURE}, nhánh dự phòng bằng luật và mẫu câu \\
+Bảo mật & Dữ liệu sức khỏe, prompt injection & Còn thiếu: chưa có đăng nhập và phân quyền \\
+Đánh giá & Phải đo từng tác tử lẫn cả hệ & Bộ câu hỏi truy xuất, ca mẫu và kiểm thử tự động (Câu 50, báo cáo Project 01) \\
+\bottomrule
+\end{tabularx}
+\end{bang}

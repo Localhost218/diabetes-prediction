@@ -27,7 +27,11 @@
 \usepackage{booktabs,longtable,tabularx,multirow,array,makecell}
 \renewcommand{\arraystretch}{1.18}
 \usepackage{xcolor}
-\newcommand{\upd}[1]{{\color{red}#1}} % phần cập nhật của phiên bản v3 (tô đỏ)
+% đánh dấu phần sửa theo từng bản (v3, v4, v5); báo cáo nộp in đen hết
+\newcommand{\upd}[1]{#1}
+\newcommand{\updiv}[1]{#1}
+\newcommand{\updiii}[1]{#1}
+\newenvironment{moi}{\par}{\par}
 \definecolor{codebg}{HTML}{F4F5F7}
 \definecolor{accent}{HTML}{1D4ED8}
 \usepackage[hidelinks]{hyperref}
@@ -122,6 +126,28 @@
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newtheorem*{dinhnghia}{Định nghĩa}
+
+% ---------------------------------------------------------------- hỏi đáp: \cauhoi{số}{tên ngắn cho mục lục}{nguyên văn tiếng Anh}
+\usepackage{needspace}
+\usepackage[most]{tcolorbox}
+\makeatletter
+\newcommand{\cauhoi}[3]{%
+  \if@nobreak\else\needspace{7\baselineskip}\fi\phantomsection\label{q:#1}%
+  \addcontentsline{toc}{subsection}{Câu #1. #2}%
+  \begin{tcolorbox}[enhanced,colback=accent!5,colframe=accent!5,borderline west={2.5pt}{0pt}{accent},sharp corners,
+    boxrule=0pt,left=8pt,right=6pt,top=4pt,bottom=4pt,before skip=12pt,after skip=5pt]
+  \small\setstretch{1.15}\textbf{Câu #1. #2}\par\textit{\textenglish{#3}}
+  \end{tcolorbox}\nopagebreak}
+\makeatother
+\newcommand{\traloi}{\noindent\textbf{Trả lời.} }
+\newcommand{\cauref}[1]{\hyperref[q:#1]{Câu~#1}}
+% bảng vị trí mã nguồn: việc & file:dòng & hàm
+\newenvironment{vitri}{\par\medskip\begingroup\noindent\footnotesize\setstretch{1.1}\setlength{\tabcolsep}{4pt}%
+  \begin{tabular}{@{}L{3.35cm}L{7.0cm}L{5.0cm}@{}}
+  \multicolumn{3}{@{}l@{}}{\normalsize\textbf{Vị trí trong mã nguồn}}\\\toprule
+  \textbf{Việc} & \textbf{Tệp:dòng} & \textbf{Hàm hoặc biến} \\\midrule}
+  {\bottomrule\end{tabular}\par\endgroup\medskip}
+\newenvironment{bang}{\begin{center}\small\setstretch{1.15}}{\end{center}}
 
 % tên miền triển khai (Cloudflare Tunnel) — đổi ở đây là đổi toàn bộ báo cáo
 \newcommand{\deploydomain}{agent.nits.io.vn}

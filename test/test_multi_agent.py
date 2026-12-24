@@ -134,3 +134,11 @@ def test_clarification_blocks_then_resumes_after_short_answer(orchestrator):
     r2 = _turn(orchestrator, profile, "không")
     assert profile.get("pregnant") is False and "consensus" in r2["data"]
     assert "pregnant" not in [q["key"] for q in r2["data"]["clarification"]["questions"]]
+
+
+def test_hypoglycemia_answer_gives_first_aid_not_lifestyle(orchestrator):
+    r = _turn(orchestrator, PatientProfile(), "Tôi 60 tuổi, nam, BMI 26, đường huyết lúc đói 45 mg/dL")
+    c = r["data"]["consensus"]
+    assert c["risk_level"] != "very_high"  # hạ đường huyết không phải bằng chứng mắc đái tháo đường
+    assert "15 g đường" in r["text"] and "115" in r["text"]
+    assert "Đường huyết hiện ổn" not in r["text"] and "nsulin nền" not in r["text"] and "giảm 5–7%" not in r["text"]

@@ -1,0 +1,60 @@
+% Hỏi đáp Câu 15–18 (cuối Chương 4)
+\section{Hỏi đáp: RNN và LSTM (Câu 15–18)}
+\label{sec:qa-rnn}
+
+\cauhoi{15}{RNN và trạng thái ẩn}{What is a Recurrent Neural Network (RNN)? Explain its hidden state and how information is propagated through a sequence.}
+\traloi RNN là mạng xử lý dữ liệu có thứ tự. Nó đọc lần lượt từng phần tử và giữ một \textbf{trạng thái ẩn} $\mathbf h_t$ làm bộ nhớ:
+\[
+\mathbf h_t=\tanh(\mathbf W_{xh}\mathbf x_t+\mathbf W_{hh}\mathbf h_{t-1}+\mathbf b_h),\qquad \hat{\mathbf y}_t=\mathbf W_{hy}\mathbf h_t+\mathbf b_y.
+\]
+Mỗi bước kết hợp đầu vào mới $\mathbf x_t$ với $\mathbf h_{t-1}$ rồi chuyển $\mathbf h_t$ sang bước sau, nên $\mathbf h_t$ tóm tắt những gì đã đọc. Mọi bước dùng chung một bộ trọng số, nên chuỗi dài hay ngắn thì mô hình vẫn có kích thước như nhau.
+
+\emph{Ví dụ một chiều} với $w_{xh}=1$, $w_{hh}=0{,}5$, độ chệch bằng 0 và chuỗi $(1,0,0)$: $h_1=\tanh(1)=0{,}762$; $h_2=\tanh(0{,}381)=0{,}363$; $h_3=\tanh(0{,}182)=0{,}180$. Tín hiệu ở bước 1 vẫn còn ở bước 3 nhưng đã nhạt đi nhiều; đây chính là gốc của vấn đề ở \cauref{16}.
+
+Trong tiểu luận, RNN đọc 12 điểm glucose (3 giờ) rồi dùng trạng thái ẩn cuối để dự báo glucose sau 30 phút.
+
+\cauhoi{16}{Biến mất và bùng nổ gradient}{What are the vanishing gradient and exploding gradient problems in RNNs? Why do these problems affect long-term dependency learning?}
+\traloi Khi lan truyền ngược theo thời gian, gradient từ bước $t$ về bước $k$ là \emph{tích} của nhiều ma trận Jacobi:
+\[
+\frac{\partial\mathbf h_t}{\partial\mathbf h_k}=\prod_{j=k+1}^{t}\operatorname{diag}(1-\mathbf h_j^2)\,\mathbf W_{hh}.
+\]
+\begin{itemize}
+  \item \textbf{Biến mất}: các thừa số có độ lớn dưới 1 thì tích giảm theo hàm mũ, ví dụ $0{,}8^{30}\approx0{,}001$.
+  \item \textbf{Bùng nổ}: các thừa số trên 1 thì tích tăng theo hàm mũ, ví dụ $1{,}2^{30}\approx237$, làm mất mát nhảy vọt hoặc thành NaN.
+\end{itemize}
+\textbf{Ảnh hưởng tới phụ thuộc dài hạn}: khi gradient biến mất, các bước ở xa gần như không nhận được tín hiệu học, nên mạng chỉ học được quan hệ gần. Khi gradient bùng nổ, quá trình học mất ổn định.
+
+\textbf{Khắc phục}: bùng nổ thì cắt chuẩn gradient (tiểu luận dùng ngưỡng 1,0); biến mất thì dùng kiến trúc có cổng như LSTM, GRU. \figref{fig:ch4_gradient_time} cho thấy độ lớn gradient theo thời gian trong thực nghiệm.
+
+\cauhoi{17}{Kiến trúc LSTM}{Explain the architecture of Long Short-Term Memory (LSTM). Describe the functions of the forget gate, input gate, output gate, cell state, and hidden state.}
+\traloi LSTM thêm một \emph{ô nhớ} $\mathbf c_t$ chạy dọc theo chuỗi và ba cổng sigmoid nhận giá trị từ 0 đến 1. Ký hiệu $[\mathbf h_{t-1},\mathbf x_t]$ là hai vector ghép lại:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}L{5.8cm}Y@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Công thức} & \textbf{Vai trò} \\
+\midrule
+Cổng quên & $\mathbf f_t=\sigma(\mathbf W_f[\mathbf h_{t-1},\mathbf x_t]+\mathbf b_f)$ & Giữ bao nhiêu phần bộ nhớ cũ \\
+Cổng vào & $\mathbf i_t=\sigma(\mathbf W_i[\mathbf h_{t-1},\mathbf x_t]+\mathbf b_i)$ & Ghi bao nhiêu thông tin mới \\
+Ứng viên & $\tilde{\mathbf c}_t=\tanh(\mathbf W_c[\mathbf h_{t-1},\mathbf x_t]+\mathbf b_c)$ & Nội dung mới có thể ghi \\
+Trạng thái ô & $\mathbf c_t=\mathbf f_t\odot\mathbf c_{t-1}+\mathbf i_t\odot\tilde{\mathbf c}_t$ & Bộ nhớ dài hạn \\
+Cổng ra & $\mathbf o_t=\sigma(\mathbf W_o[\mathbf h_{t-1},\mathbf x_t]+\mathbf b_o)$ & Đưa phần nào của ô nhớ ra ngoài \\
+Trạng thái ẩn & $\mathbf h_t=\mathbf o_t\odot\tanh(\mathbf c_t)$ & Bộ nhớ ngắn hạn, là đầu ra của bước $t$ \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Điểm mấu chốt là $\mathbf c_t$ được cập nhật bằng \emph{phép cộng}. Khi $\mathbf f_t$ gần 1, gradient đi qua nhiều bước mà ít suy giảm. Cái giá là khoảng gấp 4 lần tham số: với 3 đầu vào và 64 đơn vị (cách đếm của Keras), RNN có $64\,(3+64+1)=4.352$ tham số còn LSTM có 17.408.
+
+\cauhoi{18}{So sánh RNN, LSTM và CNN}{Compare RNN, LSTM, and CNN. Discuss their strengths, limitations, and suitable applications. Explain why RNN or LSTM may be appropriate for stock time-series prediction.}
+\traloi Mỗi kiến trúc hợp với một cấu trúc dữ liệu:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{1.5cm}YYY@{}}
+\toprule
+ & \textbf{Điểm mạnh} & \textbf{Hạn chế} & \textbf{Phù hợp} \\
+\midrule
+RNN & Đơn giản, ít tham số, nhận chuỗi dài ngắn khác nhau & Khó nhớ xa, tính tuần tự & Chuỗi ngắn \\
+LSTM & Nhớ dài hơn nhờ ô nhớ và cổng & Nhiều tham số hơn, vẫn tuần tự & Chuỗi thời gian, văn bản, tín hiệu y sinh \\
+CNN & Tính song song, bắt mẫu cục bộ, chia sẻ trọng số & Vùng nhìn hữu hạn, không có bộ nhớ theo thứ tự & Ảnh; CNN 1 chiều cho chuỗi \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+\textbf{Với giá cổ phiếu}, RNN và LSTM phù hợp \emph{về hình thức}: giá là chuỗi có thứ tự, mô hình đọc cửa sổ 30 phiên và học được quan hệ phi tuyến theo thời gian. Nhưng phải kiểm chứng bằng số liệu (\tabref{tab:ch4-domains}): trên AAPL, LSTM PyTorch có RMSE 2,259, bằng đúng dự báo ngây thơ ``giá mai bằng giá hôm nay'', và chỉ đúng hướng khoảng một nửa số phiên. Cùng kiến trúc đó giảm 27\% sai số khi dự báo glucose. Kết luận: LSTM chỉ có ích khi chuỗi có quy luật dự báo được, và luôn phải so với mốc ngây thơ.

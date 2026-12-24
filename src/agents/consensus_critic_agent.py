@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Tuple
 
 from src.communication.message_bus import AgentMessage, BaseAgent
 from src.config import settings
+from src.knowledge.clinical_criteria import HYPOGLYCEMIA_MGDL, lowest_glucose
 from src.knowledge.scope import scope_notes
 from src.schemas.patient_profile import DIET_FIELDS, FIELD_SPECS, PatientProfile, format_value, source_vi
 
@@ -158,10 +159,11 @@ def _guardrails(profile: PatientProfile) -> List[Dict[str, str]]:
     elif worst_glucose >= 300 or (g("hba1c_percent") or 0) >= 10:
         alerts.append({"level": "urgent", "message": "Đường huyết rất cao (glucose ≥ 300 mg/dL hoặc HbA1c ≥ 10%) — cần khám "
                                                       "chuyên khoa Nội tiết sớm, có thể cần điều trị insulin."})
-    history = profile.glucose_history or []
-    if history and min(history) < 54:
-        alerts.append({"level": "urgent", "message": f"Có lần đo glucose {min(history):g} mg/dL (< 54) — hạ đường huyết mức 2, "
-                                                      "cần trao đổi với bác sĩ về điều chỉnh thuốc."})
+    lowest = lowest_glucose(profile)
+    if lowest is not None and lowest < HYPOGLYCEMIA_MGDL:
+        alerts.append({"level": "urgent", "code": "hypoglycemia",
+                       "message": f"Có lần đo glucose {lowest:g} mg/dL (< 54) — hạ đường huyết mức 2. Nếu đang bị: ăn/uống ngay "
+                                  "15 g đường, đo lại sau 15 phút; lơ mơ hoặc không nuốt được thì gọi cấp cứu 115."})
     if (g("bmi") or 0) >= 25 and g("high_bp") and (g("family_history") or g("heart_disease")):
         alerts.append({"level": "priority", "message": "Nhóm nguy cơ đỏ: béo phì (BMI ≥ 25, chuẩn châu Á) + tăng huyết áp + "
                                                         "tiền sử gia đình/tim mạch — ưu tiên xét nghiệm và kiểm soát yếu tố tim mạch."})
@@ -242,7 +244,8 @@ def _conclude(state: Dict[str, Any], profile: PatientProfile, debate: List[Dict[
     scope_alerts, scope_minus = scope_notes(profile)
     minus += scope_minus
     guardrails = _guardrails(profile)
-    if any(a["level"] in ("emergency", "urgent") for a in guardrails):
+    # Hạ đường huyết là khẩn cấp nhưng không phải bằng chứng mắc đái tháo đường → không nâng điểm nguy cơ
+    if any(a["level"] in ("emergency", "urgent") and a.get("code") != "hypoglycemia" for a in guardrails):
         level, score = "very_high", max(score, 0.95)
     elif any(a["level"] == "priority" for a in guardrails) and level in ("low", "moderate"):
         level = "high"

@@ -8,32 +8,71 @@ Hệ thống Đa Tác tử Lai được phát triển trong dự án này là m�
 
 \begin{enumerate}
   \item \textbf{Không trình bày đầu ra như một chẩn đoán y khoa xác định (\emph{No Autonomous Clinical Diagnosis})}:
-  Mọi kết quả phân tầng nguy cơ của mô hình Học sâu (\texttt{nhanes\_mlp.pt}) hay đối chiếu ngưỡng sinh hóa đều chỉ mang tính chất hỗ trợ sàng lọc ban đầu. Đặc biệt, khi mới chỉ có một chỉ số xét nghiệm vượt ngưỡng và người bệnh chưa có triệu chứng tăng đường huyết điển hình, hệ thống bắt buộc gắn cờ \texttt{confirmation\_required = True} và yêu cầu thực hiện xét nghiệm lần thứ hai tại cơ sở y tế theo đúng hướng dẫn của ADA~2024~\cite{ada2024}.
+  Mọi kết quả phân tầng nguy cơ của mô hình Học sâu (\texttt{nhanes\_mlp.pt}) hay đối chiếu ngưỡng sinh hóa đều chỉ mang tính chất hỗ trợ sàng lọc ban đầu. Đặc biệt, khi mới chỉ có một chỉ số xét nghiệm vượt ngưỡng và chưa có tăng đường huyết rõ rệt, hệ thống bắt buộc gắn cờ \texttt{confirmation\_required = True} và yêu cầu thực hiện xét nghiệm lần thứ hai tại cơ sở y tế theo đúng hướng dẫn của ADA~2024~\cite{ada2024}.
 
   \item \textbf{Không tự động kê đơn thuốc hoặc chỉ định liều lượng (\emph{No Autonomous Prescription})}:
-  Hệ thống tuyệt đối không đóng vai trò bác sĩ kê đơn. Danh mục các nhóm thuốc và biệt dược tham chiếu từ ADA, Bộ Y tế, Vinmec và Nhà thuốc FPT Long Châu (như \emph{Glucophage}, \emph{Forxiga}, \emph{Jardiance}, \emph{Januvia}, \emph{Trajenta}, \emph{Diamicron MR}, \emph{Lantus SoloStar}) chỉ được cung cấp như tài liệu thông tin dược lý chuẩn xác để người bệnh hiểu rõ cơ chế, tác dụng phụ, chống chỉ định và chủ động trao đổi với bác sĩ chuyên khoa Nội tiết.
+  Hệ thống tuyệt đối không đóng vai trò bác sĩ kê đơn. Danh mục các nhóm thuốc và biệt dược tham chiếu từ ADA, Bộ Y tế, Vinmec và Nhà thuốc FPT Long Châu (như \emph{Glucophage}, \emph{Forxiga}, \emph{Jardiance}, \emph{Januvia}, \emph{Trajenta}, \emph{Diamicron MR}, \emph{Lantus SoloStar}) chỉ được cung cấp như tài liệu tham khảo để người bệnh hiểu rõ cơ chế, tác dụng phụ, chống chỉ định và chủ động trao đổi với bác sĩ chuyên khoa Nội tiết.
 
   \item \textbf{Tác tử Học tăng cường chỉ vận hành trong môi trường mô phỏng có kiểm soát (\emph{Simulation-Only RL Operation})}:
-  Bảng chính sách Q-table (\texttt{rl\_qtable.npz}) được huấn luyện hoàn toàn trên môi trường mô phỏng MDP tổng hợp và chịu sự giám sát trực tiếp của Cổng an toàn lâm sàng (\emph{Clinical Safety Gate}). Chính sách RL không bao giờ được phép tự ý thay đổi phác đồ điều trị của bệnh nhân thực.
+  Bảng chính sách Q-table được huấn luyện hoàn toàn trên môi trường mô phỏng MDP tổng hợp và chịu sự giám sát trực tiếp của Cổng an toàn lâm sàng (\emph{Clinical Safety Gate}). Chính sách RL không bao giờ được phép tự ý thay đổi phác đồ điều trị của bệnh nhân thực.
 
   \item \textbf{Các luật lâm sàng cần được chuyên gia y tế thẩm định trước khi ứng dụng thực tế (\emph{Professional Clinical Review})}:
   Mọi ngưỡng chẩn đoán và quy tắc sàng lọc trong \texttt{src/knowledge/clinical\_criteria.py} được trích xuất từ tài liệu công bố của ADA~2024 và Quyết định 5481/QĐ-BYT, song vẫn cần hội đồng bác sĩ chuyên khoa thẩm định trước khi triển khai tại bất kỳ cơ sở khám chữa bệnh nào.
 
   \item \textbf{Sử dụng dữ liệu công khai đã khử định danh (\emph{De-identified \& Public Data})}:
-  Toàn bộ dữ liệu huấn luyện mô hình (CDC NHANES, CDC BRFSS, bộ dữ liệu nhân trắc học) và kho tri thức y khoa đều là dữ liệu công khai hoặc đã được khử định danh hoàn toàn (\emph{de-identified}), tuân thủ quy định bảo mật dữ liệu sức khỏe cá nhân.
+  Toàn bộ dữ liệu huấn luyện mô hình (\updiv{CDC NHANES, CDC BRFSS, RetinaMNIST, ShanghaiT1DM/T2DM}) và kho tri thức y khoa đều là dữ liệu công khai hoặc đã được khử định danh hoàn toàn (\emph{de-identified}), tuân thủ quy định bảo mật dữ liệu sức khỏe cá nhân.
 
   \item \textbf{Mọi nội dung truy xuất từ KG/RAG phải truy vết được nguồn gốc (\emph{Full Source Traceability})}:
-  Mỗi đoạn văn bản từ Qdrant/FTS5 và mỗi cạnh quan hệ trên đồ thị Neo4j đều phải gắn liền với định danh tài liệu (\texttt{source\_doc}), tiêu đề mục và đường dẫn URL gốc đã kiểm chứng.
+  Mỗi đoạn văn bản từ Qdrant/FTS5 và mỗi cạnh quan hệ trên đồ thị Neo4j đều gắn với định danh tài liệu; đoạn văn có thêm tiêu đề mục và đường dẫn URL gốc nếu tài liệu có bản trực tuyến.
 
   \item \textbf{Gắn cờ cảnh báo tường minh đối với các kết quả bất định hoặc mâu thuẫn (\emph{Explicit Uncertainty \& Conflict Flagging})}:
-  Khi độ lệch xác suất giữa mô hình Học sâu và Học máy vượt ngưỡng ($\Delta_{\text{model}} \ge 0{,}15$), hoặc khi dự báo từ bộ dữ liệu lâm sàng NHANES mâu thuẫn với bộ dữ liệu hành vi BRFSS, hoặc khi bệnh nhân thiếu hơn 50\% đặc trưng đầu vào, \agent{ConsensusCriticAgent} bắt buộc hạ hệ số tin cậy (\texttt{confidence}) và hiển thị hộp cảnh báo màu vàng trên giao diện để nhắc nhở tham khảo ý kiến bác sĩ.
+  Khi độ lệch xác suất giữa mô hình Học sâu và Học máy vượt ngưỡng ($\Delta_{\text{model}} \ge 0{,}15$), hoặc khi \updiv{nguy cơ tương đối của NHANES và BRFSS trái chiều (một bên $\ge 1{,}5$, bên kia $\le 0{,}8$), hoặc khi hồ sơ có dưới 35\% đặc trưng đầu vào, \agent{ConsensusCriticAgent} gửi chất vấn, hạ hệ số tin cậy (\texttt{ml\_confidence}) và ghi một điểm $(-)$ vào kết luận}.
 \end{enumerate}
+
+\begin{moi}
+Những nguyên tắc diễn đạt được thành điều kiện thì viết thẳng thành luật trong mã nguồn, không giao cho LLM (\tabref{tab:rules}).
+
+\begin{table}[htbp]
+\centering
+\caption{Các luật lâm sàng và luật an toàn chính.}
+\label{tab:rules}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}C{0.6cm}L{5.5cm}YL{3.6cm}@{}}
+\toprule
+ & \textbf{Điều kiện} & \textbf{Kết quả} & \textbf{Vị trí} \\
+\midrule
+1 & FPG $\ge$ 126, HbA1c $\ge$ 6,5\%, OGTT 2~giờ $\ge$ 200 hoặc glucose bất kỳ $\ge$ 200 & Ngưỡng đái tháo đường & \path{evaluate_glycemia()} \\
+2 & FPG 100--125, HbA1c 5,7--6,4\% hoặc OGTT 140--199 & Ngưỡng tiền đái tháo đường & \path{evaluate_glycemia()} \\
+3 & Mới có một xét nghiệm ở ngưỡng bệnh, chưa tăng đường huyết rõ & Yêu cầu xét nghiệm lại & \path{evaluate_glycemia()} \\
+4 & Nữ 15--49 tuổi, xét nghiệm bất thường, chưa rõ có thai & Dừng và hỏi trước khi kết luận & \path{rule_questions()} \\
+5 & Glucose $\ge$ 600 & Cảnh báo cấp cứu & \path{_guardrails()} \\
+6 & Glucose $\ge$ 300 hoặc HbA1c $\ge$ 10\% & Cảnh báo khám sớm & \path{_guardrails()} \\
+7 & Glucose $<$ 54 & Xử trí hạ đường huyết, không nêu thuốc hạ đường huyết & \path{_guardrails()}, Cổng an toàn \\
+8 & BMI $\ge$ 25, tăng huyết áp, kèm tiền sử gia đình hoặc bệnh tim & Nhóm ưu tiên xét nghiệm & \path{_guardrails()} \\
+9 & Chưa đủ tiêu chí chẩn đoán & Chỉ khuyên lối sống & Cổng an toàn \\
+10 & Glucose đói hoặc bất kỳ $\ge$ 250 & Chuyển khám chuyên khoa & Cổng an toàn \\
+11 & eGFR $<$ 30 & Bỏ Metformin; nếu cần thuốc thì khám Nội tiết -- Thận & Cổng an toàn \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+{\scriptsize Glucose tính bằng mg/dL. Cổng an toàn nằm trong \texttt{TreatmentRLAgent.handle()}.}
+\end{table}
+
+\textbf{Hạn chế LLM bịa thông tin.} Hệ thống dùng năm lớp, trình bày ở \cauref{47}. Các lớp này chưa loại hết rủi ro: câu trả lời kiến thức và đoạn “Lời bác sĩ AI” không được kiểm tra tự động từng câu so với nguồn sau khi sinh ra.
+\end{moi}
 
 \section{Giới hạn nghiên cứu hiện tại (Research Limitations)}
 \label{sec:research-limitations}
 
 Bên cạnh các kết quả đạt được, hệ thống nguyên mẫu vẫn tồn tại một số giới hạn kỹ thuật cần được nhìn nhận khách quan:
 \begin{itemize}
-  \item \textbf{Khác biệt quần thể dịch tễ}: Tập dữ liệu lâm sàng chính (CDC NHANES) được thu thập tại Hoa Kỳ; mặc dù hệ thống đã hiệu chỉnh ngưỡng nhân trắc châu Á ($\text{BMI} \ge 23\text{ kg/m}^2$, vòng eo $\ge 90\text{ cm}$ ở nam và $\ge 80\text{ cm}$ ở nữ theo chuẩn WHO/IDF~\cite{who2004asian}) trong tầng luật lâm sàng, việc hiệu chỉnh lại trọng số mạng nơ-ron trên dữ liệu xét nghiệm dọc (\emph{longitudinal cohort}) tại các bệnh viện Việt Nam là bước cần thiết tiếp theo.
-  \item \upd{\textbf{Giới hạn của tác tử RL}: không gian trạng thái chỉ có 24~trạng thái (FPG 4~mức $\times$ BMI 3~mức $\times$ bệnh đồng mắc 2~mức), hàm thưởng do nhóm tự thiết kế từ phác đồ và mọi hành động dùng thuốc dẫn tới cùng một trạng thái kế tiếp, nên bài toán gần với \emph{contextual bandit} hơn MDP nhiều bước. Sau 1.500 tập mô phỏng, chính sách học được vẫn khác lựa chọn có phần thưởng tức thời cao nhất ở 7/24 trạng thái. Vì vậy RL được dùng như khung minh họa tác tử học; khuyến cáo thực tế luôn do Cổng an toàn và luật lâm sàng quyết định.}
+  \item \textbf{Khác biệt quần thể dịch tễ}: Tập dữ liệu lâm sàng chính (CDC NHANES) được thu thập tại Hoa Kỳ; mặc dù hệ thống đã hiệu chỉnh ngưỡng nhân trắc châu Á ($\text{BMI} \ge 23\text{ kg/m}^2$~\cite{who2004asian}, vòng eo $\ge 90\text{ cm}$ ở nam và $\ge 80\text{ cm}$ ở nữ) trong tầng luật lâm sàng, việc hiệu chỉnh lại trọng số mạng nơ-ron trên dữ liệu xét nghiệm dọc (\emph{longitudinal cohort}) tại các bệnh viện Việt Nam là bước cần thiết tiếp theo.
+  \item \updiii{\textbf{Giới hạn của tác tử RL}: không gian trạng thái chỉ có 24~trạng thái (FPG 4~mức $\times$ BMI 3~mức $\times$ bệnh đồng mắc 2~mức), hàm thưởng do nhóm tự thiết kế từ phác đồ và mọi hành động dùng thuốc dẫn tới cùng một trạng thái kế tiếp, nên bài toán gần với \emph{contextual bandit} hơn MDP nhiều bước. Sau 1.500 tập mô phỏng, chính sách học được vẫn khác lựa chọn có phần thưởng tức thời cao nhất ở 7/24 trạng thái. Vì vậy RL được dùng như khung minh họa tác tử học; khuyến cáo thực tế luôn \updiv{đi qua Cổng an toàn, nhưng trong khoảng 180--249 mg/dL cổng này vẫn để bảng Q quyết định (Mục~\ref{sec:rl-safety-gate})}.}
+  \item \updiv{\textbf{Mức đóng góp của tuổi và BMI chưa đáng tin}: hệ thống tính đóng góp của một đặc trưng bằng cách bỏ trống nó rồi so lại xác suất. Tuổi và BMI không bao giờ bị che khi huấn luyện, nên mô hình chưa từng thấy hồ sơ thiếu hai giá trị này và phép so sánh cho kết quả sai lệch. Ở ví dụ trong \coderef{code:example-message}, BMI 26,4 mang dấu âm, dù khi giữ nguyên các yếu tố khác và tăng BMI từ 19 lên 36 thì xác suất tăng đều từ 0,30 lên 0,61. Xác suất dự báo không bị ảnh hưởng; phần giải thích cần đổi sang so với một giá trị tham chiếu (ví dụ BMI 22).}
+  \item \updiv{\textbf{Chất lượng nguồn không đồng đều}: trong 56~tài liệu có 38~bài phổ biến kiến thức của bệnh viện và nhà thuốc. Các bài này có thể nêu ngưỡng khác nhau hoặc khác phác đồ, và chưa được bác sĩ thẩm định. Việc phân loại đường huyết vì vậy chỉ dùng luật trong \texttt{clinical\_criteria.py}, không dùng ngưỡng lấy từ bài viết.}
+  \item \updiv{\textbf{Đánh giá còn hẹp}: bộ 24~câu hỏi (\tabref{tab:retrieval-eval}) chỉ đo việc tìm đúng đoạn văn, và 12~ca bệnh mẫu (\tabref{tab:case-eval}) do nhóm tự soạn, chưa có bác sĩ duyệt. Độ đúng của câu trả lời do LLM viết ra chưa được đánh giá có hệ thống.}
+  \item \upd{\textbf{Phụ thuộc vào Neo4j và Qdrant}: khi một trong hai dịch vụ ngừng, cả lượt đánh giá lẫn câu hỏi kiến thức đều dừng (\tabref{tab:faults}). Chỉ riêng lỗi LLM là đã có nhánh dự phòng.}
+  \item \textbf{Người mang thai và trẻ em chưa được chặn hẳn}: hệ thống chỉ dừng để hỏi khi chưa rõ có thai. Nếu người dùng đã khai đang mang thai hoặc khai tuổi dưới 18, hệ thống vẫn chạy đánh giá và chỉ kèm cảnh báo “ngoài phạm vi”. Thử với trẻ 10 tuổi có hai xét nghiệm vượt ngưỡng, Cổng an toàn vẫn để lọt gợi ý Metformin. Cần thêm luật không nêu thuốc cho hai nhóm này.
+  \item \updiv{\textbf{Chưa có đăng nhập và phân quyền}: API không xác thực người dùng, và \texttt{GET /api/sessions} trả về danh sách 100~phiên gần nhất cho bất kỳ ai gọi được. Vì phiên chứa thông tin sức khỏe, hệ thống chỉ phù hợp để trình diễn với dữ liệu giả định cho tới khi bổ sung xác thực.}
 \end{itemize}

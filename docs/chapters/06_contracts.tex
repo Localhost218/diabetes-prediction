@@ -4,73 +4,77 @@
 \section{Cấu trúc thông điệp tác tử (Agent Message Structure)}
 \label{sec:message-structure}
 
-Mọi tương tác giữa các tác tử trong hệ thống đều được thực hiện thông qua các thông điệp có cấu trúc tường minh (\emph{structured messages}), tuân theo mô hình ngôn ngữ giao tiếp tác tử FIPA-ACL~\cite{fipa2002}. Về mặt hình thức, một thông điệp tổng quát $m_i$ được biểu diễn bởi bộ sáu:
+Mọi tương tác giữa các tác tử trong hệ thống đều được thực hiện thông qua các thông điệp có cấu trúc tường minh (\emph{structured messages}), tuân theo mô hình ngôn ngữ giao tiếp tác tử FIPA-ACL~\cite{fipa2002}. Về mặt hình thức, một thông điệp tổng quát $m_i$ \updiv{được biểu diễn bởi bộ tám:}
 \begin{equation}
-  m_i = (\text{id},\, \text{agent},\, \text{status},\, \text{payload},\, \text{evidence},\, \text{version}),
+  m_i = (\text{id},\, \text{conv},\, \text{reply\_to},\, \text{sender},\, \text{receiver},\, \text{performative},\, \text{type},\, \text{payload}),
   \label{eq:message-tuple}
 \end{equation}
 trong đó ý nghĩa của từng trường được quy định như sau:
 \begin{itemize}
-  \item \texttt{id}: Mã định danh duy nhất của thông điệp (\texttt{msg\_id}) và mã phiên truy vết (\texttt{trace\_id}).
-  \item \texttt{agent}: Định danh tác tử gửi (\texttt{sender}) và tác tử nhận (\texttt{receiver}).
-  \item \texttt{status} / \texttt{performative}: Trạng thái thực thi hoặc hành vi ngôn trung của thông điệp, nhận một trong năm giá trị chuẩn: \texttt{REQUEST} (yêu cầu thực thi tác vụ), \texttt{INFORM} (trả kết quả thành công), \texttt{CHALLENGE} (chất vấn khi phát hiện mâu thuẫn), \texttt{RESPONSE} (giải trình phản biện), và \texttt{FAILURE} (báo lỗi tường minh).
-  \item \texttt{payload}: Nội dung dữ liệu đầu ra có cấu trúc (\texttt{Dict[str, Any]}).
-  \item \texttt{evidence}: Danh sách nguồn bằng chứng y khoa trích xuất từ Neo4j/Qdrant hoặc các yếu tố giải thích (\texttt{top\_drivers}, \texttt{citations}, \texttt{graph\_paths}).
-  \item \texttt{version}: Phiên bản mô hình hoặc cơ sở dữ liệu tri thức đã sử dụng (ví dụ: \texttt{nhanes\_mlp\_v2}, \texttt{nhanes\_gbdt\_v2}, \texttt{neo4j\_kg\_ada2024\_longchau}, \upd{\texttt{neo4j\_kg\_byt\_v3}}).
+  \item \updiv{\texttt{message\_id}, \texttt{conversation\_id}, \texttt{in\_reply\_to}: mã thông điệp (12~ký tự hex), mã lượt hội chẩn, và mã của thông điệp mà nó trả lời. Ba trường này đủ để dựng lại toàn bộ chuỗi hỏi -- đáp.}
+  \item \updiv{\texttt{sender}, \texttt{receiver}: tác tử gửi và tác tử nhận.}
+  \item \texttt{performative}: \updiv{Hành vi ngôn trung}, nhận một trong năm giá trị chuẩn: \texttt{REQUEST} (yêu cầu thực thi tác vụ), \texttt{INFORM} (trả kết quả thành công), \texttt{CHALLENGE} (chất vấn khi phát hiện mâu thuẫn), \texttt{RESPONSE} (giải trình phản biện), và \texttt{FAILURE} (báo lỗi tường minh).
+  \item \updiv{\texttt{msg\_type}: tên tác vụ, ví dụ \texttt{PREDICT\_RISK}. Mỗi tác tử khai báo các tác vụ mình nhận trong \texttt{handles}; tác vụ lạ bị trả về \texttt{FAILURE} với loại \texttt{NOT\_UNDERSTOOD}.}
+  \item \texttt{payload}: Nội dung dữ liệu có cấu trúc (\texttt{Dict[str, Any]})\updiv{, gồm cả bằng chứng đi kèm như \texttt{top\_risk\_factors} hay \texttt{graph\_paths}}.
 \end{itemize}
 
-Trong mã nguồn \texttt{src/communication/message\_bus.py}, cấu trúc này được cài đặt dưới dạng lớp dữ liệu bất biến \texttt{AgentMessage(frozen=True)} đi kèm dấu thời gian \texttt{timestamp} và độ trễ xử lý \texttt{duration\_ms}.
+Trong mã nguồn \texttt{src/communication/message\_bus.py}, cấu trúc này được cài đặt dưới dạng \updiv{\emph{dataclass} \texttt{AgentMessage}}, đi kèm dấu thời gian \texttt{timestamp} và độ trễ xử lý \updiv{\texttt{elapsed\_ms}}.
 
 \section{Ví dụ thông điệp chuẩn (Example Message)}
 \label{sec:example-message}
 
-\coderef{code:example-message} minh họa một thông điệp JSON thực tế do tác tử dự đoán \agent{PredictionAgent} trả về trên \texttt{MessageBus} sau khi thực thi cặp mô hình Học sâu (\texttt{nhanes\_mlp.pt}) và Học máy (\texttt{nhanes\_gbdt.joblib}) trên hồ sơ bệnh nhân.
+\coderef{code:example-message} minh họa một thông điệp JSON thực tế \updiv{(đã lược bớt trường)} do tác tử dự đoán \agent{PredictionAgent} trả về trên \texttt{MessageBus} sau khi thực thi cặp mô hình Học sâu (\texttt{nhanes\_mlp.pt}) và Học máy (\texttt{nhanes\_gbdt.joblib}) trên hồ sơ \updiv{nam 52~tuổi, BMI 26,4, tăng huyết áp, có tiền sử gia đình, chưa có xét nghiệm}.
 
 \begin{code}{Ví dụ thông điệp dự báo nguy cơ từ \agent{PredictionAgent}}
 \label{code:example-message}
 \begin{minted}{json}
 {
-  "request_id": "req_98f4a21c",
-  "agent": "PredictionAgent",
+  "message_id": "b4435a5e4fd2",
+  "conversation_id": "0210f16ea6d64f96a912fe4317de9047",
+  "in_reply_to": "8a602a7f38b9",
+  "sender": "PredictionAgent",
+  "receiver": "Orchestrator",
   "performative": "INFORM",
   "msg_type": "RISK_PREDICTION",
-  "status": "ok",
   "payload": {
-    "prediction": 1,
-    "risk_probability": 0.382,
-    "relative_risk": 1.93,
-    "model_disagreement": 0.168,
-    "models": {
-      "ml": {"name": "nhanes_gbdt", "risk_probability": 0.298, "roc_auc": 0.8167},
-      "dl": {"name": "nhanes_mlp", "risk_probability": 0.466, "roc_auc": 0.8250}
+    "risk_model": {
+      "risk_probability": 0.466,
+      "relative_risk": 2.36,
+      "disagreement": 0.0508,
+      "data_completeness": 0.36,
+      "models": {
+        "ml": {"risk_probability": 0.4406, "model_metrics": {"roc_auc": 0.8158}},
+        "dl": {"risk_probability": 0.4914, "model_metrics": {"roc_auc": 0.8235}}
+      },
+      "top_risk_factors": [
+        {"feature": "bmi", "value": 26.4, "impact": -0.2684},
+        {"feature": "family_history", "value": 1.0, "impact": 0.13},
+        {"feature": "high_bp", "value": 1.0, "impact": 0.0748}
+      ],
+      "large_scale": {"risk_probability": 0.1171, "relative_risk": 0.8}
     },
-    "large_cohort_opinion": {
-      "dataset": "BRFSS 2021-2023 (n=120,000)",
-      "relative_risk": 1.42
-    }
+    "cnn_vision": {"skipped": true},
+    "rnn_temporal": {"skipped": true}
   },
-  "evidence": [
-    {"feature": "Tiền sử gia đình mắc ĐTĐ", "contribution": 0.114},
-    {"feature": "BMI (26.4 kg/m² >= 23 châu Á)", "contribution": 0.089},
-    {"feature": "Tuổi (52 tuổi >= 35)", "contribution": 0.062}
-  ],
-  "model_version": "nhanes_ensemble_dl_ml_v2.0"
+  "timestamp": "2026-12-23T08:44:37.864",
+  "elapsed_ms": 148
 }
 \end{minted}
 \end{code}
 
-Các con số xác suất trong \coderef{code:example-message} \upd{là xác suất trực tiếp của mô hình (không có bước hiệu chỉnh Platt hay Temperature)}, phản ánh nguy cơ thống kê dựa trên yếu tố nhân trắc -- tiền sử \upd{-- lối sống} và luôn được chuyển tiếp cho \agent{ConsensusCriticAgent} để đối chiếu chéo với xét nghiệm sinh hóa.
+Các con số xác suất trong \coderef{code:example-message} \updiii{là xác suất trực tiếp của mô hình (không có bước hiệu chỉnh Platt hay Temperature)}, phản ánh nguy cơ thống kê dựa trên yếu tố nhân trắc -- tiền sử \updiii{-- lối sống} và luôn được chuyển tiếp cho \agent{ConsensusCriticAgent} để đối chiếu chéo với xét nghiệm sinh hóa. \updiv{Trong ví dụ này, NHANES cho nguy cơ gấp 2,36 lần trung bình còn BRFSS chỉ 0,8 lần, nên \agent{ConsensusCriticAgent} gửi \texttt{CHALLENGE\_COHORT\_DISAGREEMENT} và hạ độ tin cậy từ 0,85 xuống 0,60. Giá trị \texttt{impact} âm của BMI không có nghĩa BMI 26,4 là yếu tố bảo vệ; Mục~\ref{sec:research-limitations} giải thích hạn chế này của cách tính.}
 
 \section{Thiết kế giao diện tác tử (Agent Interface Design)}
 \label{sec:agent-interfaces}
 
+\enlargethispage{2\baselineskip}
 Mỗi tác tử trong hệ thống công bố phương thức giao tiếp bất đồng bộ \texttt{async def handle(msg: AgentMessage) -> AgentMessage} với hợp đồng đầu vào và đầu ra chặt chẽ (\tabref{tab:agent-interfaces}).
 
 \begin{table}[H]
 \centering
 \caption{Hợp đồng giao diện đầu vào và đầu ra của các tác tử trong hệ thống.}
 \label{tab:agent-interfaces}
-\small
+\footnotesize
 \begin{tabularx}{\linewidth}{@{}L{3.3cm}L{4.2cm}Y@{}}
 \toprule
 \textbf{Tác tử (Agent)} & \textbf{Đầu vào (Input Contract)} & \textbf{Đầu ra (Output Contract)} \\
@@ -97,15 +101,42 @@ Kết quả hội chẩn tổng hợp từ toàn bộ luồng tác tử kèm c�
 \addlinespace[3pt]
 \textbf{Explanation Agent}\newline (\agent{ResponseAgent}) &
 Kết quả dự báo, kết luận luật/phản biện, bằng chứng KG/RAG và khuyến cáo RL. &
-Báo cáo tư vấn 5~phần có cấu trúc Markdown bằng tiếng Việt, neo chặt vào nguồn trích dẫn. \\
+Báo cáo tư vấn \updiv{ba~phần} có cấu trúc Markdown bằng tiếng Việt, neo chặt vào nguồn trích dẫn. \\
 \addlinespace[3pt]
-\textbf{Monitoring Agent}\newline (\texttt{TraceCollector}) &
-Siêu dữ liệu thực thi từng bước của các tác tử trên \texttt{MessageBus}. &
-Bản ghi kiểm toán (\texttt{transcript}) và đồ thị tương tác (\texttt{interaction\_graph}) có gắn thời gian trễ (ms). \\
+\textbf{\updiv{Giám sát}}\newline (\updiv{\texttt{MessageBus}}) &
+\updiv{Mọi thông điệp gửi và nhận trên kênh.} &
+Bản ghi kiểm toán (\texttt{transcript}) có gắn thời gian trễ (ms). \\
 \addlinespace[3pt]
 \textbf{RL Agent}\newline (\agent{TreatmentRLAgent}) &
-Trạng thái lâm sàng rời rạc hóa $s \in \{0,\dots,215\}$ và cờ an toàn thận/đường huyết. &
+Trạng thái lâm sàng rời rạc hóa \updiv{$s \in \{0,\dots,23\}$} và cờ an toàn thận/đường huyết. &
 Hành động can thiệp tối ưu $a^*$, vector giá trị $Q(s,a)$, danh mục thuốc tham chiếu (\texttt{reference\_drugs\_vn}) và kế hoạch theo dõi. \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\begin{moi}
+Bên ngoài hệ thống, giao diện Web và các chương trình khác gọi tác tử qua API ở \tabref{tab:api}.
+
+\begin{table}[htbp]
+\centering
+\caption{Các điểm cuối API chính.}
+\label{tab:api}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.7cm}L{6.0cm}Y@{}}
+\toprule
+\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Chức năng} \\
+\midrule
+POST & \path{/api/chat/stream} & Gửi tin nhắn, nhận từng thông điệp của tác tử dạng NDJSON \\
+POST & \path{/api/chat/upload/stream} & Như trên, kèm tệp bệnh án \\
+POST & \path{/api/consultation} & Gửi một lần đủ chỉ số theo biểu mẫu, dùng cho kiểm thử và tích hợp \\
+GET, POST & \path{/api/sessions} & Liệt kê và tạo phiên \\
+GET, DELETE & \path{/api/sessions/{session_id}} & Xem, xóa một phiên \\
+PUT, DELETE & \path{/api/sessions/{session_id}/profile} & Sửa, xóa hồ sơ của phiên \\
+POST & \path{/api/kb/search} & Tìm đoạn văn trong kho tri thức \\
+GET & \path{/api/kb/graph} & Lấy vùng lân cận của một nút trong đồ thị \\
+GET & \path{/api/agents/qtable} & Xem bảng Q của tác tử học tăng cường \\
+GET & \path{/health} & Kiểm tra dịch vụ còn sống \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{moi}

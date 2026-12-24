@@ -228,6 +228,9 @@ def _assessment_sections(p: Dict[str, Any]):
         if f["unit"] == "mg/dL" and "lucose" in f["test"]:
             value = f"{f['value'] / 18.016:.1f} mmol/L ({f['value']:g} mg/dL)"
         scale = GLYCEMIC_SCALE.get(f["test"], "")
+        if f["status_vi"] == "Hạ đường huyết":
+            reasons.append(f"{f['test']} của bạn là **{value}**, **thấp hơn mức an toàn** (dưới 3,0 mmol/L là hạ đường huyết nặng).")
+            continue
         reasons.append(f"{f['test']} của bạn là **{value}**, {GLYCEMIC_PLAIN.get(f['status'], f['status_vi'].lower())}. {scale}".strip())
     if status == "unknown":
         reasons.append("Bạn **chưa có kết quả xét nghiệm đường huyết**, nên con số trên chỉ được ước tính từ tuổi, "
@@ -248,6 +251,10 @@ def _assessment_sections(p: Dict[str, Any]):
     lines += ["", "### 💡 Vì sao có kết quả này?"] + [f"- {x}" for x in reasons]
 
     advice: List[str] = ["### ✅ Bạn nên làm gì?"]
+    if any(a.get("code") == "hypoglycemia" for a in c["safety_guardrails"]):
+        # Đang hạ đường huyết: chỉ nói cách xử trí, không khuyên giảm cân / tập luyện / "đường huyết hiện ổn"
+        advice += [f"- **{t['recommended_action']}**", f"- {t['intervention_details']}", f"- **Theo dõi:** {t['monitoring_plan']}"]
+        return "\n".join(lines), "\n".join(advice)
     step = {
         "diabetes_range": (["Đi khám **bác sĩ Nội tiết** trong 1–2 tuần và **làm lại xét nghiệm** để xác nhận: đường huyết lúc đói và HbA1c.",
                             "Nhịn ăn ít nhất 8 giờ trước khi lấy máu (chỉ uống nước lọc); mang theo kết quả xét nghiệm cũ.",

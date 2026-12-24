@@ -46,7 +46,8 @@ scripts/                   fetch_nhanes/brfss, train_model, crawl_longchau_vinme
 data/output/kb/            kb_sources/ (PDF, HTML, Markdown, sources.json, curated_triples.json) + db_diabet.cypher
 notebook/                  10 notebook thực nghiệm + model/ (11 artifact, evaluation_leaderboard.csv)
 web/                       React + Vite (giao diện "sổ tay kỹ thuật")
-docs/                      Báo cáo LaTeX Project 01 (main.tex → project01_CT_07_KienNT_v3.pdf)
+docs/                      Báo cáo LaTeX Project 01 (main.tex → ../projectThi_CT_07_kiennt.465.pdf)
+tieuluan_final/report/     Tiểu luận LaTeX (main.tex → ../../tieuluanThi_CT_07_kiennt.465.pdf)
 test/                      Pytest
 ```
 
@@ -110,11 +111,11 @@ khi nào phải hỏi lại người dùng, và chống việc LLM nhỏ "bịa"
 | **Link 3** ADA Standards of Care 2024, Section 2 | `ada-2024-sec02-diagnosis.txt` | https://pmc.ncbi.nlm.nih.gov/articles/PMC10725812/ |
 
 Danh sách link crawl thêm (thuốc Long Châu, bài Vinmec) nằm trong [scripts/crawl_longchau_vinmec.py:32](scripts/crawl_longchau_vinmec.py#L32).
-Ngoài ra có các bản tóm tắt Markdown (`ada-2024-*.md`, `byt-5481-tom-tat.md`, …) — tổng **16 tài liệu, 384 đoạn**.
+Ngoài ra có các bản tóm tắt Markdown (`ada-2024-*.md`, `byt-5481-tom-tat.md`, …) — tổng **56 tài liệu, 1.137 đoạn**.
 
 **Xem KB khi demo**:
 - Đồ thị nút: giao diện → nút **"Xem KB"** ở sidebar phải; hoặc Neo4j Browser <http://localhost:7474>, chạy `MATCH (n)-[r]->(m) RETURN n,r,m`.
-- File Cypher: [`data/output/kb/db_diabet.cypher`](data/output/kb/db_diabet.cypher) — **43 nút, 55 cạnh**, 6 nhãn
+- File Cypher: [`data/output/kb/db_diabet.cypher`](data/output/kb/db_diabet.cypher) — **69 nút, 104 cạnh**, 6 nhãn
   (Disease, RiskFactor, Test, Drug, Intervention, Complication), 7 quan hệ. Sinh bằng [scripts/export_cypher.py](scripts/export_cypher.py).
 - Nguồn để xây file Cypher: các bộ ba trong `kb_sources/curated_triples.json`; **mỗi bộ ba có `quotes` trích nguyên văn từ PDF / trang web**,
   nên mỗi cạnh trỏ được về đoạn văn gốc (`chunk_ids`).
@@ -224,5 +225,4 @@ Form hồ sơ lưu thẳng qua `PUT /api/sessions/{id}/profile` ([routes_session
 
 ---
 
-Tài liệu thêm: [data/README.md](data/README.md) (bộ dữ liệu) · [src/README.md](src/README.md) (kiến trúc mã nguồn) ·
-[docs/errata_bao_cao_v2.md](docs/errata_bao_cao_v2.md) (các điểm đã sửa so với báo cáo v2).
+Tài liệu thêm: [data/README.md](data/README.md) (bộ dữ liệu) · [src/README.md](src/README.md) (kiến trúc mã nguồn).

@@ -1,0 +1,138 @@
+% Hỏi đáp Câu 1–10 (cuối Chương 2)
+\section{Hỏi đáp: Học máy và học sâu (Câu 1–10)}
+\label{sec:qa-ml}
+
+Mục này trả lời nhóm 1 của ngân hàng câu hỏi vấn đáp, dùng số liệu của chính các thực nghiệm trong tiểu luận.
+
+\cauhoi{1}{Học máy và ba kiểu học}{Explain the concept of Machine Learning. Distinguish supervised learning, unsupervised learning, and reinforcement learning. Give a practical example of each approach.}
+\traloi Học máy là cách để chương trình tự rút ra quy luật từ dữ liệu, thay vì người lập trình viết sẵn từng luật. Ba kiểu học khác nhau ở \emph{tín hiệu} mà dữ liệu cung cấp:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.4cm}YY@{}}
+\toprule
+\textbf{Kiểu học} & \textbf{Tín hiệu và mục tiêu} & \textbf{Ví dụ trong tiểu luận} \\
+\midrule
+Có giám sát & Có cặp $(\mathbf x,y)$; học ánh xạ $\mathbf x\to y$ & Dự đoán ĐTĐ từ yếu tố nguy cơ trên NHANES (\tabref{tab:ch2-results}) \\
+Không giám sát & Chỉ có $\mathbf x$; tìm cấu trúc ẩn & K-means chia người NHANES thành 4 cụm: cụm trẻ, khỏe có 4,4\% mắc ĐTĐ, cụm cao tuổi 31,3\% (\tabref{tab:ch2-km}) \\
+Tăng cường & Phần thưởng sau mỗi hành động; học chính sách tối đa tổng thưởng & Mèo đuổi chuột bằng Q-learning (Mục~\ref{sec:ch7-catmouse}) \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Học có giám sát biết đáp án đúng của từng mẫu. Học không giám sát thiếu mốc đối chiếu, nên khó biết kết quả tốt hay xấu. Học tăng cường chỉ biết một hành động tốt đến đâu sau khi đã thử, nên phải cân bằng giữa khám phá và khai thác.
+
+\cauhoi{2}{Quy trình xây dựng mô hình dự đoán}{Describe the complete workflow for developing a Machine Learning prediction model. Explain data collection, preprocessing, feature engineering, model training, validation, and testing.}
+\traloi Minh họa bằng mô hình dự đoán ĐTĐ trên NHANES:
+\begin{enumerate}
+  \item \textbf{Thu thập}: tải 40 tệp NHANES 2011–2018, ghép theo mã người tham gia, giữ người từ 20 tuổi, được 20.646 người.
+  \item \textbf{Tiền xử lý}: xử lý giá trị thiếu, chuẩn hóa z-score, mã hóa biến phân loại. Tham số chuẩn hóa chỉ được khớp trên tập huấn luyện.
+  \item \textbf{Đặc trưng}: chọn các yếu tố nguy cơ (tuổi, BMI, vòng eo, tiền sử gia đình\ldots). Glucose và HbA1c bị loại khỏi đầu vào vì nhãn được định nghĩa từ chính chúng; giữ lại sẽ gây \emph{rò rỉ nhãn}.
+  \item \textbf{Chia tập}: 70/10/20 cho train, validation và test, phân tầng theo nhãn.
+  \item \textbf{Huấn luyện} trên train; \textbf{kiểm định} trên validation để chọn siêu tham số và ngưỡng quyết định.
+  \item \textbf{Kiểm tra} một lần duy nhất trên test, báo cáo nhiều thước đo.
+  \item \textbf{Triển khai}: lưu mô hình cùng bộ tiền xử lý và ngưỡng, rồi theo dõi khi vận hành.
+\end{enumerate}
+
+\cauhoi{3}{Phân loại và hồi quy}{What is the difference between classification and regression? Explain their differences using diabetes prediction, stock prediction, and house price prediction.}
+\traloi Phân loại dự đoán một nhãn rời rạc (thường kèm xác suất), còn hồi quy dự đoán một số thực. Từ đó kéo theo khác biệt ở lớp ra, hàm mất mát và thước đo:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.3cm}YYY@{}}
+\toprule
+ & \textbf{Đái tháo đường} & \textbf{Giá cổ phiếu} & \textbf{Giá nhà} \\
+\midrule
+Loại bài toán & Phân loại nhị phân & Hồi quy trên chuỗi thời gian & Hồi quy trên bảng \\
+Đầu ra & Xác suất mắc bệnh, so với ngưỡng & Giá đóng cửa phiên sau (USD) & Giá bán (tỷ đồng) \\
+Lớp ra, mất mát & Sigmoid, entropy chéo & Tuyến tính, MSE & Tuyến tính, MSE \\
+Thước đo & ROC-AUC, F1, recall & RMSE, MAPE, so với dự báo ngây thơ & MAE, RMSE, $R^2$ \\
+Chia tập & Phân tầng theo nhãn & Theo thời gian & Ngẫu nhiên \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Ranh giới nằm ở câu hỏi đặt ra: ``giá ngày mai là bao nhiêu'' là hồi quy, nhưng ``ngày mai tăng hay giảm'' là phân loại trên cùng dữ liệu.
+
+\cauhoi{4}{Kiến trúc mạng nơ-ron nhân tạo}{Explain the architecture of an Artificial Neural Network. What are the roles of input layers, hidden layers, output layers, weights, and biases?}
+\traloi Mạng nhiều lớp gồm các lớp nơ-ron nối tiếp. Lớp $l$ tính $\mathbf z^{(l)}=\mathbf W^{(l)}\mathbf a^{(l-1)}+\mathbf b^{(l)}$ rồi $\mathbf a^{(l)}=\phi(\mathbf z^{(l)})$.
+\begin{itemize}
+  \item \textbf{Lớp vào} nhận vector đặc trưng, không tính toán.
+  \item \textbf{Lớp ẩn} học biểu diễn trung gian phi tuyến. Nếu bỏ hàm kích hoạt $\phi$, nhiều lớp chồng lên nhau vẫn chỉ tương đương một phép tuyến tính.
+  \item \textbf{Lớp ra} phụ thuộc bài toán: sigmoid cho hai lớp, softmax cho nhiều lớp, tuyến tính cho hồi quy.
+  \item \textbf{Trọng số} $\mathbf W$ cho biết mỗi đầu vào ảnh hưởng mạnh và theo chiều nào; \textbf{độ chệch} $\mathbf b$ dịch ngưỡng kích hoạt.
+\end{itemize}
+Ví dụ, MLP ở Mục~\ref{sec:ch2-three} có kiến trúc $15\to128\to64\to1$ với số tham số $(15\cdot128+128)+(128\cdot64+64)+(64+1)=2.048+8.256+65=10.369$.
+
+\cauhoi{5}{Lan truyền tiến và lan truyền ngược}{Explain forward propagation and backpropagation in a neural network. How are gradients calculated and used to update the network parameters?}
+\traloi \textbf{Lan truyền tiến} tính lần lượt $\mathbf z^{(l)},\mathbf a^{(l)}$ từ lớp đầu tới $\hat y$, rồi tính mất mát $L$. \textbf{Lan truyền ngược} dùng quy tắc dây chuyền đi từ lớp cuối về lớp đầu. Đặt $\boldsymbol\delta^{(l)}=\partial L/\partial\mathbf z^{(l)}$; với sigmoid và entropy chéo:
+\[
+\boldsymbol\delta^{(\text{ra})}=\hat y-y,\qquad
+\boldsymbol\delta^{(l)}=\big(\mathbf W^{(l+1)\top}\boldsymbol\delta^{(l+1)}\big)\odot\phi'(\mathbf z^{(l)}),
+\]
+\[
+\frac{\partial L}{\partial\mathbf W^{(l)}}=\boldsymbol\delta^{(l)}\mathbf a^{(l-1)\top},\quad
+\frac{\partial L}{\partial\mathbf b^{(l)}}=\boldsymbol\delta^{(l)}.
+\]
+Tham số được \textbf{cập nhật} ngược hướng gradient: $\mathbf W\leftarrow\mathbf W-\eta\,\partial L/\partial\mathbf W$.
+
+\emph{Ví dụ tính tay} với một nơ-ron sigmoid: $x=1{,}5$, $w=0{,}4$, $b=0{,}1$, $y=1$, $\eta=0{,}5$. Tiến: $z=0{,}7$, $\hat y=0{,}668$, $L=0{,}403$. Ngược: $\delta=-0{,}332$, $\partial L/\partial w=\delta x=-0{,}498$. Cập nhật: $w=0{,}649$, $b=0{,}266$. Tính lại được $\hat y=0{,}775$ và $L=0{,}254$, tức mất mát đã giảm.
+
+Bản MLP tự viết bằng NumPy ở Mục~\ref{sec:ch2-three} cài đúng các công thức này và đạt AUC 0,978, ngang bản Keras (0,977) và PyTorch (0,978).
+
+\cauhoi{6}{Hàm mất mát: MSE, BCE và CCE}{What is a loss function? Explain the differences between Mean Squared Error (MSE), Binary Cross-Entropy, and Categorical Cross-Entropy. Give an appropriate application for each.}
+\traloi Hàm mất mát đo độ lệch giữa dự đoán và đáp án; huấn luyện là tìm tham số làm nó nhỏ nhất.
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.5cm}L{5.2cm}Y@{}}
+\toprule
+\textbf{Hàm} & \textbf{Công thức} & \textbf{Dùng khi nào} \\
+\midrule
+MSE & $\frac1n\sum_i(y_i-\hat y_i)^2$ & Hồi quy, phạt nặng sai số lớn: giá nhà, dự báo glucose \\
+Binary CE & $-[y\log p+(1-y)\log(1-p)]$ & Hai lớp, đi với sigmoid: có hay không ĐTĐ \\
+Categorical CE & $-\sum_k y_k\log p_k$ & Nhiều lớp, đi với softmax: 5 mức bệnh võng mạc \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Entropy chéo phạt rất mạnh dự đoán tự tin mà sai: gán xác suất 0,8 cho lớp đúng thì mất mát là 0,223, gán 0,05 thì mất mát là 2,996. Không nên dùng MSE với đầu ra sigmoid cho phân loại, vì khi sigmoid bão hòa, gradient của MSE gần bằng 0 dù dự đoán đang sai.
+
+\cauhoi{7}{Hạ gradient và các biến thể}{Explain Gradient Descent and its variants: Batch Gradient Descent, Stochastic Gradient Descent, and Mini-Batch Gradient Descent. What is the role of the learning rate?}
+\traloi Hạ gradient lặp $\theta\leftarrow\theta-\eta\nabla_\theta J(\theta)$, vì $-\nabla J$ là hướng làm $J$ giảm nhanh nhất tại điểm đang xét. Mỗi biến thể lấy một lượng dữ liệu khác nhau cho một lần cập nhật:
+\begin{bang}
+\begin{tabularx}{\linewidth}{@{}L{2.3cm}L{3.4cm}YY@{}}
+\toprule
+\textbf{Biến thể} & \textbf{Dữ liệu mỗi bước} & \textbf{Ưu điểm} & \textbf{Nhược điểm} \\
+\midrule
+Batch & Toàn bộ tập train & Gradient chính xác, ổn định & Chậm, tốn bộ nhớ \\
+SGD & Một mẫu & Bước rẻ, nhiễu giúp thoát điểm yên ngựa & Dao động mạnh \\
+Mini-batch & Một lô, ví dụ 256 mẫu & Cân bằng, tận dụng GPU & Phải chọn cỡ lô \\
+\bottomrule
+\end{tabularx}
+\end{bang}
+\textbf{Tốc độ học} $\eta$ quyết định độ dài bước: quá lớn thì dao động hoặc phân kỳ, quá nhỏ thì hội tụ rất chậm. Các mô hình học sâu trong tiểu luận dùng Adam \eq{eq:adam}, tự điều chỉnh độ dài bước cho từng tham số.
+
+\cauhoi{8}{Quá khớp, thiếu khớp và điều chuẩn}{What are overfitting and underfitting? Explain the use of training, validation, and testing datasets. Discuss regularization, dropout, and early stopping.}
+\traloi \textbf{Quá khớp} là mô hình nhớ cả nhiễu của tập train, nên train tốt mà dữ liệu mới kém. \textbf{Thiếu khớp} là mô hình không đủ sức hoặc được huấn luyện quá ít, kém ở cả hai. Ví dụ rõ nhất là KNN với $k=1$: AUC trên train là 0,9995 nhưng trên validation chỉ 0,640.
+
+\textbf{Ba tập dữ liệu} có vai trò khác nhau: train dùng để cập nhật trọng số; validation giúp so sánh các cấu hình, đặt ngưỡng và biết lúc nào nên dừng; test chỉ dùng một lần cuối. Chọn mô hình theo test thì con số test không còn khách quan.
+
+\textbf{Các cách chống quá khớp}:
+\begin{itemize}
+  \item \emph{Điều chuẩn} $L_2$ thêm $\lambda\lVert\mathbf W\rVert_2^2$ vào mất mát để phạt trọng số lớn; với cây quyết định thì giới hạn độ sâu.
+  \item \emph{Dropout} tắt ngẫu nhiên một phần nơ-ron khi huấn luyện (ví dụ 0,2) để mạng không phụ thuộc vào vài nơ-ron; khi suy luận thì dùng đủ.
+  \item \emph{Dừng sớm} ngừng huấn luyện khi mất mát trên validation không còn cải thiện và lấy lại trọng số tốt nhất.
+\end{itemize}
+
+\cauhoi{9}{Đánh giá mô hình phân loại}{How do you evaluate a classification model? Explain accuracy, precision, recall, F1-score, and confusion matrix. Why can accuracy be misleading for imbalanced diabetes datasets?}
+\traloi \textbf{Ma trận nhầm lẫn} đếm TP (bệnh, báo bệnh), FP (không bệnh, báo bệnh), FN (bệnh, báo không) và TN. Từ đó:
+\[
+\text{Acc}=\frac{TP+TN}{N},\quad \text{Precision}=\frac{TP}{TP+FP},\quad \text{Recall}=\frac{TP}{TP+FN},\quad F_1=\frac{2\,P\,R}{P+R}.
+\]
+Precision cho biết lời cảnh báo đáng tin tới đâu; recall cho biết mô hình tìm được bao nhiêu phần người bệnh.
+
+\textbf{Vì sao accuracy dễ gây hiểu lầm.} Tập kiểm tra NHANES có 19,8\% người bệnh. Một mô hình luôn đoán ``không bệnh'' đã đạt accuracy 80,2\% nhưng recall bằng 0. Mô hình GBDT có TP 591, FN 226, FP 819, TN 2.494: accuracy chỉ 74,7\%, thấp hơn mô hình vô dụng kia, nhưng recall 72,3\%, precision 41,9\%, $F_1$ 0,53, nên hữu ích hơn hẳn. Trong sàng lọc, bỏ sót người bệnh thường nguy hiểm hơn báo nhầm, nên ưu tiên recall và xem thêm ROC-AUC, PR-AUC.
+
+\cauhoi{10}{Ứng dụng thực tế và khó khăn khi triển khai}{Compare classification and regression models in practical applications. Explain the main challenges of deploying a trained Deep Learning model as a real-world web application or API.}
+\traloi Mô hình phân loại hỗ trợ một \emph{quyết định} (có nên đi xét nghiệm không), nên phải chọn ngưỡng theo cái giá của báo nhầm và bỏ sót. Mô hình hồi quy cho một \emph{con số có đơn vị}, nên phải nêu kèm sai số điển hình. Cả hai đều phải so với một mốc đơn giản, như luôn đoán lớp đa số hoặc giữ nguyên giá hôm trước.
+
+Khó khăn khi đưa mô hình lên web hoặc API:
+\begin{enumerate}
+  \item \textbf{Tiền xử lý phải giống hệt lúc huấn luyện}: thứ tự đặc trưng, đơn vị, trung bình và độ lệch chuẩn. Sai ở đây mô hình vẫn trả ra một số trông hợp lệ.
+  \item \textbf{Đầu vào thực tế không sạch}: thiếu trường, sai đơn vị (mmol/L và mg/dL), ngoài miền dữ liệu.
+  \item \textbf{Phân phối thay đổi}: NHANES là người Mỹ, người dùng là người Việt, nên cần hiệu chỉnh lại.
+  \item \textbf{Vận hành}: độ trễ, bộ nhớ, phiên bản mô hình, giám sát và nhánh dự phòng khi một dịch vụ lỗi.
+  \item \textbf{An toàn}: bảo mật dữ liệu sức khỏe, giải thích kết quả, không trình bày xác suất như một chẩn đoán.
+\end{enumerate}
