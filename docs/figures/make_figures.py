@@ -4,6 +4,8 @@ Chạy từ thư mục gốc: .venv/bin/python docs/figures/make_figures.py
 """
 import csv
 import sys
+import textwrap
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,6 +15,7 @@ import joblib
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
+from matplotlib import patheffects
 from matplotlib.colors import ListedColormap
 from matplotlib.lines import Line2D
 from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score, roc_curve
@@ -29,6 +32,8 @@ from src.storage.graph_store import neo4j_driver
 OUT = Path(__file__).parent
 COLORS = {"Disease": "#d62728", "RiskFactor": "#ff7f0e", "Test": "#1f77b4", "Complication": "#b8860b",
           "Drug": "#9467bd", "Intervention": "#2ca02c"}
+REL_COLORS = {"TREATED_BY": "#2ca02c", "CAUSES": "#8c564b", "HAS_RISK_FACTOR": "#ff7f0e", "CONTRAINDICATED_IN": "#d62728",
+              "DIAGNOSED_BY": "#1f77b4", "SCREENED_BY": "#17becf", "PREVENTED_BY": "#e377c2"}
 
 
 def roc_pr():
@@ -69,29 +74,59 @@ def roc_pr():
 
 def knowledge_graph():
     with neo4j_driver().session() as s:
-        rows = [(r["h"], r["hl"], r["t"], r["tl"]) for r in s.run(
-            "MATCH (h)-[r]->(t) RETURN h.name AS h, labels(h)[0] AS hl, t.name AS t, labels(t)[0] AS tl")]
+        rows = sorted((r["h"], r["hl"], r["t"], r["tl"], r["r"]) for r in s.run(
+            "MATCH (h)-[r]->(t) RETURN h.name AS h, labels(h)[0] AS hl, t.name AS t, labels(t)[0] AS tl, type(r) AS r"))
     g = nx.MultiDiGraph()
-    g.add_edges_from(((hl, h), (tl, t)) for h, hl, t, tl in rows)  # khóa (loại, tên): có tên trùng ở hai loại
+    g.add_edges_from(((hl, h), (tl, t), {"rel": r}) for h, hl, t, tl, r in rows)  # khóa (loại, tên): có tên trùng ở hai loại
     assert (len(g), g.number_of_edges()) == (69, 104), (len(g), g.number_of_edges())  # số ghi trong báo cáo
-    # mỗi loại thực thể một cột: đọc được tên của cả 69 nút
-    cols = [["RiskFactor"], ["Disease", "Intervention"], ["Test", "Complication"], ["Drug"]]
-    pos = {}
-    for x, labels in enumerate(cols):
-        names = [n for lb in labels for n in sorted(g) if n[0] == lb]
-        for i, n in enumerate(names):
-            pos[n] = (x * 3.4, -(i + 0.5) * 24 / len(names))
-    fig, ax = plt.subplots(figsize=(13, 12))
-    nx.draw_networkx_edges(g, pos, ax=ax, edge_color="#999999", width=0.6, alpha=0.55, arrowsize=7, node_size=90)
-    nx.draw_networkx_nodes(g, pos, ax=ax, node_size=90, node_color=[COLORS[n[0]] for n in g])
+    nodes, W, H = list(g), 9.6, 13.2  # kích thước hình (inch), 1 đơn vị tọa độ = 1 inch
+    label = {n: textwrap.fill(n[1], 16) for n in nodes}
+    radius = {n: 0.10 + 0.027 * min(g.degree(n), 24) ** 0.75 for n in nodes}
+    init = nx.kamada_kawai_layout(nx.Graph(g))
+    p = np.array([init[n] for n in nodes])
+    p = (p - p.min(0)) / np.ptp(p, axis=0) * [W - 1.4, H - 2.2] + [0.7, 0.8]
+    # Đẩy các ô (nút + nhãn bên dưới) ra xa nhau cho tới khi không còn chồng
+    half_w = np.array([max(radius[n], 0.036 * max(map(len, label[n].split("\n")))) + 0.05 for n in nodes])
+    text_h = np.array([0.15 * (label[n].count("\n") + 1) for n in nodes])
+    r = np.array([radius[n] for n in nodes])
+    half_h, shift = r + text_h / 2 + 0.06, text_h / 2
+    for _ in range(4000):
+        c = p - np.c_[np.zeros(len(p)), shift]
+        d = c[:, None] - c[None]
+        over = np.stack([half_w[:, None] + half_w - abs(d[..., 0]), half_h[:, None] + half_h - abs(d[..., 1])], -1)
+        hit = (over > 0).all(-1) & ~np.eye(len(p), dtype=bool)
+        if not (over > 0.01).all(-1)[~np.eye(len(p), dtype=bool)].any():
+            break
+        x_first = over[..., 0] < over[..., 1]
+        sign = np.where(d >= 0, 1, -1)
+        p[:, 0] += 0.25 * (hit * x_first * (over[..., 0] + 0.01) * sign[..., 0]).sum(1)
+        p[:, 1] += 0.25 * (hit * ~x_first * (over[..., 1] + 0.01) * sign[..., 1]).sum(1)
+        p = np.clip(p, [0.65, 0.6], [W - 0.65, H - 1.15])
+    else:
+        raise RuntimeError("nhãn còn chồng nhau")
+    pos = dict(zip(nodes, p))
+    fig = plt.figure(figsize=(W, H))
+    ax = fig.add_axes((0, 0, 1, 1))
+    for u, v, rel in g.edges(data="rel"):
+        ax.annotate("", pos[v], pos[u], zorder=1, arrowprops={
+            "arrowstyle": "-|>", "color": REL_COLORS[rel], "lw": 1.1, "alpha": 0.65, "mutation_scale": 8,
+            "shrinkA": radius[u] * 72, "shrinkB": radius[v] * 72, "connectionstyle": "arc3,rad=0.08"})
     for n, (x, y) in pos.items():
-        ax.text(x + 0.09, y + 0.16, n[1], fontsize=9, bbox={"fc": "white", "ec": "none", "alpha": 0.75, "pad": 0.4})
-    ax.legend(handles=[Line2D([], [], marker="o", ls="", color=c, label=k) for k, c in COLORS.items()],
-              ncol=6, loc="upper center", bbox_to_anchor=(0.5, 1.0), frameon=False, fontsize=10)
-    ax.set_xlim(-0.3, 13)
+        ax.add_patch(plt.Circle((x, y), radius[n], fc=COLORS[n[0]], ec="white", lw=1.2, zorder=3))
+        ax.text(x, y - radius[n] - 0.04, label[n], ha="center", va="top", fontsize=8.8, linespacing=1.05, zorder=4,
+                fontweight="bold" if g.degree(n) >= 8 else "normal",
+                path_effects=[patheffects.withStroke(linewidth=2.5, foreground="white")])
+    count = Counter(n[0] for n in nodes)
+    rels = Counter(rel for *_, rel in g.edges(data="rel"))
+    first = ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=10, color=c, label=f"{k} ({count[k]})")
+                               for k, c in COLORS.items()], ncol=6, loc="upper center", bbox_to_anchor=(0.5, 0.995),
+                      frameon=False, fontsize=9.5, handletextpad=0.1, columnspacing=1.0)
+    ax.add_artist(first)
+    ax.legend(handles=[Line2D([], [], lw=2.5, color=c, label=f"{k} ({rels[k]})") for k, c in REL_COLORS.items()],
+              ncol=4, loc="upper center", bbox_to_anchor=(0.5, 0.972), frameon=False, fontsize=9.5)
+    ax.set(xlim=(0, W), ylim=(0, H))
     ax.axis("off")
-    fig.tight_layout()
-    fig.savefig(OUT / "v4_kg.pdf", bbox_inches="tight")
+    fig.savefig(OUT / "v4_kg.pdf")
 
 
 def q_policy():

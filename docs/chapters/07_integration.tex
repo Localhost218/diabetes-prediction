@@ -133,7 +133,12 @@ trong đó:
   \item $D_{\text{RAG}}$ là tập hợp \updiv{1.137}~đoạn văn bản y khoa (\texttt{kb\_chunks}) được chia theo mục từ \updiv{56}~tài liệu \updiii{(5 PDF tiếng Việt: QĐ 5481, 1470, 5904/QĐ-BYT, sổ tay võng mạc của Cục QLKCB, cẩm nang HCDC; \updiv{40 trang web được trích nguyên văn phần nội dung chính: Vinmec 14, Long Châu 13, BV Tâm Anh 8, Pharmacity 3} và 2 bản đăng lại QĐ 3087, 1760/QĐ-BYT; 4 tài liệu ADA 2024; 7 bản tóm tắt chủ đề do nhóm biên soạn)} trong \texttt{data/output/kb/kb\_sources/}, được nhúng thành vector 384~chiều bằng mô hình đa ngữ \texttt{paraphrase-multilingual-MiniLM-L12-v2}~\cite{reimers2020} \updiv{(mỗi đoạn được chia thành các cửa sổ 350~ký tự, gối nhau 50~ký tự, rồi lấy trung bình vector)} lưu trong Qdrant~\cite{qdrant} (chỉ mục HNSW~\cite{malkov2018}) song song với chỉ mục toàn văn BM25 trong SQLite FTS5~\cite{sqlitefts5}.
 \end{itemize}
 
-\figw{v4_kg}{\updiv{Đồ thị Tri thức $G_{\text{Neo4j}}$ (69~nút, 104~cạnh), màu nút theo loại thực thể.}}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.93\textheight,keepaspectratio]{v4_kg}
+\caption{Đồ thị Tri thức $G_{\text{Neo4j}}$ (69~nút, 104~cạnh). Màu nút là loại thực thể, màu cạnh là loại quan hệ, nút càng to càng có nhiều cạnh.}
+\label{fig:v4_kg}
+\end{figure}
 
 \begin{moi}
 \begin{table}[htbp]
