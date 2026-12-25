@@ -3,6 +3,14 @@ Mô hình dữ liệu quan hệ — chạy được trên SQLite (mặc định)
 
 JSON dùng kiểu JSONB khi ở Postgres. Cột `embedding` (pgvector) và `tsv` (tsvector) chỉ tồn tại
 khi chạy Postgres; với SQLite, vector nằm ở Qdrant và full-text ở bảng ảo FTS5 `kb_chunks_fts`.
+
+VỊ TRÍ TRONG LUỒNG (bảng nào do ai ghi):
+  chat_sessions, chat_messages                 routes_chat.py _run_turn(), routes_session.py
+  documents                                    routes_chat.py _store_uploads(), _persist_result()
+  agent_messages, consultations                routes_chat.py _persist_result()
+  kb_documents, kb_chunks                      knowledge/ingest.py ingest_documents()
+  kg_nodes, kg_edges                           graph_store.py SqlGraphStore (chỉ khi KG_BACKEND=sql)
+  Bảng dữ liệu huấn luyện (nhanes_samples...) không khai ở đây: src/models/datasets.py load_dataframe() tạo từ CSV.
 """
 
 import uuid
@@ -24,10 +32,12 @@ JSONB = JSON().with_variant(PG_JSONB(), "postgresql")  # JSON trên SQLite, JSON
 
 
 def _uuid() -> str:
+    """Mã định danh ngẫu nhiên 32 ký tự cho phiên, tin nhắn, tài liệu."""
     return uuid.uuid4().hex
 
 
 def _now() -> datetime:
+    """Giờ hiện tại (UTC) cho cột created_at của tin nhắn."""
     # Gán từ Python (độ phân giải micro giây) để các tin nhắn trong cùng giao dịch vẫn sắp xếp đúng thứ tự
     return datetime.now(timezone.utc)
 
@@ -47,6 +57,7 @@ class ChatSession(Base):
 
 
 class ChatMessage(Base):
+    """Một tin nhắn của người dùng hoặc bot; `data` của bot là bản rút gọn do _compact() tạo."""
     __tablename__ = "chat_messages"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
@@ -130,6 +141,9 @@ class KbDocument(Base):
 
 
 class KbChunk(Base):
+    """Một đoạn văn của tài liệu tri thức. `id` cũng là mã điểm trong Qdrant và là giá trị trong chunk_ids của cạnh
+    đồ thị.
+    """
     __tablename__ = "kb_chunks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -157,6 +171,7 @@ class KgNode(Base):
 
 
 class KgEdge(Base):
+    """Một cạnh của đồ thị trong phương án dự phòng SQL; `chunk_ids` trỏ về kb_chunks."""
     __tablename__ = "kg_edges"
     __table_args__ = (UniqueConstraint("head_id", "relation", "tail_id"),)
 

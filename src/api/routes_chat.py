@@ -1,5 +1,13 @@
 """
 Endpoint chat: nhận text và/hoặc file bệnh án, chạy một lượt hội chẩn đa tác tử, lưu kết quả.
+
+VỊ TRÍ TRONG LUỒNG (cửa vào chính của hệ thống):
+  Gọi bởi: giao diện, web/src/services/llmService.js sendChatStream() → fetch('/api/chat/stream').
+  Trong file này:
+    chat_stream / chat_upload_stream → _stream() ┐
+    chat / chat_upload (không stream) ───────────┴→ _run_turn()
+    _run_turn(): _memory() → _store_uploads() → Orchestrator.run_turn() → _compact() + _persist_result()
+  Đi tiếp: get_orchestrator().run_turn(...) trong src/agents/orchestrator.py, rồi quay lại đây để lưu và trả lời.
 """
 
 import asyncio
@@ -30,11 +38,14 @@ router = APIRouter(prefix="/api", tags=["chat"])
 MAX_FILES = 5
 
 
+# Khuôn JSON của tin nhắn chỉ có chữ. session_id trống = mở phiên mới.
 class ChatRequest(BaseModel):
     session_id: Optional[str] = None
     text: str
 
 
+# POST /api/chat: một lượt chat, chờ xong hết mới trả một cục JSON. Giao diện hiện dùng bản stream bên dưới;
+# bản này tiện cho kiểm thử bằng curl hoặc Swagger. Đi tiếp: _run_turn().
 @router.post("/chat")
 async def chat(req: ChatRequest):
     if not req.text.strip():
@@ -42,11 +53,13 @@ async def chat(req: ChatRequest):
     return await _run_turn(req.session_id, req.text, [])
 
 
+# POST /api/chat/upload: như chat() nhưng kèm file (multipart). Gọi tới: _read_uploads() → _run_turn().
 @router.post("/chat/upload")
 async def chat_upload(files: List[UploadFile] = File(...), text: str = Form(""), session_id: Optional[str] = Form(None)):
     return await _run_turn(session_id, text, await _read_uploads(files))
 
 
+# POST /api/chat/stream: đường giao diện dùng khi gửi tin nhắn không có file. Đi tiếp: _stream() → _run_turn().
 @router.post("/chat/stream")
 async def chat_stream(req: ChatRequest):
     """Như /chat nhưng trả NDJSON: từng thông điệp giữa các tác tử ngay khi xảy ra, rồi kết quả cuối."""
@@ -55,6 +68,7 @@ async def chat_stream(req: ChatRequest):
     return _stream(req.session_id, req.text, [])
 
 
+# POST /api/chat/upload/stream: đường giao diện dùng khi có file. Gọi tới: _read_uploads() rồi _stream().
 @router.post("/chat/upload/stream")
 async def chat_upload_stream(files: List[UploadFile] = File(...), text: str = Form(""),
                              session_id: Optional[str] = Form(None)):
@@ -62,10 +76,22 @@ async def chat_upload_stream(files: List[UploadFile] = File(...), text: str = Fo
 
 
 def _stream(session_id: Optional[str], text: str, uploads: List[tuple]) -> StreamingResponse:
+    """Chạy _run_turn() ở một task riêng và đẩy từng sự kiện về trình duyệt ngay khi xảy ra.
+
+    Vì một lượt mất nhiều giây, người dùng thấy các tác tử đang nói gì thay vì màn hình chờ.
+    Trả: NDJSON, mỗi dòng một sự kiện: message | graph | profile | final | error.
+    Gọi bởi: chat_stream(), chat_upload_stream().
+    Cơ chế: turn() bỏ sự kiện vào hàng đợi `queue`, body() lấy ra gửi đi; None trong hàng đợi = hết.
+    """
     queue: asyncio.Queue = asyncio.Queue()
     counter = {"i": 0}
 
     def on_message(msg: AgentMessage) -> None:
+        """Được gọi mỗi khi MessageBus ghi một thư: đổi thư thành sự kiện "message" (kèm câu tóm tắt).
+
+        Thư trả lời của KnowledgeAgent có cạnh đồ thị thì đẩy thêm sự kiện "graph" để giao diện vẽ.
+        Gọi tới: summarize() trong src/communication/summary.py, _graph_view().
+        """
         m = msg.to_dict()
         counter["i"] += 1
         queue.put_nowait({"type": "message", "i": counter["i"], "summary": summarize(m),
@@ -75,6 +101,7 @@ def _stream(session_id: Optional[str], text: str, uploads: List[tuple]) -> Strea
             queue.put_nowait({"type": "graph", **_graph_view(graph)})
 
     async def turn():
+        """Chạy trọn một lượt rồi bỏ "final" (hoặc "error") vào hàng đợi; luôn kết thúc bằng None."""
         try:
             result = await _run_turn(session_id, text, uploads, sink=on_message,
                                      on_profile=lambda summary: queue.put_nowait({"type": "profile", "summary": summary}))
@@ -88,11 +115,13 @@ def _stream(session_id: Optional[str], text: str, uploads: List[tuple]) -> Strea
             queue.put_nowait(None)
 
     async def body():
+        """Bộ phát: lấy sự kiện khỏi hàng đợi, đổi thành một dòng JSON và gửi cho trình duyệt."""
         task = asyncio.create_task(turn())
         try:
             while (event := await queue.get()) is not None:
                 yield json.dumps(event, ensure_ascii=False, default=str) + "\n"
         finally:
+            # Người dùng đóng trang giữa chừng → hủy luôn lượt đang chạy, khỏi tốn máy.
             if not task.done():
                 task.cancel()
 
@@ -101,13 +130,21 @@ def _stream(session_id: Optional[str], text: str, uploads: List[tuple]) -> Strea
 
 
 def _graph_view(graph: Dict[str, Any], limit: int = 30) -> Dict[str, Any]:
-    """Phần đồ thị tri thức mà KnowledgeAgent vừa duyệt (nút xuất phát + các cạnh 1–2 bước) để vẽ trên giao diện."""
+    """Phần đồ thị tri thức mà KnowledgeAgent vừa duyệt (nút xuất phát + các cạnh 1–2 bước) để vẽ trên giao diện.
+
+    Gọi bởi: on_message() (đẩy trực tiếp) và _compact() (lưu kèm tin nhắn).
+    """
     edges = [{k: e.get(k) for k in ("head", "head_label", "relation", "tail", "tail_label", "hops")}
              for e in graph.get("edges", [])[:limit]]
     return {"entities": graph.get("start_entities", []), "edges": edges}
 
 
 async def _read_uploads(files: List[UploadFile]) -> List[tuple]:
+    """Đọc file vào bộ nhớ và chặn sớm file sai: quá 5 file, quá dung lượng (413), sai định dạng (415).
+
+    Trả: danh sách (tên, loại, dữ liệu thô).
+    Gọi bởi: chat_upload(), chat_upload_stream(). Gọi tới: detect_kind() trong document_processing/loaders.py.
+    """
     if len(files) > MAX_FILES:
         raise HTTPException(400, f"Tối đa {MAX_FILES} file mỗi tin nhắn")
     uploads = []
@@ -121,6 +158,8 @@ async def _read_uploads(files: List[UploadFile]) -> List[tuple]:
     return uploads
 
 
+# GET /api/documents/{id}/content: trả lại file gốc để xem trong khung chat (MainChat.jsx gọi).
+# Tra bảng documents lấy vị trí file, rồi đọc file từ object storage.
 @router.get("/documents/{document_id}/content")
 async def document_content(document_id: str):
     with session_scope() as s:
@@ -133,11 +172,21 @@ async def document_content(document_id: str):
 
 
 # ---------------------------------------------------------------------------
+# Các loại thư của bước tiếp nhận. Orchestrator gửi thư KHÁC các loại này = đã sang bước sau (xem sink() bên dưới).
 INTAKE_TYPES = {"EXTRACT_FROM_TEXT", "SCOPE_CHECK", "PARSE_DOCUMENT"}
 
 
 async def _run_turn(session_id: Optional[str], text: str, uploads: List[tuple], sink=None,
                     on_profile=None) -> Dict[str, Any]:
+    """TRÁI TIM CỦA FILE: xử lý trọn một lượt chat từ lúc nhận tới lúc lưu xong.
+
+    Nhận: phiên, chữ, file đã đọc; sink/on_profile là hai hàm đẩy sự kiện (chỉ có khi stream).
+    Trả: {session, user_message, bot_message}.
+    Gọi bởi: chat(), chat_upload(), turn().
+    Gọi tới: _memory(), _store_uploads(), get_orchestrator(), _compact(), _persist_result().
+    Đi tiếp: giữa hàm này luồng nhảy sang OrchestratorAgent.run_turn(), xong thì quay về đây để lưu.
+    """
+    # B1. Mở phiên (hoặc tạo mới), lấy hồ sơ đã tích lũy và bộ nhớ hội thoại.
     with session_scope() as s:
         session = s.get(ChatSession, session_id) if session_id else None
         if session is None:
@@ -148,9 +197,11 @@ async def _run_turn(session_id: Optional[str], text: str, uploads: List[tuple], 
         profile = PatientProfile.model_validate(session.profile or {})
         history, last_assessment = _memory(s, session_id)
 
+    # B2. Lưu file lên object storage TRƯỚC: thư gửi DocumentAgent chỉ mang địa chỉ file, không mang nội dung.
     documents = await _store_uploads(session_id, uploads)
     attachments = [{"document_id": d["document_id"], "filename": d["filename"], "mime_type": d["mime_type"]}
                    for d in documents]
+    # B3. Ghi tin nhắn người dùng ngay, để hội đồng có lỗi thì tin nhắn vẫn còn.
     with session_scope() as s:
         user_msg = ChatMessage(session_id=session_id, sender="user", text=text, attachments=attachments)
         s.add(user_msg)
@@ -161,6 +212,7 @@ async def _run_turn(session_id: Optional[str], text: str, uploads: List[tuple], 
         stream_msg, sent = sink, []
 
         def sink(msg: AgentMessage) -> None:
+            """Bọc hàm đẩy sự kiện: thêm việc đẩy hồ sơ lên cột trái đúng lúc bước tiếp nhận vừa xong."""
             stream_msg(msg)
             # Orchestrator rời bước tiếp nhận = hồ sơ đã gộp xong → đẩy hồ sơ lên giao diện trước khi hội đồng chạy
             if not sent and msg.sender == "Orchestrator" and msg.performative == "REQUEST" \
@@ -168,6 +220,8 @@ async def _run_turn(session_id: Optional[str], text: str, uploads: List[tuple], 
                 sent.append(True)
                 on_profile(profile.summary_vi())
 
+    # B4. Gắn sink vào lượt này rồi chạy hội đồng. Từ đây luồng sang src/agents/orchestrator.py run_turn().
+    # run_turn() sửa trực tiếp đối tượng `profile`, nên sau lời gọi này profile đã có dữ liệu mới.
     token = stream_sink.set(sink)
     try:
         result = await get_orchestrator().run_turn(profile, text, documents, history, last_assessment)
@@ -181,6 +235,7 @@ async def _run_turn(session_id: Optional[str], text: str, uploads: List[tuple], 
     finally:
         stream_sink.reset(token)
 
+    # B5. Lưu: hồ sơ mới, tiêu đề phiên, tin nhắn bot, nhật ký thư và kết quả hội chẩn. Lượt lỗi thì hồ sơ giữ như cũ.
     with session_scope() as s:
         session = s.get(ChatSession, session_id)
         if result is not None:
@@ -202,7 +257,12 @@ HISTORY_TURNS = 10
 
 
 def _memory(s, session_id: str):
-    """Bộ nhớ của phiên: các tin nhắn gần nhất + kết quả hội chẩn gần nhất (đọc từ DB quan hệ)."""
+    """Bộ nhớ của phiên: các tin nhắn gần nhất + kết quả hội chẩn gần nhất (đọc từ DB quan hệ).
+
+    Trả: (10 tin nhắn gần nhất theo thứ tự thời gian, kết quả hội chẩn gần nhất hoặc None).
+    Gọi bởi: _run_turn(). Đi tiếp: hai tham số history, last_assessment của run_turn(); nhờ last_assessment mà câu
+    "vì sao nguy cơ cao?" được trả lời từ bộ nhớ, không phải chạy lại hội đồng.
+    """
     rows = s.scalars(select(ChatMessage).where(ChatMessage.session_id == session_id)
                      .order_by(ChatMessage.created_at.desc()).limit(HISTORY_TURNS)).all()[::-1]
     history = []
@@ -223,6 +283,11 @@ def _memory(s, session_id: str):
 
 
 async def _store_uploads(session_id: str, uploads: List[tuple]) -> List[Dict[str, Any]]:
+    """Lưu từng file lên object storage + ghi bảng documents. Cùng nội dung (sha256) trong một phiên thì dùng lại.
+
+    Gọi bởi: _run_turn(). Gọi tới: get_storage(), _doc_payload().
+    Đi tiếp: danh sách trả về trở thành payload PARSE_DOCUMENT gửi cho DocumentAgent.
+    """
     storage = get_storage()
     documents = []
     for filename, mime, data in uploads:
@@ -244,11 +309,18 @@ async def _store_uploads(session_id: str, uploads: List[tuple]) -> List[Dict[str
 
 
 def _doc_payload(doc: Document) -> Dict[str, Any]:
+    """Một hàng documents → dict địa chỉ file (đúng các khóa DocumentAgent.handle cần). Gọi bởi: _store_uploads()."""
     return {"document_id": doc.id, "filename": doc.filename, "mime_type": doc.mime_type,
             "bucket": doc.bucket, "object_key": doc.object_key}
 
 
 def _persist_result(s, session_id: str, message_id: str, profile: PatientProfile, result: Dict[str, Any]) -> None:
+    """Ghi kết quả đầy đủ của lượt vào ba bảng của DB.
+
+    documents: trạng thái đọc file; agent_messages: mọi thư các tác tử đã gửi; consultations: chỉ có hàng mới
+    khi lượt đó thật sự có hội chẩn.
+    Gọi bởi: _run_turn(). Gọi tới: _jsonable().
+    """
     for d in result["data"].get("documents", []):
         doc = s.get(Document, d["document_id"])
         if doc is not None:
@@ -269,7 +341,11 @@ def _persist_result(s, session_id: str, message_id: str, profile: PatientProfile
 
 
 def _compact(result: Dict[str, Any]) -> Dict[str, Any]:
-    """Dữ liệu gửi kèm tin nhắn bot cho giao diện (bản rút gọn; bản đầy đủ nằm trong consultations/agent_messages)."""
+    """Dữ liệu gửi kèm tin nhắn bot cho giao diện (bản rút gọn; bản đầy đủ nằm trong consultations/agent_messages).
+
+    Gọi bởi: _run_turn(). Gọi tới: summarize(), _graph_view(), _jsonable().
+    Đi tiếp: cột chat_messages.data → giao diện dùng để vẽ thẻ kết quả, phòng hội chẩn, đồ thị, trích dẫn.
+    """
     d = result["data"]
     out: Dict[str, Any] = {
         "intent": d["intent"], "plan": result["plan"], "generated_by": result["generated_by"],
@@ -278,6 +354,7 @@ def _compact(result: Dict[str, Any]) -> Dict[str, Any]:
                                           "msg_type", "elapsed_ms")} | {"summary": summarize(m)}
                        for m in result["transcript"]],
     }
+    # Lượt có hội chẩn: chọn phần cần hiển thị từ kết luận, mô hình, đồ thị và gợi ý can thiệp.
     if "consensus" in d:
         c, ml = d["consensus"], d["prediction"]["risk_model"]
         out["consensus"] = {k: c[k] for k in ("risk_level", "risk_label", "consensus_risk_score", "glycemic_status",
@@ -307,6 +384,7 @@ def _compact(result: Dict[str, Any]) -> Dict[str, Any]:
             )
         }
         out["profile_summary"] = d.get("profile_summary", [])
+    # Lượt hỏi kiến thức: chỉ có trích dẫn và đường đi trên đồ thị.
     if "knowledge" in d and "consensus" not in d:
         out["citations"] = d["knowledge"].get("citations", [])
         if d["knowledge"].get("graph_rag", {}).get("edges"):
@@ -318,16 +396,27 @@ def _compact(result: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _jsonable(obj: Any) -> Any:
+    """Ép mọi thứ về kiểu JSON (số numpy → float, còn lại → chuỗi) vì cột JSON của DB không nhận kiểu numpy. Gọi bởi:
+    _compact(), _persist_result().
+    """
     import json
     return json.loads(json.dumps(obj, ensure_ascii=False, default=lambda o: float(o) if hasattr(o, "__float__") else str(o)))
 
 
 def _title(text: str, documents: List[Dict[str, Any]]) -> str:
+    """Tên phiên = 60 ký tự đầu của tin nhắn đầu tiên; chỉ có file thì lấy tên file.
+
+    Chỉ dùng khi phiên còn mang tên mặc định "Cuộc trò chuyện mới".
+    Gọi bởi: _run_turn().
+    """
     base = text.strip() or (f"Bệnh án: {documents[0]['filename']}" if documents else "Cuộc trò chuyện mới")
     return base[:60] + ("…" if len(base) > 60 else "")
 
 
 def _ascii(name: str) -> str:
+    """Tên file bỏ dấu, chỉ giữ ký tự an toàn, để dùng làm khóa lưu trữ và header HTTP. Gọi bởi: _store_uploads(),
+    document_content().
+    """
     import re
     import unicodedata
     plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()

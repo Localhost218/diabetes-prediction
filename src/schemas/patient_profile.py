@@ -4,6 +4,13 @@ PatientProfile — "Blackboard" dùng chung giữa các tác tử.
 Mỗi trường lưu kèm nguồn (text / file:<tên> / derived) và độ tin cậy, để ConsensusCriticAgent
 phân biệt được giá trị người dùng cung cấp với giá trị suy luận hoặc bị thiếu.
 Hệ thống KHÔNG tự điền giá trị mặc định cho các trường lâm sàng.
+
+VỊ TRÍ TRONG LUỒNG:
+  Điền bởi: lab_extractor.py (regex), prompts.py to_profile() (LLM), apply_form() (form), consultation() (API).
+  Gộp ở: run_turn() trong orchestrator.py, bằng merge().
+  Đọc bởi: mọi tác tử; mô hình đọc qua profile_to_row() trong src/models/datasets.py.
+  Lưu ở: cột chat_sessions.profile; lượt sau _run_turn() đọc lại, nhờ vậy hồ sơ tích lũy dần.
+  Ghi một giá trị luôn đi qua set(): sai kiểu hoặc ngoài miền hợp lệ thì bị loại ngay tại đó.
 """
 
 from dataclasses import dataclass
@@ -15,6 +22,7 @@ from pydantic import BaseModel, Field
 
 @dataclass(frozen=True)
 class FieldSpec:
+    """Mô tả một trường: tên tiếng Việt, kiểu, miền hợp lệ, đơn vị, câu dùng để hỏi người bệnh."""
     label_vi: str
     kind: str  # number | int | bool | sex
     valid_range: Optional[Tuple[float, float]] = None
@@ -22,6 +30,7 @@ class FieldSpec:
     question_vi: str = ""
 
 
+# Danh mục mọi trường của hồ sơ. Thêm một chỉ số mới = thêm một dòng ở đây.
 FIELD_SPECS: Dict[str, FieldSpec] = {
     "age_years": FieldSpec("Tuổi", "int", (1, 120), "tuổi", "Bạn bao nhiêu tuổi?"),
     "sex": FieldSpec("Giới tính", "sex", None, "", "Giới tính của bạn là nam hay nữ?"),
@@ -89,6 +98,7 @@ GLYCEMIC_FIELDS = ["glucose_fasting_mgdl", "hba1c_percent", "ogtt_2h_mgdl", "glu
 RECOMMENDED_FIELDS = ["sex", "high_bp", "family_history", "waist_cm"]
 
 
+# Một giá trị kèm lý lịch: từ đâu, tin tới mức nào, trích từ câu nào, có điểm gì cần nghi ngờ (flags).
 class FieldValue(BaseModel):
     value: Any
     source: str  # "text" | "file:<tên file>" | "derived" | "form"
@@ -98,12 +108,14 @@ class FieldValue(BaseModel):
     updated_at: str = Field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
 
 
+# Hai nguồn cho hai giá trị khác nhau của cùng một trường; giữ cả hai để hỏi lại người dùng.
 class Conflict(BaseModel):
     field: str
     existing: FieldValue
     incoming: FieldValue
 
 
+# Hồ sơ của một người trong suốt phiên chat.
 class PatientProfile(BaseModel):
     fields: Dict[str, FieldValue] = Field(default_factory=dict)
     glucose_history: Optional[List[float]] = None  # chuỗi glucose (mg/dL) cho RNN
@@ -115,15 +127,21 @@ class PatientProfile(BaseModel):
 
     # ---------- truy cập ----------
     def get(self, name: str, default: Any = None) -> Any:
+        """Lấy giá trị của một trường (bỏ phần lý lịch); chưa có thì trả default."""
         fv = self.fields.get(name)
         return fv.value if fv is not None else default
 
     def has(self, name: str) -> bool:
+        """Trường này đã có giá trị chưa."""
         return name in self.fields
 
     def set(self, name: str, value: Any, source: str, confidence: float = 1.0, evidence: Optional[str] = None,
             flags: Optional[List[str]] = None) -> bool:
-        """Ghi một trường sau khi kiểm tra miền giá trị. Trả về False nếu giá trị bị loại."""
+        """Ghi một trường sau khi kiểm tra miền giá trị. Trả về False nếu giá trị bị loại.
+
+        Khác với giá trị cũ từ nguồn khác thì ghi thêm Conflict, và giá trị MỚI được dùng.
+        Gọi bởi: mọi nơi điền hồ sơ. Gọi tới: _coerce(), _close().
+        """
         spec = FIELD_SPECS.get(name)
         if spec is None or value is None:
             return False
@@ -143,13 +161,18 @@ class PatientProfile(BaseModel):
         return True
 
     def apply_form(self, values: Dict[str, Any]) -> List[str]:
-        """Ghi các trường nhập từ form (bỏ qua ô trống); trả về tên các trường bị loại vì sai miền giá trị."""
+        """Ghi các trường nhập từ form (bỏ qua ô trống); trả về tên các trường bị loại vì sai miền giá trị. Gọi bởi:
+        save_profile() trong routes_session.py.
+        """
         rejected = [name for name, v in values.items() if v not in (None, "") and not self.set(name, v, "form")]
         self.derive()
         return rejected
 
     def merge(self, other: "PatientProfile") -> List[str]:
-        """Gộp dữ liệu mới vào hồ sơ; trả về danh sách trường đã cập nhật."""
+        """Gộp dữ liệu mới vào hồ sơ; trả về danh sách trường đã cập nhật.
+
+        Gọi bởi: run_turn(). Danh sách trả về khác rỗng = lượt này có dữ liệu mới → hội đồng chạy lại.
+        """
         updated = []
         for name, fv in other.fields.items():
             if self.set(name, fv.value, fv.source, fv.confidence, fv.evidence, fv.flags):
@@ -165,7 +188,11 @@ class PatientProfile(BaseModel):
         return updated
 
     def derive(self) -> None:
-        """Suy ra các trường phụ thuộc (BMI từ chiều cao/cân nặng, tăng huyết áp từ số đo...)."""
+        """Suy ra các trường phụ thuộc (BMI từ chiều cao/cân nặng, tăng huyết áp từ số đo...).
+
+        Nguồn ghi là "derived", nên khi người dùng khai trực tiếp thì giá trị khai thắng mà không báo mâu thuẫn.
+        Gọi bởi: merge(), apply_form(), to_profile(), extract_profile(), apply_yes_no() và các tác tử bóc dữ liệu.
+        """
         h, w = self.get("height_cm"), self.get("weight_kg")
         if h and w and (not self.has("bmi") or self.fields["bmi"].source == "derived"):
             self.set("bmi", round(w / (h / 100) ** 2, 1), "derived", 0.95, f"{w} kg / ({h} cm)²")
@@ -193,19 +220,32 @@ class PatientProfile(BaseModel):
 
     # ---------- đánh giá đủ dữ liệu ----------
     def has_glycemic(self) -> bool:
+        """Đã có ít nhất một xét nghiệm đường huyết hoặc chuỗi đo chưa. Gọi bởi: missing_recommended(),
+        rule_questions().
+        """
         return any(self.has(f) for f in GLYCEMIC_FIELDS) or bool(self.glucose_history)
 
     def missing_required(self) -> List[str]:
+        """Các trường bắt buộc còn thiếu (tuổi, BMI). Rỗng thì chạy dự đoán được. Gọi bởi: is_ready(), run_turn(),
+        consultation().
+        """
         return [f for f in REQUIRED_FIELDS if not self.has(f)]
 
     def missing_recommended(self) -> List[str]:
+        """Các trường nên hỏi thêm cho kết quả sát hơn; thiếu vẫn dự đoán được. Gọi bởi: run_turn()."""
         labs = [] if self.has_glycemic() else ["glucose_fasting_mgdl"]
         return labs + [f for f in RECOMMENDED_FIELDS if not self.has(f)]
 
     def is_ready(self) -> bool:
+        """Đủ dữ liệu tối thiểu để chạy mô hình chưa. run_turn() dùng để quyết định hỏi tiếp hay dự đoán. Gọi bởi:
+        run_turn(), _decide_intent(), consultation().
+        """
         return not self.missing_required()
 
     def summary_vi(self) -> List[str]:
+        """Hồ sơ dạng danh sách dòng chữ "Tên: giá trị (nguồn)", dùng để hiển thị và đưa vào prompt. Gọi bởi:
+        run_turn(), _classify(), _run_turn(), save_profile(), session_dict().
+        """
         lines = [f"{FIELD_SPECS[name].label_vi}: {format_value(name, fv.value)} ({_source_vi(fv.source)})"
                  for name, fv in self.fields.items()]
         if self.glucose_history:
@@ -214,6 +254,9 @@ class PatientProfile(BaseModel):
 
 
 def format_value(name: str, value: Any) -> str:
+    """Giá trị → chữ cho người đọc: True → "Có", 1 → "Nam", 6.5 → "6.5 %". Gọi bởi: summary_vi(), rule_questions(),
+    _conclude().
+    """
     spec = FIELD_SPECS[name]
     if spec.kind == "bool":
         return "Có" if value else "Không"
@@ -223,10 +266,12 @@ def format_value(name: str, value: Any) -> str:
 
 
 def source_vi(source: str) -> str:
+    """Bản công khai của _source_vi(), cho hội đồng và scope.py dùng. Gọi bởi: rule_questions(), _conclude()."""
     return _source_vi(source)
 
 
 def _coerce(spec: FieldSpec, value: Any) -> Any:
+    """Ép giá trị về đúng kiểu của trường ("nam" → 1, "có" → True, "62" → 62). Không ép được → None. Gọi bởi: set()."""
     try:
         if spec.kind == "bool":
             if isinstance(value, str):
@@ -249,6 +294,9 @@ def _coerce(spec: FieldSpec, value: Any) -> Any:
 
 
 def _close(a: Any, b: Any) -> bool:
+    """Hai giá trị coi là như nhau khi lệch không quá 2% (hoặc 0,05): khỏi báo mâu thuẫn chỉ vì làm tròn. Gọi bởi:
+    set().
+    """
     try:
         return abs(float(a) - float(b)) <= max(0.02 * abs(float(a)), 0.05)
     except (TypeError, ValueError):
@@ -256,6 +304,7 @@ def _close(a: Any, b: Any) -> bool:
 
 
 def _source_vi(source: str) -> str:
+    """Mã nguồn → chữ: "file:a.pdf" → "từ file a.pdf", "text" → "bạn cung cấp". Gọi bởi: source_vi(), summary_vi()."""
     if source.startswith("file:"):
         return f"từ file {source[5:]}"
     return {"text": "bạn cung cấp", "derived": "tính toán", "form": "nhập form"}.get(source, source)

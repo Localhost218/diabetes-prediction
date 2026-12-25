@@ -12,6 +12,8 @@ VẤN ĐÁP — VỊ TRÍ TRONG LUỒNG:
   Trả:  SCOPE_ISSUES / CLARIFICATION_PLAN {questions (tối đa 2/lượt, có cờ blocking), uncovered}
   Câu hỏi blocking (thai phụ, trẻ em…) làm Orchestrator dừng trước khi chạy hội đồng.
   Tác tử loại: hướng mục tiêu (goal-based) — hỏi đúng thứ còn thiếu để đi tới kết luận an toàn.
+  Đi tiếp: SCOPE_CHECK → _scope_check() → src/llm; PLAN_QUESTIONS → src/knowledge/scope.py; câu hỏi được chọn
+           quay về Orchestrator rồi sang ResponseAgent để viết ra.
 """
 
 import re
@@ -23,18 +25,29 @@ from src.llm.client import llm
 from src.llm.prompts import SCOPE_SYSTEM, ScopeCheck, format_history
 from src.schemas.patient_profile import FIELD_SPECS, PatientProfile
 
+# Lý do LLM nêu → trường hồ sơ tương ứng; trường đã có giá trị thì khỏi hỏi lại.
 REASON_FIELD = {
     "PREGNANCY": "pregnant", "ALREADY_DIAGNOSED": "diagnosed_diabetes", "ON_DIABETES_MEDS": "glucose_lowering_meds",
     "HBA1C_UNRELIABLE": "hba1c_interference", "ACUTE_ILLNESS_OR_DRUG": "acute_illness",
 }
+# LLM chỉ được quyền dừng cả lượt với hai lý do này; các lý do khác chỉ được hỏi kèm.
 LLM_MAY_BLOCK = {"PREGNANCY", "PEDIATRIC"}
 
 
 class ClarificationAgent(BaseAgent):
+    """Tác tử quyết định có cần hỏi lại người dùng không, và hỏi câu nào trước."""
     name = "ClarificationAgent"
     handles = {"SCOPE_CHECK", "PLAN_QUESTIONS"}
 
     async def handle(self, msg: AgentMessage) -> AgentMessage:
+        """Nhận hai loại thư ở hai thời điểm khác nhau của cùng một lượt.
+
+        SCOPE_CHECK (bước 1): nhờ LLM tìm điểm bất thường trong tin nhắn → SCOPE_ISSUES.
+        PLAN_QUESTIONS (bước 3, hồ sơ đã gộp): gom câu hỏi theo luật + câu hỏi từ LLM, chọn tối đa 2 →
+        CLARIFICATION_PLAN.
+        Gọi bởi: MessageBus.send(). Gọi tới: _scope_check(), rule_questions(), _repeats_rule_question(),
+        select_questions().
+        """
         # ĐIỂM VÀO: SCOPE_CHECK (tầng LLM) hoặc PLAN_QUESTIONS (tầng luật + gộp câu hỏi LLM)
         if msg.msg_type == "SCOPE_CHECK":
             return self.reply(msg, "SCOPE_ISSUES", await _scope_check(msg.payload["text"], msg.payload.get("history")))
@@ -67,12 +80,18 @@ class ClarificationAgent(BaseAgent):
 
 
 def _repeats_rule_question(question: str, candidates) -> bool:
-    """Câu LLM hỏi lại đúng chỉ số mà luật đã định hỏi (ví dụ lại hỏi đường huyết lúc đói)."""
+    """Câu LLM hỏi lại đúng chỉ số mà luật đã định hỏi (ví dụ lại hỏi đường huyết lúc đói). Gọi bởi: handle()."""
     q = _norm(question)
     return any(c.get("field") and _norm(FIELD_SPECS[c["field"]].label_vi) in q for c in candidates)
 
 
 async def _scope_check(text: str, history) -> Dict[str, Any]:
+    """Nhờ LLM đọc tin nhắn, chỉ ra điều khiến kết quả sàng lọc có thể sai.
+
+    Trả: {issues (tối đa 2), rejected, method}. Vấn đề không trích được nguyên văn tin nhắn thì bị loại.
+    Gọi bởi: handle() với SCOPE_CHECK. Gọi tới: format_history(), llm.parse().
+    Đi tiếp: run_turn() giữ issues lại và gửi kèm trong thư PLAN_QUESTIONS.
+    """
     if not llm.enabled or not text:
         return {"issues": [], "method": "disabled"}
     context = format_history(history or [])
@@ -88,4 +107,5 @@ async def _scope_check(text: str, history) -> Dict[str, Any]:
 
 
 def _norm(s: str) -> str:
+    """Chữ thường, gộp khoảng trắng, bỏ dấu ngoặc/dấu câu hai đầu, để so hai đoạn chữ có "giống nhau" không."""
     return re.sub(r"\s+", " ", (s or "").strip(" \"'“”….").lower())

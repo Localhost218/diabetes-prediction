@@ -8,6 +8,12 @@ Mô tả các bộ dữ liệu huấn luyện của nhánh DB → ML/DL.
 
 Cả hai dùng chung quy ước: đặc trưng chưa biết = NaN (không điền trung vị), vì người dùng chatbot thường
 chỉ khai một phần thông tin.
+
+VỊ TRÍ TRONG LUỒNG:
+  Lúc huấn luyện: scripts/train_model.py run() → load_dataframe() → mask_augment() → GradientBoostingRisk.train(),
+  MLPRisk.train().
+  Lúc dự đoán:    risk_report() trong tabular_ml.py → spec.profile_to_row(hồ sơ) → một hàng đặc trưng → mô hình.
+  Hai lúc dùng CÙNG một danh sách `features`, nhờ vậy thứ tự và ý nghĩa cột không bao giờ lệch nhau.
 """
 
 from dataclasses import dataclass
@@ -23,6 +29,7 @@ from src.schemas.patient_profile import PatientProfile
 
 @dataclass(frozen=True)
 class DatasetSpec:
+    """Bản mô tả một bộ dữ liệu: bảng nào, cột nào là đặc trưng, cột nào là nhãn, đổi hồ sơ thành hàng ra sao."""
     name: str
     title: str
     table: str
@@ -36,16 +43,19 @@ class DatasetSpec:
 
 
 def _b(profile: PatientProfile, name: str) -> Optional[float]:
+    """Trường có/không → 1.0 / 0.0; chưa biết → None (sẽ thành NaN). Gọi bởi: _nhanes_row(), _brfss_row(), _vn_row()."""
     v = profile.get(name)
     return None if v is None else float(bool(v))
 
 
 def _num(profile: PatientProfile, name: str) -> Optional[float]:
+    """Trường số → float; chưa biết → None. Gọi bởi: _nhanes_row(), _brfss_row(), _vn_row()."""
     v = profile.get(name)
     return None if v is None else float(v)
 
 
 # ---------------------------------------------------------------- NHANES
+# 14 đặc trưng, KHÔNG có glucose hay HbA1c: nhãn bệnh được tạo từ chính hai xét nghiệm đó, đưa vào là lộ đáp án.
 NHANES_FEATURES = ["age_years", "sex", "bmi", "waist_cm", "systolic_bp", "diastolic_bp", "high_bp", "high_chol",
                    "family_history", "smoker", "phys_activity", "heart_disease", "stroke", "sleep_hours"]
 NHANES_VI = {
@@ -59,6 +69,7 @@ NHANES_VI = {
 
 
 def _nhanes_row(profile: PatientProfile) -> Dict[str, Optional[float]]:
+    """Hồ sơ → 14 đặc trưng NHANES. Gọi bởi: risk_report() qua spec.profile_to_row (mô hình chính)."""
     return {
         "age_years": _num(profile, "age_years"), "sex": _num(profile, "sex"), "bmi": _num(profile, "bmi"),
         "waist_cm": _num(profile, "waist_cm"), "systolic_bp": _num(profile, "systolic_bp"),
@@ -70,7 +81,7 @@ def _nhanes_row(profile: PatientProfile) -> Dict[str, Optional[float]]:
     }
 
 
-# ---------------------------------------------------------------- BRFSS 2011–2023
+# ---------------------------------------------------------------- BRFSS 2021–2023
 BRFSS_FEATURES = ["age_years", "sex", "bmi", "high_bp", "high_chol", "smoker", "phys_activity", "heart_disease",
                   "stroke", "heavy_alcohol", "gen_hlth", "fruits_daily", "vegetables_daily"]
 BRFSS_VI = {f: NHANES_VI[f] for f in BRFSS_FEATURES if f in NHANES_VI} | {
@@ -79,6 +90,11 @@ BRFSS_VI = {f: NHANES_VI[f] for f in BRFSS_FEATURES if f in NHANES_VI} | {
 
 
 def _brfss_row(profile: PatientProfile) -> Dict[str, Optional[float]]:
+    """Hồ sơ → 13 đặc trưng BRFSS. Gọi bởi: risk_report() qua spec.profile_to_row (mô hình quy mô lớn).
+
+    Lưu ý: `smoker` trong BRFSS là "từng hút ít nhất 100 điếu", trong NHANES là "đang hút"; hồ sơ chỉ có một câu trả lời
+    nên cả hai bộ nhận cùng một giá trị.
+    """
     return {
         "age_years": _num(profile, "age_years"), "sex": _num(profile, "sex"), "bmi": _num(profile, "bmi"),
         "high_bp": _b(profile, "high_bp"), "high_chol": _b(profile, "high_chol"), "smoker": _b(profile, "smoker"),
@@ -104,13 +120,14 @@ VN_VI = {
 
 
 def age_to_group(age_years: float) -> int:
-    """Tuổi thực → nhóm tuổi 13 bậc (1: 18–24, 2: 25–29, ..., 12: 75–79, 13: ≥ 80)."""
+    """Tuổi thực → nhóm tuổi 13 bậc (1: 18–24, 2: 25–29, ..., 12: 75–79, 13: ≥ 80). Gọi bởi: _vn_row()."""
     if age_years < 25:
         return 1
     return int(min(13, 2 + (age_years - 25) // 5))
 
 
 def _vn_row(profile: PatientProfile) -> Dict[str, Optional[float]]:
+    """Hồ sơ → 18 đặc trưng của bộ vn; bốn trường chatbot không hỏi thì để None. Chỉ chạy khi PREDICTION_DATASET=vn."""
     waist, sex, age = profile.get("waist_cm"), profile.get("sex"), profile.get("age_years")
     central = None if waist is None or sex is None else float(waist >= (90 if sex == 1 else 80))
     return {
@@ -124,6 +141,7 @@ def _vn_row(profile: PatientProfile) -> Dict[str, Optional[float]]:
     }
 
 
+# Danh mục các bộ dữ liệu; PredictionAgent và train_model.py tra ở đây theo tên.
 DATASETS: Dict[str, DatasetSpec] = {
     "nhanes": DatasetSpec(
         name="nhanes", title="NHANES 2011–2018 (CDC)", table="nhanes_samples",
@@ -146,7 +164,10 @@ DATASETS: Dict[str, DatasetSpec] = {
 
 
 def load_dataframe(spec: DatasetSpec, engine, reload: bool = False) -> pd.DataFrame:
-    """Đọc dữ liệu huấn luyện từ DB quan hệ (khối DB trên sơ đồ); nạp CSV vào DB nếu bảng chưa có."""
+    """Đọc dữ liệu huấn luyện từ DB quan hệ (khối DB trên sơ đồ); nạp CSV vào DB nếu bảng chưa có.
+
+    Gọi bởi: scripts/train_model.py run(). Trả: bảng gồm đặc trưng + nhãn (+ cột nhóm con nếu có).
+    """
     has_rows = inspect(engine).has_table(spec.table) and \
         pd.read_sql(text(f"SELECT EXISTS (SELECT 1 FROM {spec.table})"), engine).iat[0, 0]
     if reload or not has_rows:
@@ -165,7 +186,11 @@ def load_dataframe(spec: DatasetSpec, engine, reload: bool = False) -> pd.DataFr
 
 def mask_augment(X: pd.DataFrame, y: pd.Series, spec: DatasetSpec, p: float = 0.4, seed: int = 0):
     """Nhân đôi tập huấn luyện, bản sao bị che ngẫu nhiên các đặc trưng không bắt buộc — mô phỏng người dùng
-    chỉ khai một phần thông tin, để mô hình học cách dự đoán khi thiếu dữ liệu."""
+    chỉ khai một phần thông tin, để mô hình học cách dự đoán khi thiếu dữ liệu.
+
+    Trả: (X gấp đôi, y gấp đôi). Mỗi đặc trưng ngoài tuổi và BMI bị xóa với xác suất p = 40%.
+    Gọi bởi: scripts/train_model.py run(). Đi tiếp: hàm train() của hai mô hình.
+    """
     rng = np.random.default_rng(seed)
     masked = X.copy()
     for col in spec.features:

@@ -2,6 +2,12 @@
 Lớp trừu tượng LLM: các agent chỉ gọi `llm.parse(...)` / `llm.generate(...)`.
 Chỉ dùng một server OpenAI-compatible (vLLM, OPENAI_BASE_URL/OPENAI_MODEL trong .env).
 Server lỗi hoặc chưa cấu hình → trả về `None` để từng agent chuyển sang nhánh dự phòng bằng luật.
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: _classify() (Orchestrator), ConversationAgent, ClarificationAgent, DocumentAgent, ResponseAgent,
+           transcribe() (API), extract_llm_triples() (nạp tri thức).
+  Trong file: parse() / generate() → _chat() → HTTP POST {OPENAI_BASE_URL}/chat/completions.
+  Đi tiếp: trả về cho tác tử gọi. None = "không có LLM", tác tử tự chuyển sang luật hoặc mẫu câu.
 """
 
 import logging
@@ -30,7 +36,10 @@ Part = Union[str, Blob]
 
 
 def _extract_json_str(raw: str) -> str:
-    """Tách khối JSON hợp lệ đầu tiên từ đầu ra văn bản của mô hình."""
+    """Tách khối JSON hợp lệ đầu tiên từ đầu ra văn bản của mô hình.
+
+    LLM hay bọc JSON trong ```json ... ``` hoặc thêm lời dẫn, nên phải cắt lấy phần giữa { và }. Gọi bởi: parse().
+    """
     text = raw.strip()
     fence = re.search(r"```(?:json)?\s*(\{.*?\}|\[.*?\])\s*```", text, flags=re.DOTALL)
     if fence:
@@ -43,15 +52,24 @@ def _extract_json_str(raw: str) -> str:
 
 
 class LLMClient:
+    """Một đối tượng dùng chung (`llm` ở cuối file), không giữ trạng thái hội thoại: lịch sử do người gọi ghép vào
+    prompt.
+    """
     _remote_down_until = 0.0  # server chập chờn: lỗi một lần thì bỏ qua 60 s, đi thẳng nhánh luật, khỏi chờ timeout mỗi câu
 
     def __init__(self):
+        """enabled = được phép dùng VÀ có địa chỉ server. False thì mọi lời gọi trả None ngay, không chờ mạng."""
         self.provider = "openai"
         self.model = settings.openai_model
         self.enabled = settings.llm_enabled and bool(settings.openai_base_url)
 
     async def parse(self, system: str, parts: List[Part], schema: Type[T]) -> Optional[T]:
-        """Sinh JSON theo schema Pydantic. Trả về None nếu không dùng được LLM."""
+        """Sinh JSON theo schema Pydantic. Trả về None nếu không dùng được LLM.
+
+        Nhận: lệnh hệ thống, các đoạn nội dung, lớp Pydantic mô tả JSON cần nhận. Trả: đối tượng của lớp đó.
+        Gọi tới: _chat() (gửi kèm JSON schema để server ép định dạng), _extract_json_str().
+        Gọi bởi: _classify(), _scope_check(), handle() của ConversationAgent và DocumentAgent, extract_llm_triples().
+        """
         raw = await self._chat(system, parts, schema) if self.enabled else None
         if not raw:
             return None
@@ -62,12 +80,19 @@ class LLMClient:
             return None
 
     async def generate(self, system: str, parts: List[Part], max_tokens: int = 1024) -> Optional[str]:
-        """Sinh văn bản tự do. Trả về None nếu không dùng được LLM."""
+        """Sinh văn bản tự do. Trả về None nếu không dùng được LLM.
+
+        Gọi bởi: ResponseAgent.handle(), transcribe(). Gọi tới: _chat().
+        """
         text = await self._chat(system, parts, max_tokens=max_tokens) if self.enabled else None
         return text.strip() if text else None
 
     async def _chat(self, system: str, parts: List[Part], schema: Optional[Type[BaseModel]] = None,
                     max_tokens: int = 1024) -> Optional[str]:
+        """Nơi duy nhất thật sự gọi mạng. Lỗi bất kỳ → ghi log, nghỉ 60 giây rồi mới thử lại, trả None.
+
+        Gọi bởi: parse(), generate().
+        """
         # dữ liệu nhị phân (ảnh/PDF/audio) không gửi lên server: agent dùng OCR/luật
         if time.monotonic() < LLMClient._remote_down_until or any(isinstance(p, Blob) for p in parts):
             return None
@@ -95,4 +120,5 @@ class LLMClient:
             return None
 
 
+# Đối tượng dùng chung cho cả chương trình; các file khác `from src.llm.client import llm`.
 llm = LLMClient()

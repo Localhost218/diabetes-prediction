@@ -1,5 +1,9 @@
 """
 Đọc file bệnh án người dùng tải lên thành văn bản / ảnh / chuỗi số đo.
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: DocumentAgent.handle() (load, ocr_images); _read_uploads() trong routes_chat.py (detect_kind).
+  Đi tiếp: LoadedDocument.text → lab_extractor.py extract_profile() và LLM; glucose_series → glucose_history của hồ sơ.
 """
 
 import io
@@ -28,6 +32,7 @@ SCANNED_TEXT_THRESHOLD = 40  # số ký tự/trang dưới ngưỡng này coi nh
 
 @dataclass
 class LoadedDocument:
+    """Kết quả đọc file, giống nhau cho mọi định dạng để DocumentAgent không phải quan tâm file gốc là gì."""
     kind: str                       # pdf_text | pdf_scanned | docx | csv | text | image
     text: str = ""
     images: List[bytes] = field(default_factory=list)   # ảnh PNG/JPEG để OCR hoặc gửi LLM vision
@@ -38,11 +43,16 @@ class LoadedDocument:
 
 
 def detect_kind(filename: str, mime_type: str) -> Optional[str]:
+    """Loại file theo phần mở rộng, không có thì theo MIME; không hỗ trợ → None.
+
+    Gọi bởi: _read_uploads() (chặn file lạ), load().
+    """
     ext = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     return EXTENSION_TYPES.get(ext) or SUPPORTED_TYPES.get(mime_type)
 
 
 def load(data: bytes, filename: str, mime_type: str) -> LoadedDocument:
+    """Chọn hàm đọc theo loại file. Gọi bởi: DocumentAgent.handle(). Gọi tới: _load_pdf(), _load_docx(), _load_csv()."""
     kind = detect_kind(filename, mime_type)
     if kind == "pdf":
         return _load_pdf(data)
@@ -59,6 +69,9 @@ def load(data: bytes, filename: str, mime_type: str) -> LoadedDocument:
 
 
 def _load_pdf(data: bytes) -> LoadedDocument:
+    """PDF → chữ (tối đa 20 trang). Trung bình dưới 40 ký tự mỗi trang thì coi là bản scan và kết xuất ra ảnh để OCR.
+    Gọi bởi: load().
+    """
     import pymupdf as fitz
     with fitz.open(stream=data, filetype="pdf") as pdf:
         pages = min(len(pdf), MAX_PDF_PAGES)
@@ -73,6 +86,7 @@ def _load_pdf(data: bytes) -> LoadedDocument:
 
 
 def _load_docx(data: bytes) -> LoadedDocument:
+    """Word → chữ: các đoạn văn, rồi từng hàng của bảng viết thành "ô : ô : ô". Gọi bởi: load()."""
     import docx
     document = docx.Document(io.BytesIO(data))
     lines = [p.text for p in document.paragraphs if p.text.strip()]
@@ -84,6 +98,11 @@ def _load_docx(data: bytes) -> LoadedDocument:
 
 
 def _load_csv(data: bytes) -> LoadedDocument:
+    """CSV → chuỗi đường huyết: tìm cột có tên giống glucose; chỉ có một cột số thì lấy cột đó.
+
+    Tên cột ghi mmol, hoặc mọi giá trị đều dưới 35, thì hiểu là mmol/L và nhân 18,016 để ra mg/dL.
+    Gọi bởi: load().
+    """
     import pandas as pd
     df = pd.read_csv(io.BytesIO(data), sep=None, engine="python")
     doc = LoadedDocument(kind="csv", text=df.head(30).to_string(index=False), pages=1)
@@ -102,12 +121,13 @@ def _load_csv(data: bytes) -> LoadedDocument:
 
 
 def tesseract_available() -> bool:
+    """Máy có cài chương trình Tesseract OCR không. Gọi bởi: DocumentAgent.handle()."""
     import shutil
     return shutil.which("tesseract") is not None
 
 
 def ocr_images(images: List[bytes]) -> str:
-    """OCR tiếng Việt bằng Tesseract (nhánh dự phòng khi không có LLM vision)."""
+    """OCR tiếng Việt bằng Tesseract (nhánh dự phòng khi không có LLM vision). Gọi bởi: DocumentAgent.handle()."""
     import pytesseract
     from PIL import Image
     texts = []

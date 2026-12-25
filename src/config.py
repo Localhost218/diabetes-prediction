@@ -1,5 +1,10 @@
 """
 Cấu hình hệ thống, đọc từ biến môi trường (và file .env ở thư mục gốc nếu có).
+
+VỊ TRÍ TRONG LUỒNG:
+  Được đọc bởi: gần như mọi file, qua `from src.config import settings`.
+  Thứ tự: import file này → _load_dotenv() nạp .env → tạo `settings` một lần, sau đó chỉ đọc (frozen).
+  Đổi hành vi hệ thống (đổi DB, tắt LLM, số vòng tranh biện...) = sửa .env rồi khởi động lại backend.
 """
 
 import os
@@ -10,7 +15,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def _load_dotenv(path: Path) -> None:
-    """Nạp file .env đơn giản (KEY=VALUE), không ghi đè biến đã có trong môi trường."""
+    """Nạp file .env đơn giản (KEY=VALUE), không ghi đè biến đã có trong môi trường.
+
+    Gọi bởi: ngay dòng dưới, lúc import file. Biến đặt sẵn ngoài môi trường luôn thắng .env (setdefault).
+    """
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -25,14 +33,21 @@ _load_dotenv(BASE_DIR / ".env")
 
 
 def _env(key: str, default: str) -> str:
+    """Đọc một biến môi trường, không có thì lấy giá trị mặc định. Dùng cho mọi dòng trong Settings."""
     return os.environ.get(key, default)
 
 
 def _env_bool(key: str, default: bool) -> bool:
+    """Như _env() nhưng đổi "1/true/yes/on" thành True. Hiện chưa cấu hình nào dùng tới."""
     return _env(key, str(default)).lower() in ("1", "true", "yes", "on")
 
 
 def _llm_enabled() -> bool:
+    """LLM_ENABLED = off/0/false/no → tắt hẳn LLM; còn lại (mặc định "auto") → cho phép dùng.
+
+    Đây mới là "cho phép"; LLMClient (src/llm/client.py) còn đòi có OPENAI_BASE_URL mới bật thật.
+    Gọi bởi: Settings, lúc tạo `settings`.
+    """
     mode = _env("LLM_ENABLED", "auto").lower()
     if mode in ("0", "false", "no", "off"):
         return False
@@ -41,6 +56,7 @@ def _llm_enabled() -> bool:
 
 @dataclass(frozen=True)
 class Settings:
+    """Toàn bộ cấu hình ở một chỗ. frozen=True: chạy rồi thì không nơi nào sửa được giữa chừng."""
     # Bộ lưu trữ mặc định: SQLite (DB quan hệ + full-text FTS5) · Qdrant (vector) · Neo4j (Knowledge Graph).
     # Bộ cũ vẫn dùng được: DATABASE_URL=postgresql+psycopg://... VECTOR_BACKEND=pgvector KG_BACKEND=age|sql
     database_url: str = _env("DATABASE_URL", f"sqlite:///{BASE_DIR / 'data' / 'output' / 'storage' / 'multiagent.db'}")
@@ -62,6 +78,7 @@ class Settings:
 
     @property
     def is_postgres(self) -> bool:
+        """True nếu DATABASE_URL trỏ tới PostgreSQL. db.py, models.py dùng để chọn kiểu cột và câu SQL khởi tạo."""
         return self.database_url.startswith("postgresql")
 
     # Lưu trữ file (SeaweedFS qua S3 API)
@@ -76,9 +93,9 @@ class Settings:
     upload_ttl_days: int = int(_env("UPLOAD_TTL_DAYS", "30"))
     max_upload_mb: int = int(_env("MAX_UPLOAD_MB", "15"))
 
-    # LLM (Ollama hoặc Qwen local HuggingFace) — mọi agent đều có nhánh dự phòng bằng luật
+    # LLM — mọi agent đều có nhánh dự phòng bằng luật khi LLM tắt hoặc lỗi
     llm_enabled: bool = field(default_factory=_llm_enabled)
-    # Server OpenAI-compatible (vLLM) gọi trước Ollama; để trống OPENAI_BASE_URL thì bỏ qua
+    # Server OpenAI-compatible (vLLM); để trống OPENAI_BASE_URL thì hệ thống chạy hoàn toàn bằng luật
     openai_base_url: str = _env("OPENAI_BASE_URL", "")
     openai_api_key: str = _env("OPENAI_API_KEY", "")
     openai_model: str = _env("OPENAI_MODEL", "")

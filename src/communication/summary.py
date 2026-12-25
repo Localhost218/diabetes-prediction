@@ -1,6 +1,10 @@
 """
 Tóm tắt một dòng cho mỗi AgentMessage, để giao diện "Phòng hội chẩn" hiển thị như lời phát biểu của tác tử.
 Chỉ đọc payload, không gọi LLM; trường nào không có thì bỏ qua.
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: src/api/routes_chat.py: on_message() (đẩy trực tiếp) và _compact() (lưu kèm tin nhắn).
+  Đi tiếp: trường `summary` của sự kiện "message" → khung "Phòng hội chẩn" trên giao diện.
 """
 
 from typing import Any, Dict
@@ -28,15 +32,23 @@ REQUEST_TEXT = {
 
 
 def _cut(s: str) -> str:
+    """Gộp khoảng trắng và cắt còn tối đa 180 ký tự, thêm dấu "…". Gọi bởi: summarize()."""
     s = " ".join(str(s).split())
     return s if len(s) <= MAX_LEN else s[: MAX_LEN - 1].rstrip() + "…"
 
 
 def _pct(x: Any) -> str:
+    """0.237 → "24%". Gọi bởi: summarize()."""
     return f"{float(x) * 100:.0f}%"
 
 
 def summarize(msg: Dict[str, Any]) -> str:
+    """Một thư (dạng dict) → một câu tiếng Việt.
+
+    Thư nhờ việc / chất vấn: tra bảng REQUEST_TEXT. Thư trả lời: nhìn payload có khóa nào thì đọc khóa đó.
+    Payload lạ hoặc thiếu trường thì trả về tên loại thư, không ném lỗi (đây chỉ là phần hiển thị).
+    Gọi bởi: on_message(), _compact().
+    """
     t, perf, p = msg["msg_type"], msg["performative"], msg.get("payload") or {}
     try:
         if perf == "FAILURE":

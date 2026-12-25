@@ -2,12 +2,20 @@
 Học Tăng Cường (Reinforcement Learning) - Thuật toán Q-Learning (Off-Policy TD Control)
 Ứng dụng trong Tối ưu hóa Phác đồ Can thiệp và Điều trị Đái tháo đường Tuần tự
 Kết hợp hướng dẫn lâm sàng ADA 2024, Quyết định 5481/QĐ-BYT, Phác đồ Vinmec và Dược điển Nhà thuốc Long Châu.
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: TreatmentRLAgent: __init__() tạo engine (huấn luyện luôn), handle() → recommend_treatment();
+           qtable() trong routes_system.py đọc q_table để xem.
+  Trong file: _pretrain_clinical_policy() điền bảng Q lúc khởi động; recommend_treatment() → encode_state() → tra bảng.
+  Đi tiếp: hành động đề xuất → các luật an toàn trong TreatmentRLAgent.handle(), luật có quyền sửa lại.
+  Bảng Q học từ hàm thưởng do người viết đặt ra, KHÔNG học từ dữ liệu bệnh nhân thật.
 """
 
 import numpy as np
 from typing import Dict, List, Any
 
 
+# Bốn hành động của bài toán và nội dung in cho người dùng; chỉ số trong danh sách = mã hành động.
 ACTION_DESCRIPTIONS: List[Dict[str, Any]] = [
     {
         "action_id": 0,
@@ -78,6 +86,10 @@ class DiabetesQLearningEngine:
     """Mô hình Q-Learning tối ưu hóa chính sách can thiệp bệnh tiểu đường theo MDP."""
 
     def __init__(self, alpha: float = 0.1, gamma: float = 0.90, epsilon: float = 0.15):
+        """Đặt tham số, tạo bảng Q toàn số 0 (24 × 4) rồi huấn luyện ngay.
+
+        Gọi bởi: TreatmentRLAgent.__init__(). Gọi tới: _pretrain_clinical_policy().
+        """
         self.alpha = alpha      # Tốc độ học (Learning rate)
         self.gamma = gamma      # Hệ số chiết khấu (Discount factor)
         self.epsilon = epsilon  # Tỷ lệ khám phá (Exploration rate)
@@ -93,7 +105,12 @@ class DiabetesQLearningEngine:
         self._pretrain_clinical_policy()
 
     def encode_state(self, glucose: float, bmi: float, has_comorbidity: int) -> int:
-        """Chuyển đổi các chỉ số liên tục thành chỉ số trạng thái rời rạc."""
+        """Chuyển đổi các chỉ số liên tục thành chỉ số trạng thái rời rạc.
+
+        Mã = (mức glucose × 3 + mức BMI) × 2 + có bệnh kèm. Ví dụ glucose 130, BMI 26, có tăng huyết áp: (2 × 3 + 2) × 2
+        + 1 = 17.
+        Gọi bởi: recommend_treatment().
+        """
         # Glucose bin
         if glucose < 100.0:
             g_bin = 0  # Bình thường
@@ -118,7 +135,12 @@ class DiabetesQLearningEngine:
         return int(np.clip(state_idx, 0, self.n_states - 1))
 
     def _pretrain_clinical_policy(self, episodes: int = 1500):
-        """Mô phỏng tiền huấn luyện Q-Table theo hướng dẫn lâm sàng ADA 2024, BYT và Vinmec."""
+        """Mô phỏng tiền huấn luyện Q-Table theo hướng dẫn lâm sàng ADA 2024, BYT và Vinmec.
+
+        Mỗi vòng lặp là MỘT bước: bốc ngẫu nhiên trạng thái → chọn hành động → nhận thưởng → cập nhật một ô của bảng.
+        1.500 bước cho 96 ô là ít, bảng chưa hội tụ hẳn; so với lời giải đúng ở notebook 08.
+        Gọi bởi: __init__().
+        """
         rng = np.random.default_rng(42)
 
         for _ in range(episodes):
@@ -158,7 +180,12 @@ class DiabetesQLearningEngine:
             self.q_table[s, a] += self.alpha * (td_target - self.q_table[s, a])
 
     def recommend_treatment(self, patient_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Đưa ra phác đồ can thiệp tối ưu dựa trên trạng thái hiện tại của bệnh nhân."""
+        """Đưa ra phác đồ can thiệp tối ưu dựa trên trạng thái hiện tại của bệnh nhân.
+
+        Nhận: {Glucose, BMI, HighBP, HeartDiseaseorAttack}. Trả: hành động có Q lớn nhất kèm nội dung và Q của cả 4 hành
+        động.
+        Gọi bởi: TreatmentRLAgent.handle(). Gọi tới: encode_state().
+        """
         glucose = float(patient_data.get("Glucose", 110.0))
         bmi = float(patient_data.get("BMI", 22.0))
         bp = int(patient_data.get("HighBP", 0))
@@ -174,6 +201,7 @@ class DiabetesQLearningEngine:
         exp_q = np.exp((q_values - np.max(q_values)) / 0.8)
         action_probs = exp_q / np.sum(exp_q)
 
+        # `confidence` chỉ là softmax của giá trị Q để hiển thị cho dễ so, không phải xác suất điều trị thành công.
         return {
             "state_id": state_idx,
             "optimal_action_id": best_action_idx,

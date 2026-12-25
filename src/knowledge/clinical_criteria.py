@@ -1,6 +1,11 @@
 """
 Đối chiếu chỉ số xét nghiệm với tiêu chuẩn chẩn đoán ADA 2024 / QĐ 5481/QĐ-BYT
 và ánh xạ hồ sơ bệnh nhân vào các thực thể của Knowledge Graph.
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: KnowledgeAgent._evidence(); scope.py rule_questions(); _guardrails() trong consensus_critic_agent.py.
+  Đi tiếp: status → hội đồng phân mức nguy cơ và TreatmentRLAgent khóa thuốc; tên nút → _graph().
+  Đây là phần "luật y khoa" thuần: chỉ so số với ngưỡng, không có mô hình học máy nào.
 """
 
 from typing import Any, Dict, List, Optional
@@ -24,13 +29,23 @@ HYPOGLYCEMIA_MGDL = 54.0
 
 
 def lowest_glucose(profile: PatientProfile) -> Optional[float]:
-    """Giá trị glucose thấp nhất đã ghi nhận (chỉ số đo lẻ lẫn chuỗi đo)."""
+    """Giá trị glucose thấp nhất đã ghi nhận (chỉ số đo lẻ lẫn chuỗi đo).
+
+    Gọi bởi: _guardrails(), để phát hiện hạ đường huyết.
+    """
     single = [profile.get(f) for f in ("glucose_fasting_mgdl", "glucose_random_mgdl", "ogtt_2h_mgdl")]
     values = [v for v in single if v is not None] + list(profile.glucose_history or [])
     return min(values) if values else None
 
 
 def evaluate_glycemia(profile: PatientProfile) -> Dict[str, Any]:
+    """So từng xét nghiệm với ngưỡng, lấy mức NẶNG NHẤT làm kết luận chung.
+
+    Trả: {status, status_vi, findings, needs_confirmation...}; status là unknown | normal | prediabetes_range |
+    diabetes_range.
+    Không có xét nghiệm lẻ nhưng có chuỗi đo → ước tính từ trung bình (154 ≈ HbA1c 7,0%; 117 ≈ HbA1c 5,7%).
+    Gọi bởi: _evidence(), rule_questions(). Gọi tới: _unequivocal_hyperglycemia().
+    """
     findings: List[Dict[str, Any]] = []
     for field, test, pre, dm, unit in GLYCEMIC_CRITERIA:
         fv = profile.fields.get(field)
@@ -77,11 +92,18 @@ def evaluate_glycemia(profile: PatientProfile) -> Dict[str, Any]:
 
 
 def _unequivocal_hyperglycemia(profile: PatientProfile) -> bool:
+    """Tăng đường huyết đã quá rõ, không cần xét nghiệm lần hai: (bất kỳ ≥ 200 và đói ≥ 126), hoặc đói ≥ 300. Gọi
+    bởi: evaluate_glycemia().
+    """
     return (profile.get("glucose_random_mgdl") or 0) >= 200 and (profile.get("glucose_fasting_mgdl") or 0) >= 126 \
         or (profile.get("glucose_fasting_mgdl") or 0) >= 300
 
 
 def is_central_obesity(profile: PatientProfile) -> Optional[bool]:
+    """Béo bụng theo chuẩn châu Á: nam ≥ 90 cm, nữ ≥ 80 cm; chưa biết giới thì dùng 90. Chưa đo eo → None.
+
+    Gọi bởi: graph_entities().
+    """
     waist, sex = profile.get("waist_cm"), profile.get("sex")
     if waist is None:
         return None
@@ -89,7 +111,10 @@ def is_central_obesity(profile: PatientProfile) -> Optional[bool]:
 
 
 def graph_entities(profile: PatientProfile, glycemic_status: str) -> List[str]:
-    """Các node trong Knowledge Graph tương ứng với tình trạng của bệnh nhân (điểm xuất phát của GraphRAG)."""
+    """Các node trong Knowledge Graph tương ứng với tình trạng của bệnh nhân (điểm xuất phát của GraphRAG).
+
+    Gọi bởi: KnowledgeAgent._evidence(). Đi tiếp: _graph(); danh sách này cũng là "yếu tố nguy cơ" hội đồng đếm ở (+).
+    """
     entities = []
     if glycemic_status == "diabetes_range":
         entities.append("Đái tháo đường típ 2")

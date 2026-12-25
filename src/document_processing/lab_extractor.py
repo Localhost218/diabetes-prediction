@@ -3,6 +3,12 @@ Trích xuất chỉ số lâm sàng bằng luật/regex — nhánh dự phòng k
 
 Dùng chung cho tin nhắn chat (ConversationAgent) và văn bản bệnh án (DocumentAgent).
 Chỉ ghi nhận những gì thực sự xuất hiện trong văn bản; không điền giá trị mặc định.
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: ConversationAgent.handle() (tin nhắn), DocumentAgent.handle() (chữ trong file), qua extract_profile().
+  Trong file: extract_profile() → extract_measurements() (con số) → extract_risk_factors() (có/không) → derive().
+  Đi tiếp: PatientProfile trả về tác tử, tác tử gộp với kết quả LLM rồi gửi về Orchestrator.
+  Cách đọc một mẫu: tên chỉ số + GAP (tối đa 30 ký tự chen giữa) + NUM (con số) + đơn vị nếu có.
 """
 
 import re
@@ -18,15 +24,21 @@ NEGATION = re.compile(r"(không|chưa|ko|k|khong|chua|chẳng|hết|bỏ)\s+(\S+
 
 
 def _num(s: str) -> float:
+    """"6,8" hoặc "6.8" → 6.8. Gọi bởi: extract_measurements()."""
     return float(s.replace(",", "."))
 
 
 def _negated(text: str, start: int) -> bool:
+    """Ngay trước vị trí này có từ phủ định không ("không", "chưa", "bỏ"... cách tối đa 3 từ).
+
+    Nhờ vậy "không bị cao huyết áp" không bị ghi thành có. Gọi bởi: extract_risk_factors().
+    """
     window = text[max(0, start - 25):start]
     return bool(NEGATION.search(window))
 
 
 def _evidence(text: str, start: int, end: int) -> str:
+    """Cắt đoạn chữ quanh chỗ khớp để lưu làm bằng chứng. Gọi bởi: extract_measurements(), extract_risk_factors()."""
     return text[max(0, start - 10):min(len(text), end + 10)].strip().replace("\n", " ")
 
 
@@ -61,7 +73,12 @@ EGFR_RE = re.compile(rf"(egfr|mlcT|mức lọc cầu thận){GAP}{NUM}", re.I)
 
 
 def _glucose_field(context: str) -> Tuple[str, float]:
-    """Xác định loại glucose từ ngữ cảnh quanh số đo."""
+    """Xác định loại glucose từ ngữ cảnh quanh số đo.
+
+    Trả: (tên trường, độ tin cậy). Không thấy từ nào gợi ý thì coi là lúc đói với độ tin cậy 0,7, và
+    extract_measurements() gắn cờ "fasting_unclear" để hỏi lại.
+    Gọi bởi: extract_measurements().
+    """
     c = context.lower()
     if re.search(r"ogtt|nghiệm pháp|dung nạp|2\s*h\b|2\s*giờ", c):
         return "ogtt_2h_mgdl", 0.9
@@ -74,9 +91,14 @@ def _glucose_field(context: str) -> Tuple[str, float]:
 
 
 def extract_measurements(text: str, profile: PatientProfile, source: str) -> None:
+    """Dò từng mẫu regex trên văn bản, thấy số nào thì quy đổi đơn vị và ghi vào `profile` (sửa tại chỗ).
+
+    Gọi bởi: extract_profile(). Gọi tới: _glucose_field(), normalize(), unit_flags(), _evidence().
+    """
     lower = text.lower()
 
     for m in GLUCOSE_RE.finditer(lower):
+        # "đường huyết hba1c 6.5" là HbA1c, không phải glucose → bỏ qua, để vòng lặp dưới xử lý.
         if "hba1c" in lower[max(0, m.start() - 5):m.end()]:
             continue
         context = lower[max(0, m.start() - 15):m.end() + 25]
@@ -92,6 +114,7 @@ def extract_measurements(text: str, profile: PatientProfile, source: str) -> Non
     for m in BMI_RE.finditer(lower):
         profile.set("bmi", _num(m.group(1)), source, 1.0, _evidence(text, m.start(), m.end()))
 
+    # "1m65", "1,65" → 165 cm; không khớp thì thử dạng "165 cm".
     m = HEIGHT_M_RE.search(lower)
     if m:
         cm = int(m.group(1)) * 100 + int(m.group(2).ljust(2, "0"))
@@ -187,6 +210,11 @@ ACTIVITY_NEG = r"ít vận động|lười vận động|không tập|ít tập|
 
 
 def extract_risk_factors(text: str, profile: PatientProfile, source: str) -> None:
+    """Dò các yếu tố có/không theo BOOLEAN_PATTERNS và ghi vào `profile`.
+
+    Mẫu phủ định riêng được xét trước; không có thì xét mẫu khẳng định rồi kiểm tra từ phủ định đứng trước.
+    Gọi bởi: extract_profile(). Gọi tới: _negated(), _evidence().
+    """
     lower = text.lower()
     for field, pos, neg in BOOLEAN_PATTERNS:
         if neg and re.search(neg, lower):
@@ -208,6 +236,11 @@ def extract_risk_factors(text: str, profile: PatientProfile, source: str) -> Non
 
 
 def extract_profile(text: str, source: str) -> PatientProfile:
+    """Cửa vào của file: văn bản → PatientProfile. `source` là "text" hoặc "file:<tên>".
+
+    Gọi bởi: ConversationAgent.handle(), DocumentAgent.handle().
+    Gọi tới: extract_measurements(), extract_risk_factors(), derive().
+    """
     profile = PatientProfile()
     extract_measurements(text, profile, source)
     extract_risk_factors(text, profile, source)
@@ -215,6 +248,7 @@ def extract_profile(text: str, source: str) -> PatientProfile:
     return profile
 
 
+# Tên cột CSV này có giống cột đường huyết không. Dùng ở _load_csv() trong loaders.py.
 GLUCOSE_SERIES_HINT: Callable[[str], bool] = lambda name: bool(
     re.search(r"glu|đường|duong|bg|cgm|sugar", name.lower())
 )

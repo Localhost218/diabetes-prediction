@@ -16,6 +16,8 @@ VẤN ĐÁP — VỊ TRÍ TRONG LUỒNG:
     5. ConsensusCriticAgent DELIBERATE (tranh biện +/−)  → 6. TreatmentRLAgent RECOMMEND_TREATMENT
     7. ResponseAgent COMPOSE_* viết câu trả lời; _finish() trả kèm plan và transcript (toàn bộ thông điệp của lượt)
   Tác tử loại: hướng mục tiêu (goal-based) — kế hoạch thay đổi theo ý định và dữ liệu đang có.
+  Đi tiếp: self.ask(...) → src/communication/message_bus.py → handle() trong file của tác tử được gọi;
+           xong lượt thì _finish() trả kết quả về src/api/routes_chat.py _run_turn().
 """
 
 import asyncio
@@ -48,10 +50,15 @@ SELF_REFERENCE = re.compile(r"\b(tôi|của tôi|mình|em|con)\b.*(bao nhiêu|l�
 
 
 class OrchestratorAgent(BaseAgent):
+    """Người điều phối: chỉ gửi thư đi, không nhận việc từ ai (handles rỗng)."""
     name = "Orchestrator"
     handles: set = set()
 
     def __init__(self):
+        """Tạo tổng đài rồi tạo 8 tác tử; mỗi tác tử tự đăng ký vào tổng đài và tự nạp mô hình của mình.
+
+        Gọi bởi: get_orchestrator() trong src/api/deps.py (một lần lúc khởi động).
+        """
         super().__init__(MessageBus())
         for agent_cls in (ConversationAgent, DocumentAgent, ClarificationAgent, PredictionAgent, KnowledgeAgent,
                           ConsensusCriticAgent, TreatmentRLAgent, ResponseAgent):
@@ -60,9 +67,13 @@ class OrchestratorAgent(BaseAgent):
     async def run_turn(self, profile: PatientProfile, text: str, documents: List[Dict[str, Any]],
                        history: Optional[List[Dict[str, str]]] = None,
                        last_assessment: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        """
+        """Điều phối trọn một lượt chat, theo các bước 1–7 ghi trong thân hàm.
+
         history: các lượt chat gần nhất [{sender, text}] (bộ nhớ hội thoại ngắn hạn)
         last_assessment: kết quả hội chẩn gần nhất của phiên (để trả lời câu hỏi tiếp theo mà không chạy lại hội đồng)
+        Trả: {conversation_id, text, generated_by, plan, data, transcript}. `profile` được sửa tại chỗ.
+        Gọi bởi: _run_turn() (chat), consultation() (nhập form).
+        Gọi tới: _classify(), ask(), _decide_intent(), apply_yes_no(), _finish().
         """
         conv = uuid.uuid4().hex
         plan: List[str] = []
@@ -79,6 +90,8 @@ class OrchestratorAgent(BaseAgent):
         scope_task = self.ask("ClarificationAgent", "SCOPE_CHECK", {"text": text, "history": history}, conv) \
             if text else _none()
         doc_tasks = [self.ask("DocumentAgent", "PARSE_DOCUMENT", d, conv) for d in documents]
+        # Bốn việc trên chạy cùng lúc, thời gian chờ bằng việc lâu nhất. File đi tới document_agent.py, chữ đi tới
+        # conversation_agent.py và clarification_agent.py.
         llm_intent, text_reply, scope_reply, *doc_replies = await asyncio.gather(intent_task, text_task, scope_task,
                                                                                   *doc_tasks)
         plan.append("intake: " + ", ".join(filter(None, ["text" if text else None, f"{len(documents)} file" if documents else None])))
@@ -87,6 +100,7 @@ class OrchestratorAgent(BaseAgent):
         updated: List[str] = []
         doc_results = []
         for d, reply in zip(documents, doc_replies):
+            # Giữ lại phần mô tả file để hiển thị; profile_delta bỏ ra vì đã gộp vào hồ sơ.
             result = {"document_id": d["document_id"], "filename": d["filename"], **reply.payload}
             result.pop("profile_delta", None)
             if reply.performative == "INFORM":
@@ -125,7 +139,7 @@ class OrchestratorAgent(BaseAgent):
             return self._finish(conv, plan + ["RAG: KnowledgeAgent", "respond: knowledge"], reply,
                                 {**base, "knowledge": kb.payload})
 
-        # Câu hỏi làm rõ: luật (thiếu/mâu thuẫn/ngoài phạm vi) + LLM (tình huống luật chưa lường trước)
+        # 3. Câu hỏi làm rõ: luật (thiếu/mâu thuẫn/ngoài phạm vi) + LLM (tình huống luật chưa lường trước)
         scope_issues = scope_reply.payload.get("issues", []) if scope_reply is not None else []
         clar = await self.ask("ClarificationAgent", "PLAN_QUESTIONS",
                               {"profile": profile.model_dump(), "scope_issues": scope_issues}, conv)
@@ -134,12 +148,14 @@ class OrchestratorAgent(BaseAgent):
         profile.pending_questions = [q["key"] for q in questions]
         base["clarification"] = clar.payload if clar.performative == "INFORM" else None
 
+        # Có câu hỏi chặn luồng (ví dụ "bạn có đang mang thai không?") → hỏi rồi dừng lượt, chưa dự đoán.
         if any(q["blocking"] for q in questions):
             reply = await self.ask("ResponseAgent", "COMPOSE_CLARIFICATION", {
                 "questions": questions, "understood": profile.summary_vi() if updated else [],
             }, conv)
             return self._finish(conv, plan + [f"clarify: {', '.join(q['key'] for q in questions)}"], reply, base)
 
+        # Thiếu tuổi hoặc BMI thì mô hình không chạy được → hỏi bổ sung rồi dừng lượt.
         if not profile.is_ready():
             reply = await self.ask("ResponseAgent", "COMPOSE_FOLLOW_UP", {
                 "missing_required": profile.missing_required(),
@@ -149,7 +165,9 @@ class OrchestratorAgent(BaseAgent):
             return self._finish(conv, plan + [f"slot filling: thiếu {', '.join(profile.missing_required())}"], reply,
                                 {**base, "missing_required": profile.missing_required()})
 
-        # 3. Hai nhánh song song: DB → ML/DL và KB → RAG
+        # 4. Hai nhánh song song: DB → ML/DL và KB → RAG
+        # Đi tiếp: prediction_agent.py _predict() và knowledge_agent.py _evidence(). Cả hai nhận cùng một bản chụp hồ
+        # sơ.
         snapshot = profile.model_dump()
         pred, know = await asyncio.gather(
             self.ask("PredictionAgent", "PREDICT_RISK", {"profile": snapshot}, conv),
@@ -160,12 +178,14 @@ class OrchestratorAgent(BaseAgent):
             raise RuntimeError(f"{failed[0].sender}: {failed[0].payload.get('error')}")
         plan.append("parallel: PredictionAgent ‖ KnowledgeAgent")
 
-        # 4. Hội đồng tranh biện (+/-), Critic tự chất vấn các tác tử khác qua bus
+        # 5. Hội đồng tranh biện (+/-), Critic tự chất vấn các tác tử khác qua bus
+        # Đi tiếp: consensus_critic_agent.py handle(). Trong bước này Critic gửi thư ngược lại hai tác tử vừa rồi.
         consensus = await self.ask("ConsensusCriticAgent", "DELIBERATE",
                                    {"profile": snapshot, "prediction": pred.payload, "knowledge": know.payload}, conv)
         plan.append(f"debate: {consensus.payload['debate_rounds']} vòng")
 
-        # 5. Gợi ý can thiệp (RL) → 6. Viết câu trả lời
+        # 6. Gợi ý can thiệp (RL) → 7. Viết câu trả lời
+        # Đi tiếp: treatment_rl_agent.py handle(), rồi response_agent.py _assessment_sections().
         treatment = await self.ask("TreatmentRLAgent", "RECOMMEND_TREATMENT",
                                    {"profile": snapshot, "consensus": consensus.payload, "knowledge": know.payload}, conv)
         assessment = {"prediction": pred.payload, "knowledge": know.payload, "consensus": consensus.payload,
@@ -180,6 +200,10 @@ class OrchestratorAgent(BaseAgent):
 
     # ------------------------------------------------------------------
     async def _classify(self, text: str, history: List[Dict[str, str]], profile: PatientProfile) -> Optional[str]:
+        """Nhờ LLM phân loại ý định. Trả None khi LLM tắt hoặc lỗi; khi đó _decide_intent() tự xét bằng luật.
+
+        Gọi bởi: run_turn() bước 1. Gọi tới: format_history(), llm.parse() với khuôn IntentDecision.
+        """
         context = format_history(history)
         prompt = (f"Lịch sử hội thoại gần đây:\n{context or '(chưa có)'}\n\n"
                   f"Hồ sơ đã ghi nhận: {'; '.join(profile.summary_vi()) or '(trống)'}\n\n"
@@ -190,6 +214,16 @@ class OrchestratorAgent(BaseAgent):
     @staticmethod
     def _decide_intent(text: str, llm_intent: Optional[str], updated: List[str], documents: List[Dict[str, Any]],
                        profile: PatientProfile, last_assessment: Optional[Dict[str, Any]]) -> str:
+        """Chốt ý định của lượt. LLM chỉ được góp ý, luật quyết định trước.
+
+        Thứ tự xét, gặp điều đúng đầu tiên thì dừng:
+          1. có file hoặc có chỉ số mới                               → RISK_ASSESSMENT
+          2. hỏi "tôi có bị không" mà chưa từng hội chẩn              → RISK_ASSESSMENT
+          3. LLM có ý kiến                                            → theo LLM (đã có kết quả cũ thì FOLLOW_UP)
+          4. LLM không có: chào ngắn → SMALL_TALK; hỏi về mình → FOLLOW_UP; "nguy cơ/đánh giá" → RISK_ASSESSMENT;
+             có dấu hiệu câu hỏi → KNOWLEDGE_QUESTION; còn lại tùy đã có hồ sơ hay chưa
+        Gọi bởi: run_turn(). Đi tiếp: chọn nhánh ở bước 2 trong run_turn().
+        """
         # Có dữ liệu mới của bệnh nhân (từ text hoặc file) thì luôn chạy lại hội đồng
         if documents or updated:
             return "RISK_ASSESSMENT"
@@ -212,6 +246,10 @@ class OrchestratorAgent(BaseAgent):
         return "FOLLOW_UP" if profile.fields else "KNOWLEDGE_QUESTION"
 
     def _finish(self, conv: str, plan: List[str], reply: AgentMessage, data: Dict[str, Any]) -> Dict[str, Any]:
+        """Đóng gói kết quả của lượt, kèm nhật ký thư lấy từ tổng đài.
+
+        Gọi bởi: mọi nhánh kết thúc của run_turn(). Đi tiếp: trả về _run_turn() trong routes_chat.py.
+        """
         return {
             "conversation_id": conv,
             "text": reply.payload["text"],
@@ -223,4 +261,5 @@ class OrchestratorAgent(BaseAgent):
 
 
 async def _none():
+    """Việc rỗng: giữ chỗ trong asyncio.gather khi lượt không có chữ (chỉ tải file). Gọi bởi: run_turn()."""
     return None

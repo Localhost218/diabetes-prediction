@@ -4,7 +4,13 @@ Mạng nơ-ron hồi quy (LSTM/GRU) cho chuỗi đường huyết liên tục (C
 - Chỉ số CGM theo đồng thuận quốc tế về Time in Range (2019): TIR 70–180 mg/dL > 70%, TBR < 70 mg/dL < 4%,
   TAR > 180 mg/dL < 25%, CV ≤ 36%.
 - Dự báo glucose sau 15/30/45/60 phút bằng mô hình hồi quy (LSTM) huấn luyện trên ShanghaiT1DM/T2DM
-  (`notebook/08_train_rnn_cgm_and_rl.ipynb` → `notebook/model/rnn_glucose_lstm.pt`). Đầu vào: 12 điểm gần nhất cách nhau 15 phút.
+  (`notebook/08_train_rnn_cgm_and_rl.ipynb` → `notebook/model/rnn_glucose_lstm.pt`). Đầu vào: 12 điểm gần nhất cách nhau
+  15 phút.
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: PredictionAgent._predict(), khi hồ sơ có chuỗi ≥ 5 lần đo (thường từ file CSV tải lên).
+  Trong file: analyze_glucose_trajectory() → cgm_metrics() (luôn chạy) → forecast() (chỉ khi có ≥ 12 điểm).
+  Đi tiếp: rnn_temporal trong thư RISK_PREDICTION; _conclude() ghi điểm (-) nếu tbr_percentage > 4.
 """
 
 from datetime import datetime
@@ -25,18 +31,24 @@ class SeqModel(nn.Module):
     Dự báo phần chênh so với điểm cuối (residual)."""
 
     def __init__(self, cell: str = "lstm", hidden: int = 64, layers: int = 1, horizon: int = 4):
+        """cell chọn loại ô nhớ; hidden = số chiều trạng thái ẩn; horizon = số mốc dự báo (4 mốc: 15, 30, 45, 60
+        phút).
+        """
         super().__init__()
         rnn = {"rnn": nn.RNN, "lstm": nn.LSTM, "gru": nn.GRU}[cell]
         self.rnn = rnn(3, hidden, num_layers=layers, batch_first=True, dropout=0.2 if layers > 1 else 0.0)
         self.head = nn.Linear(hidden, horizon)
 
     def forward(self, x):
+        """Chạy chuỗi qua LSTM, lấy trạng thái ở bước cuối, dự báo mức TĂNG/GIẢM rồi cộng vào giá trị đo cuối cùng."""
         out, _ = self.rnn(x)
         return x[:, -1:, 0] + self.head(out[:, -1])
 
 
 class GlucoseForecaster:
+    """Mô hình LSTM đã huấn luyện, kèm mean/std để đổi qua lại giữa mg/dL và giá trị chuẩn hóa."""
     def __init__(self, path=MODEL_PATH):
+        """Đọc file mô hình (tạo từ notebook 08) và dựng lại mạng đúng kích thước đã lưu."""
         ckpt = torch.load(path, map_location="cpu", weights_only=False)
         self.cell, self.mu, self.sd = ckpt["cell"], ckpt["mu"], ckpt["sd"]
         self.lookback, self.horizon = ckpt["lookback"], ckpt["horizon"]
@@ -45,7 +57,11 @@ class GlucoseForecaster:
         self.model.eval()
 
     def forecast(self, series: List[float], last_hour: float) -> List[float]:
-        """series: ≥ lookback điểm (mg/dL) cách nhau 15 phút; last_hour: giờ của điểm cuối (0–24)."""
+        """Dự báo đường huyết 4 mốc tới.
+
+        series: ≥ lookback điểm (mg/dL) cách nhau 15 phút; last_hour: giờ của điểm cuối (0–24).
+        Trả: danh sách mg/dL. Gọi bởi: analyze_glucose_trajectory().
+        """
         x = np.asarray(series[-self.lookback:], dtype=np.float32)
         g = (x - self.mu) / self.sd
         # như lúc huấn luyện: giờ của điểm cuối được lặp lại ở mọi bước của cửa sổ
@@ -58,10 +74,17 @@ class GlucoseForecaster:
 
 @lru_cache(maxsize=1)
 def get_forecaster() -> Optional[GlucoseForecaster]:
+    """Nạp mô hình LSTM ở lần dùng đầu tiên rồi giữ lại; chưa có file mô hình → None. Gọi bởi:
+    analyze_glucose_trajectory().
+    """
     return GlucoseForecaster() if MODEL_PATH.exists() else None
 
 
 def cgm_metrics(series: List[float]) -> Dict[str, Any]:
+    """Tính các chỉ số CGM trực tiếp từ số đo, không dùng mô hình: TIR, TAR, TBR, độ dao động CV, HbA1c ước tính.
+
+    Gọi bởi: analyze_glucose_trajectory().
+    """
     v = np.asarray(series, dtype=float)
     mean, cv = float(v.mean()), float(v.std() / max(v.mean(), 1e-6) * 100)
     tir = float(((v >= 70) & (v <= 180)).mean() * 100)
@@ -85,6 +108,11 @@ class RNNTemporalEngine:
 
     def analyze_glucose_trajectory(self, glucose_series: List[float],
                                    last_time: Optional[datetime] = None) -> Dict[str, Any]:
+        """Chỉ số CGM, cộng thêm dự báo nếu đủ điểm đo và có mô hình.
+
+        last_time: giờ của lần đo cuối, mặc định là bây giờ (mô hình dùng giờ trong ngày làm đặc trưng).
+        Gọi bởi: PredictionAgent._predict(). Gọi tới: cgm_metrics(), get_forecaster(), forecast().
+        """
         result = cgm_metrics(glucose_series)
         result["glucose_history_sample"] = [round(float(x), 1) for x in glucose_series[-10:]]
         fc = get_forecaster()

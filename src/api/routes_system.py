@@ -1,5 +1,9 @@
 """
 Endpoint hệ thống: trạng thái, Knowledge Base, form đánh giá trực tiếp, Q-table, chuyển giọng nói thành văn bản.
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: giao diện (/api/system, /api/kb/*, /api/transcribe), docker-compose (/health), Swagger hoặc script (còn lại).
+  Đi tiếp: consultation() chạy trọn hội đồng như chat; các hàm khác chỉ đọc trạng thái, DB hoặc đồ thị.
 """
 
 import asyncio
@@ -20,6 +24,7 @@ from src.storage.models import ChatSession, Consultation, KbChunk, KbDocument
 router = APIRouter(tags=["system"])
 
 
+# GET /health: DB trả lời được thì "ok". docker-compose gọi định kỳ để biết container còn sống.
 @router.get("/health")
 def health():
     with session_scope() as s:
@@ -44,6 +49,11 @@ MODEL_REGISTRY = [
 
 
 def _model_registry() -> List[Dict[str, Any]]:
+    """Bảng mọi mô hình trong notebook/model kèm điểm số: cái nào chạy thật, cái nào chỉ thử nghiệm.
+
+    Điểm lấy từ evaluation_leaderboard.csv; mô hình không có trong file đó thì lấy từ mô hình đang nạp (live).
+    Gọi bởi: system_info().
+    """
     import csv
 
     board = {}
@@ -65,6 +75,7 @@ def _model_registry() -> List[Dict[str, Any]]:
     return out
 
 
+# GET /api/system: App.jsx gọi khi mở trang để hiện danh sách tác tử, LLM, mô hình đang dùng.
 @router.get("/api/system")
 def system_info():
     orc = get_orchestrator()
@@ -81,6 +92,7 @@ def system_info():
     }
 
 
+# GET /api/kb/stats: số tài liệu, số đoạn, số nút và cạnh (tab Tri thức). Gọi tới: get_graph_store().
 @router.get("/api/kb/stats")
 def kb_stats():
     with session_scope() as s:
@@ -94,6 +106,7 @@ def kb_stats():
         }
 
 
+# GET /api/kb/graph: KnowledgeView.jsx gọi. hops bị ép vào 1–3 và limit vào 1–200 để không kéo cả đồ thị.
 @router.get("/api/kb/graph")
 def kb_graph(center: str = "Đái tháo đường típ 2", hops: int = 2, limit: int = 60):
     """Vùng lân cận của một nút trong đồ thị tri thức để giao diện vẽ (tab Tri thức KB)."""
@@ -103,11 +116,13 @@ def kb_graph(center: str = "Đái tháo đường típ 2", hops: int = 2, limit:
     return {"entities": [center], "edges": [{k: e.get(k) for k in keys} for e in edges]}
 
 
+# Khuôn JSON cho ô tìm kiếm tri thức.
 class KbQuery(BaseModel):
     query: str
     k: int = 5
 
 
+# POST /api/kb/search: ô tìm kiếm trong tab Tri thức. Dùng đúng hàm tìm của KnowledgeAgent: _search().
 @router.post("/api/kb/search")
 async def kb_search(q: KbQuery):
     knowledge = get_orchestrator().bus.agents["KnowledgeAgent"]
@@ -137,6 +152,9 @@ class ConsultationForm(BaseModel):
     fundus_features: Optional[Dict[str, Any]] = None
 
 
+# POST /api/consultation: nhập thẳng các con số, bỏ qua bước bóc chữ. Đi tiếp: run_turn() của Orchestrator.
+# Đây cũng là đường DUY NHẤT đưa được ảnh đáy mắt vào CNN (fundus_features = {"image_b64": ...}):
+# ảnh tải lên trong khung chat đi qua DocumentAgent, chỉ được đọc như ảnh phiếu xét nghiệm.
 @router.post("/api/consultation")
 async def consultation(form: ConsultationForm):
     profile = PatientProfile()
@@ -152,12 +170,14 @@ async def consultation(form: ConsultationForm):
     return {"text": result["text"], "plan": result["plan"], "data": result["data"], "transcript": result["transcript"]}
 
 
+# GET /api/agents/qtable: xem bảng Q 24 × 4 đang chạy trong bộ nhớ (để kiểm tra, giao diện không gọi).
 @router.get("/api/agents/qtable")
 def qtable():
     engine = get_orchestrator().bus.agents["TreatmentRLAgent"].rl_engine
     return {"q_table": engine.q_table.round(3).tolist(), "states": engine.n_states, "actions": engine.n_actions}
 
 
+# GET /api/stats: đếm phiên và số ca theo mức nguy cơ (để kiểm tra, giao diện không gọi).
 @router.get("/api/stats")
 def stats():
     with session_scope() as s:
@@ -166,6 +186,8 @@ def stats():
                 "consultations": sum(levels.values()), "by_risk_level": levels}
 
 
+# POST /api/transcribe: nút micro ở MainChat.jsx gọi. LLMClient hiện không gửi dữ liệu nhị phân (Blob) đi đâu cả,
+# nên generate() luôn trả None và endpoint này luôn báo 501 cho tới khi có model nhận âm thanh.
 @router.post("/api/transcribe")
 async def transcribe(audio: UploadFile = File(...)):
     if not llm.enabled:

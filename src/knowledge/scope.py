@@ -6,6 +6,11 @@ phản ánh đúng đường huyết nền. Module này phát hiện (bằng lu�
   - CHƯA RÕ có nằm trong phạm vi hay không → sinh câu hỏi làm rõ cho người dùng;
   - ĐÃ RÕ là nằm ngoài phạm vi → sinh ghi chú (-) / cảnh báo cho hội đồng.
 LLM không quyết định khi nào hỏi ở tầng này; LLM chỉ bổ sung các tình huống luật chưa lường trước (ClarificationAgent).
+
+VỊ TRÍ TRONG LUỒNG:
+  rule_questions(), select_questions()  ← ClarificationAgent (PLAN_QUESTIONS)  → câu hỏi cho người dùng
+  apply_yes_no()                        ← OrchestratorAgent.run_turn()         → ghi câu trả lời "có/không" vào hồ sơ
+  scope_notes()                         ← _conclude() của hội đồng             → cảnh báo và điểm (-) trong kết luận
 """
 
 from typing import Any, Dict, List, Tuple
@@ -19,18 +24,26 @@ MAX_QUESTIONS_PER_TURN = 2
 
 def _question(key: str, question: str, reason: str, priority: int, blocking: bool = False,
               field: str = None) -> Dict[str, Any]:
+    """Đóng gói một câu hỏi. key: mã để không hỏi lại; blocking: phải trả lời mới đi tiếp. Gọi bởi: rule_questions(),
+    ask_field().
+    """
     return {"key": key, "field": field, "question": question, "reason": reason, "priority": priority,
             "blocking": blocking, "source": "rule"}
 
 
 def rule_questions(profile: PatientProfile) -> List[Dict[str, Any]]:
-    """Câu hỏi làm rõ theo luật, chưa lọc theo các câu đã hỏi. priority nhỏ = quan trọng hơn."""
+    """Câu hỏi làm rõ theo luật, chưa lọc theo các câu đã hỏi. priority nhỏ = quan trọng hơn.
+
+    Trả: danh sách ứng viên, gồm cả câu đã hỏi (select_questions() mới lọc).
+    Gọi bởi: ClarificationAgent.handle(). Gọi tới: evaluate_glycemia(), ask_field(), _question().
+    """
     g = profile.get
     gly = evaluate_glycemia(profile)
     status = gly["status"]
     questions: List[Dict[str, Any]] = []
 
     def ask_field(field: str, reason: str, priority: int, blocking: bool = False) -> None:
+        """Thêm câu hỏi về một trường, nếu hồ sơ chưa có trường đó. Gọi bởi: rule_questions()."""
         if not profile.has(field):
             questions.append(_question(field, FIELD_SPECS[field].question_vi, reason, priority, blocking, field))
 
@@ -92,7 +105,10 @@ def rule_questions(profile: PatientProfile) -> List[Dict[str, Any]]:
 
 
 def select_questions(profile: PatientProfile, candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Bỏ câu đã hỏi trong phiên và câu trùng; giữ tối đa MAX_QUESTIONS_PER_TURN câu quan trọng nhất."""
+    """Bỏ câu đã hỏi trong phiên và câu trùng; giữ tối đa MAX_QUESTIONS_PER_TURN câu quan trọng nhất.
+
+    Gọi bởi: ClarificationAgent.handle(). Đi tiếp: thư CLARIFICATION_PLAN → run_turn().
+    """
     seen, out = set(profile.asked_questions), []
     if any(q["blocking"] and q["key"] not in seen for q in candidates):
         candidates = [q for q in candidates if q["blocking"]]  # đang chặn luồng thì chỉ hỏi đúng câu cần thiết
@@ -105,7 +121,10 @@ def select_questions(profile: PatientProfile, candidates: List[Dict[str, Any]]) 
 
 
 def scope_notes(profile: PatientProfile) -> Tuple[List[Dict[str, str]], List[str]]:
-    """Hồ sơ đã rõ là nằm ngoài phạm vi giả định của mô hình → (cảnh báo, các điểm (-)) cho hội đồng."""
+    """Hồ sơ đã rõ là nằm ngoài phạm vi giả định của mô hình → (cảnh báo, các điểm (-)) cho hội đồng.
+
+    Gọi bởi: _conclude() trong consensus_critic_agent.py.
+    """
     g = profile.get
     alerts: List[Dict[str, str]] = []
     minus: List[str] = []
@@ -137,7 +156,11 @@ def scope_notes(profile: PatientProfile) -> Tuple[List[Dict[str, str]], List[str
 
 
 def apply_yes_no(profile: PatientProfile, text: str) -> List[str]:
-    """Câu trả lời cụt "có"/"không" cho đúng MỘT câu hỏi có/không vừa hỏi → ghi vào trường tương ứng."""
+    """Câu trả lời cụt "có"/"không" cho đúng MỘT câu hỏi có/không vừa hỏi → ghi vào trường tương ứng.
+
+    Trả: tên trường vừa ghi (danh sách rỗng nếu không áp dụng được).
+    Gọi bởi: run_turn(), ngay sau khi gộp dữ liệu từ tin nhắn. Gọi tới: set(), derive().
+    """
     import re
     pending = [k for k in profile.pending_questions if FIELD_SPECS.get(k) and FIELD_SPECS[k].kind == "bool"]
     if len(pending) != 1 or profile.has(pending[0]):

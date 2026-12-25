@@ -9,6 +9,11 @@ Pipeline nạp tri thức (khối PDF/Web → KB trên sơ đồ):
     → bộ ba tri thức (tuyển chọn thủ công + trích bằng LLM nếu bật) → Neo4j (hoặc Apache AGE)
 
 Chạy lại an toàn: tài liệu không đổi (cùng sha256 và cùng mô hình embedding) sẽ được bỏ qua.
+
+VỊ TRÍ TRONG LUỒNG (chạy bằng tay, KHÔNG chạy trong lúc chat):
+  Gọi bởi: scripts/ingest_kb.py main():
+    discover_sources() (+ load_url()) → ingest_documents() → rebuild_graph()
+  Đi tiếp: dữ liệu nằm sẵn trong SQLite, Qdrant, Neo4j; lúc chat KnowledgeAgent._search() và _graph() đọc ra.
 """
 
 import asyncio
@@ -42,6 +47,7 @@ EMBED_WINDOW_OVERLAP = 50
 
 @dataclass
 class SourceDoc:
+    """Một tài liệu nguồn đã đọc xong: thông tin trích dẫn, bản gốc, và các đoạn (tiêu đề, nội dung)."""
     id: str
     title: str
     source: str
@@ -52,15 +58,20 @@ class SourceDoc:
 
     @property
     def sha256(self) -> str:
+        """Dấu vân tay của bản gốc; không đổi nghĩa là khỏi nạp lại. Gọi bởi: ingest_documents()."""
         return hashlib.sha256(self.raw).hexdigest()
 
 
 # ------------------------------------------------------------------ đọc nguồn
 def _slug(name: str) -> str:
+    """Tên file hoặc URL → mã tài liệu chỉ gồm chữ thường, số và dấu gạch. Gọi bởi: load_markdown(), load_pdf(),
+    load_html().
+    """
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:90] or "doc"
 
 
 def _split_markdown(body: str) -> List[Tuple[str, str]]:
+    """Chia Markdown theo tiêu đề "## ": mỗi mục là một đoạn. Gọi bởi: load_markdown()."""
     sections, heading, buf = [], None, []
     for line in body.splitlines():
         if line.startswith("## "):
@@ -77,7 +88,10 @@ def _split_markdown(body: str) -> List[Tuple[str, str]]:
 
 
 def _split_plain(text: str, title: str) -> List[Tuple[str, str]]:
-    """Chia văn bản không có tiêu đề mục thành các đoạn ~MAX_CHUNK_CHARS theo ranh giới đoạn văn."""
+    """Chia văn bản không có tiêu đề mục thành các đoạn ~MAX_CHUNK_CHARS theo ranh giới đoạn văn.
+
+    Gọi bởi: load_markdown() (khi không có mục "##"), load_pdf(), load_html().
+    """
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     chunks, buf = [], ""
     for p in paragraphs:
@@ -91,6 +105,7 @@ def _split_plain(text: str, title: str) -> List[Tuple[str, str]]:
 
 
 def load_markdown(path: Path) -> SourceDoc:
+    """Đọc .md/.txt; phần đầu file giữa hai dòng "---" là id, tiêu đề, nguồn, link. Gọi bởi: discover_sources()."""
     raw = path.read_bytes()
     text = raw.decode("utf-8")
     meta, body = {}, text
@@ -108,6 +123,7 @@ def load_markdown(path: Path) -> SourceDoc:
 
 
 def load_pdf(path_or_bytes, name: str) -> SourceDoc:
+    """Đọc PDF (từ file hoặc từ dữ liệu tải về) → SourceDoc. Gọi bởi: discover_sources(), load_url()."""
     import pymupdf as fitz
     raw = path_or_bytes.read_bytes() if isinstance(path_or_bytes, Path) else path_or_bytes
     with fitz.open(stream=raw, filetype="pdf") as pdf:
@@ -119,6 +135,7 @@ def load_pdf(path_or_bytes, name: str) -> SourceDoc:
 
 
 def _html_to_text(raw_html: str) -> Tuple[str, str]:
+    """HTML → (tiêu đề, chữ): bỏ script, menu, chân trang rồi bỏ mọi thẻ. Gọi bởi: load_html()."""
     title_m = re.search(r"<title[^>]*>(.*?)</title>", raw_html, re.S | re.I)
     body = re.sub(r"<(script|style|nav|footer|header)[^>]*>.*?</\1>", " ", raw_html, flags=re.S | re.I)
     body = re.sub(r"<(br|p|div|li|h[1-6]|tr)[^>]*>", "\n\n", body, flags=re.I)
@@ -128,6 +145,9 @@ def _html_to_text(raw_html: str) -> Tuple[str, str]:
 
 
 def load_html(raw: bytes, name: str, url: Optional[str] = None) -> SourceDoc:
+    """Trang web đã tải → SourceDoc. Gọi bởi: discover_sources(), load_url(). Gọi tới: _html_to_text(),
+    _split_plain().
+    """
     title, text = _html_to_text(raw.decode("utf-8", errors="ignore"))
     doc = SourceDoc(id=_slug(Path(name).stem if not url else url.split("//")[-1]), title=title or name,
                     source=url or name, url=url, raw=raw, ext=".html")
@@ -136,6 +156,7 @@ def load_html(raw: bytes, name: str, url: Optional[str] = None) -> SourceDoc:
 
 
 def load_url(url: str) -> SourceDoc:
+    """Tải một địa chỉ web rồi đọc theo loại (PDF hoặc HTML). Gọi bởi: scripts/ingest_kb.py với --url."""
     import httpx
     response = httpx.get(url, follow_redirects=True, timeout=30, headers={"User-Agent": "DiabetesPrediction-KB-Ingest/1.0"})
     response.raise_for_status()
@@ -147,6 +168,10 @@ def load_url(url: str) -> SourceDoc:
 
 
 def discover_sources(directory: Path) -> List[SourceDoc]:
+    """Đọc mọi tài liệu trong thư mục kb_sources, bổ sung tiêu đề/link từ sources.json.
+
+    Gọi bởi: scripts/ingest_kb.py. Gọi tới: load_markdown(), load_pdf(), load_html().
+    """
     # PDF/HTML/TXT không có front-matter như .md → khai id, tiêu đề, nguồn, link gốc trong sources.json
     manifest_path = directory / "sources.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
@@ -173,7 +198,9 @@ def discover_sources(directory: Path) -> List[SourceDoc]:
 
 # ------------------------------------------------------------------ nạp vào KB
 def _windows(text: str) -> List[str]:
-    """Cắt đoạn thành các cửa sổ chồng lấp vừa giới hạn token của mô hình embedding, không cắt giữa từ."""
+    """Cắt đoạn thành các cửa sổ chồng lấp vừa giới hạn token của mô hình embedding, không cắt giữa từ. Gọi bởi:
+    embed_sections().
+    """
     out, start = [], 0
     while True:
         end = min(len(text), start + EMBED_WINDOW_CHARS)
@@ -187,7 +214,11 @@ def _windows(text: str) -> List[str]:
 
 
 def embed_sections(embedder, sections: List[Tuple[str, str]]) -> List[List[float]]:
-    """Mỗi đoạn một vector = trung bình vector (đã chuẩn hóa) của các cửa sổ, để toàn bộ nội dung đều được embed."""
+    """Mỗi đoạn một vector = trung bình vector (đã chuẩn hóa) của các cửa sổ, để toàn bộ nội dung đều được embed.
+
+    Tiêu đề mục được ghép vào đầu mỗi cửa sổ để vector biết đoạn đó nói về chủ đề gì.
+    Gọi bởi: ingest_documents(). Gọi tới: _windows(), embed().
+    """
     windows = [(i, f"{heading}. {w}") for i, (heading, content) in enumerate(sections) for w in _windows(content)]
     if not windows:
         return []
@@ -202,6 +233,12 @@ CONTENT_TYPES = {".md": "text/markdown", ".pdf": "application/pdf", ".html": "te
 
 
 def ingest_documents(docs: List[SourceDoc], force: bool = False) -> Dict[str, int]:
+    """Nạp từng tài liệu: bản gốc → object storage, đoạn văn → kb_chunks, vector → Qdrant. Tài liệu không đổi thì bỏ
+    qua.
+
+    Trả: số tài liệu đã nạp, bỏ qua, số đoạn.
+    Gọi bởi: scripts/ingest_kb.py. Gọi tới: get_embedder(), get_storage(), get_vector_store(), embed_sections().
+    """
     embedder = get_embedder()
     # tên kèm cách cắt cửa sổ: đổi cách embed thì lần nạp sau tự embed lại
     model_tag = f"{embedder.name}+win{EMBED_WINDOW_CHARS}"
@@ -249,11 +286,18 @@ def ingest_documents(docs: List[SourceDoc], force: bool = False) -> Dict[str, in
 
 
 def _chunk_lookup() -> Dict[Tuple[str, str], int]:
+    """Bảng tra (mã tài liệu, tiêu đề mục) → id đoạn, để nối cạnh đồ thị với đoạn văn gốc. Gọi bởi:
+    load_curated_triples().
+    """
     with session_scope() as s:
         return {(d, h): cid for cid, d, h in s.execute(select(KbChunk.id, KbChunk.document_id, KbChunk.heading))}
 
 
 def load_curated_triples() -> List[dict]:
+    """Đọc các bộ ba soạn tay (curated_triples.json) và gắn cho mỗi bộ ba id đoạn văn làm bằng chứng (chunk_ids).
+
+    Gọi bởi: rebuild_graph(). Gọi tới: _chunk_lookup(), _norm().
+    """
     if not CURATED_TRIPLES.exists():
         return []
     lookup = _chunk_lookup()
@@ -275,11 +319,17 @@ def load_curated_triples() -> List[dict]:
 
 
 def _norm(text: str) -> str:
+    """Gộp mọi khoảng trắng thành một dấu cách, để so câu trích dẫn với nội dung PDF bị ngắt dòng. Gọi bởi:
+    load_curated_triples().
+    """
     return re.sub(r"\s+", " ", text).strip()
 
 
 async def extract_llm_triples() -> List[dict]:
-    """Trích thêm bộ ba từ từng chunk bằng LLM (khi có API key)."""
+    """Trích thêm bộ ba từ từng chunk bằng LLM (khi có API key).
+
+    Gọi bởi: rebuild_graph() khi có --llm-triples. Tối đa 4 lời gọi LLM cùng lúc.
+    """
     from src.llm.client import llm
     from src.llm.prompts import TRIPLE_SYSTEM, TripleList
 
@@ -288,6 +338,7 @@ async def extract_llm_triples() -> List[dict]:
     sem = asyncio.Semaphore(4)
 
     async def one(chunk):
+        """Trích bộ ba của một đoạn, gắn luôn nguồn và id đoạn. Gọi bởi: extract_llm_triples()."""
         async with sem:
             result = await llm.parse(TRIPLE_SYSTEM, [f"Mục: {chunk.heading}\n\n{chunk.content}"], TripleList)
         return [{**t.model_dump(), "source_doc": chunk.document_id, "chunk_ids": [chunk.id]}
@@ -298,6 +349,10 @@ async def extract_llm_triples() -> List[dict]:
 
 
 def rebuild_graph(llm_triples: bool = False) -> Dict[str, int]:
+    """XÓA đồ thị cũ rồi dựng lại từ các bộ ba. Trả về số nút, số cạnh.
+
+    Gọi bởi: scripts/ingest_kb.py. Gọi tới: load_curated_triples(), extract_llm_triples(), upsert_triples().
+    """
     triples = load_curated_triples()
     if llm_triples:
         triples += asyncio.run(extract_llm_triples())

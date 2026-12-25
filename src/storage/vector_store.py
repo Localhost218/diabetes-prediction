@@ -8,6 +8,12 @@ Full-text giúp bắt đúng từ khóa chuyên môn (HbA1c, SGLT2, eGFR...) mà
   của SQLite, nội dung đoạn văn đọc từ bảng kb_chunks; RRF gộp ở phía Python.
 - PgVectorStore: toàn bộ trong PostgreSQL (pgvector + tsvector), RRF trong một câu SQL.
 Chọn bằng VECTOR_BACKEND=qdrant|pgvector.
+
+VỊ TRÍ TRONG LUỒNG:
+  Đọc: KnowledgeAgent._search() → hybrid_search(); KnowledgeAgent._graph() → chunks_by_ids().
+  Ghi: ingest.py ingest_documents() → index_chunks(), delete_document(), has_document().
+  Một lần tìm: _vector_ranked() (Qdrant) + _fts_ranked() (FTS5) → _rrf() gộp hạng → _attach() lấy nội dung.
+  Đi tiếp: các đoạn văn → trích dẫn và ngữ cảnh cho LLM trong ResponseAgent.
 """
 
 import logging
@@ -21,12 +27,19 @@ from src.config import settings
 
 log = logging.getLogger(__name__)
 
+# Hằng số của RRF: điểm = 1 / (60 + hạng). Số lớn thì hạng 1 và hạng 2 chênh nhau ít.
 RRF_K = 60
 
 CHUNK_COLUMNS = "c.id, c.document_id, c.chunk_index, c.heading, c.content, d.title, d.source, d.url"
 
 
 class VectorStore(Protocol):
+    """Khuôn chung của hai kiểu lưu vector.
+
+    index_chunks: ghi vector; delete_document / has_document: xóa, kiểm tra theo tài liệu; vector_search: tìm theo
+    nghĩa;
+    fulltext_search: tìm theo từ khóa; hybrid_search: gộp cả hai; chunks_by_ids: lấy đoạn theo id.
+    """
     def index_chunks(self, chunks: Sequence[Any], vectors: List[List[float]]) -> None: ...
     def delete_document(self, document_id: str) -> None: ...
     def has_document(self, document_id: str) -> bool: ...
@@ -37,6 +50,7 @@ class VectorStore(Protocol):
 
 
 def _clean(q: str) -> str:
+    """Bỏ dấu câu, chỉ giữ chữ, số và khoảng trắng. Gọi bởi: _words()."""
     keep = [ch if ch.isalnum() or ch.isspace() else " " for ch in q]
     return " ".join("".join(keep).split())
 
@@ -54,11 +68,18 @@ SYNONYMS = {"tiểu đường": "đái tháo đường"}
 
 
 def _words(q: str) -> List[str]:
+    """Câu hỏi → các từ khóa đáng tìm: thêm từ đồng nghĩa, bỏ từ hư và từ một ký tự.
+
+    Gọi bởi: _fts_ranked() (SQLite), fulltext_search() và hybrid_search() của PgVectorStore.
+    """
     q = q + "".join(f" {v}" for k, v in SYNONYMS.items() if k in q.lower())
     return [w for w in _clean(q).split() if len(w) > 1 and w.lower() not in VI_STOPWORDS]
 
 
 def _chunks_by_ids(session: Session, ids: List[int]) -> Dict[int, Dict[str, Any]]:
+    """Lấy nội dung các đoạn kèm tiêu đề và link tài liệu từ DB quan hệ. Trả dict id → đoạn. Gọi bởi: _attach(),
+    chunks_by_ids().
+    """
     if not ids:
         return {}
     rows = session.execute(
@@ -69,7 +90,12 @@ def _chunks_by_ids(session: Session, ids: List[int]) -> Dict[int, Dict[str, Any]
 
 
 def _rrf(vec: List[tuple], fts: List[tuple], k: int) -> List[Dict[str, Any]]:
-    """vec: [(id, cosine)], fts: [(id, score)] — đã sắp theo hạng. Trả [{id, score, cosine, vec_rank, fts_rank}]."""
+    """Reciprocal Rank Fusion: gộp hai bảng xếp hạng bằng THỨ HẠNG, vì điểm cosine và điểm bm25 không cùng thang đo.
+
+    vec: [(id, cosine)], fts: [(id, score)] — đã sắp theo hạng. Trả [{id, score, cosine, vec_rank, fts_rank}].
+    Ví dụ: hạng 1 bên vector và hạng 3 bên từ khóa → 1/61 + 1/63 = 0,0323.
+    Gọi bởi: QdrantVectorStore.hybrid_search().
+    """
     fused: Dict[int, Dict[str, Any]] = {}
     for rank, (cid, cos) in enumerate(vec, 1):
         fused[cid] = {"id": cid, "score": 1.0 / (RRF_K + rank), "cosine": cos, "vec_rank": rank, "fts_rank": None}
@@ -83,6 +109,9 @@ def _rrf(vec: List[tuple], fts: List[tuple], k: int) -> List[Dict[str, Any]]:
 # ======================================================================= Qdrant + SQLite FTS5
 @lru_cache(maxsize=1)
 def qdrant_client():
+    """Kết nối Qdrant dùng chung: có QDRANT_URL thì nối server, không thì mở kho ngay trên đĩa. Gọi bởi:
+    QdrantVectorStore.__init__().
+    """
     from qdrant_client import QdrantClient
     if settings.qdrant_url:
         return QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key or None, timeout=30)
@@ -91,7 +120,9 @@ def qdrant_client():
 
 
 class QdrantVectorStore:
+    """Kiểu mặc định: vector ở Qdrant, từ khóa ở SQLite FTS5, nội dung ở bảng kb_chunks."""
     def __init__(self, session: Session):
+        """Mở collection; chưa có thì tạo với khoảng cách cosine."""
         from qdrant_client import models
         self.session = session
         self.client = qdrant_client()
@@ -104,9 +135,11 @@ class QdrantVectorStore:
             self.client.create_payload_index(self.collection, "document_id", models.PayloadSchemaType.KEYWORD)
 
     def _doc_filter(self, document_id: str):
+        """Điều kiện "chỉ các điểm của tài liệu này" cho Qdrant. Gọi bởi: delete_document(), has_document()."""
         return self.m.Filter(must=[self.m.FieldCondition(key="document_id", match=self.m.MatchValue(value=document_id))])
 
     def index_chunks(self, chunks: Sequence[Any], vectors: List[List[float]]) -> None:
+        """Ghi vector của các đoạn vào Qdrant, mã điểm = id của đoạn. Gọi bởi: ingest_documents()."""
         points = [self.m.PointStruct(id=int(c.id), vector=list(v),
                                      payload={"document_id": c.document_id, "heading": c.heading,
                                               "embedding_model": c.embedding_model})
@@ -115,17 +148,23 @@ class QdrantVectorStore:
             self.client.upsert(self.collection, points=points, wait=True)
 
     def delete_document(self, document_id: str) -> None:
+        """Xóa mọi vector của một tài liệu (trước khi nạp bản mới)."""
         self.client.delete(self.collection, points_selector=self.m.FilterSelector(filter=self._doc_filter(document_id)),
                            wait=True)
 
     def has_document(self, document_id: str) -> bool:
+        """Qdrant đã có vector của tài liệu này chưa."""
         return self.client.count(self.collection, count_filter=self._doc_filter(document_id), exact=True).count > 0
 
     def _vector_ranked(self, query_vec: List[float], limit: int) -> List[tuple]:
+        """Tìm theo nghĩa: các vector gần câu hỏi nhất. Trả [(id, cosine)]. Gọi bởi: vector_search(),
+        hybrid_search().
+        """
         hits = self.client.query_points(self.collection, query=list(query_vec), limit=limit, with_payload=False).points
         return [(int(h.id), float(h.score)) for h in hits]
 
     def _fts_ranked(self, query_text: str, limit: int) -> List[tuple]:
+        """Tìm theo từ khóa bằng BM25 của SQLite FTS5. Trả [(id, điểm)]. Gọi bởi: fulltext_search(), hybrid_search()."""
         words = _words(query_text)
         if not words:
             return []
@@ -138,21 +177,35 @@ class QdrantVectorStore:
         return [(int(r[0]), float(r[1])) for r in rows]
 
     def _attach(self, ranked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Từ danh sách id đã xếp hạng → gắn thêm nội dung, tiêu đề, link. Gọi tới: _chunks_by_ids(). Gọi bởi:
+        vector_search(), fulltext_search(), hybrid_search().
+        """
         rows = _chunks_by_ids(self.session, [r["id"] for r in ranked])
         # bỏ point mồ côi (chunk đã xóa khỏi SQLite nhưng còn trong Qdrant)
         return [{**rows[r["id"]], **r} for r in ranked if r["id"] in rows]
 
     def vector_search(self, query_vec: List[float], k: int = 5) -> List[Dict[str, Any]]:
+        """Chỉ tìm theo nghĩa. scripts/evaluate_system.py dùng để so ba cách tìm."""
         return self._attach([{"id": i, "score": s} for i, s in self._vector_ranked(query_vec, k)])
 
     def fulltext_search(self, query_text: str, k: int = 5) -> List[Dict[str, Any]]:
+        """Chỉ tìm theo từ khóa. scripts/evaluate_system.py dùng để so ba cách tìm."""
         return self._attach([{"id": i, "score": s} for i, s in self._fts_ranked(query_text, k)])
 
     def hybrid_search(self, query_text: str, query_vec: List[float], k: int = 5, pool: int = 30) -> List[Dict[str, Any]]:
+        """Cách tìm dùng thật trong hệ thống: lấy 30 kết quả mỗi bên, gộp bằng RRF, trả k đoạn tốt nhất.
+
+        Lấy dư 5 đoạn phòng khi có điểm mồ côi bị _attach() loại.
+        Gọi bởi: KnowledgeAgent._search(). Gọi tới: _vector_ranked(), _fts_ranked(), _rrf(), _attach().
+        """
         fused = _rrf(self._vector_ranked(query_vec, pool), self._fts_ranked(query_text, pool), k + 5)
         return self._attach(fused)[:k]
 
     def chunks_by_ids(self, ids: List[int]) -> List[Dict[str, Any]]:
+        """Lấy các đoạn theo id, giữ đúng thứ tự yêu cầu.
+
+        Gọi bởi: KnowledgeAgent._graph(), để lấy đoạn văn gốc làm bằng chứng cho cạnh đồ thị.
+        """
         rows = _chunks_by_ids(self.session, ids)
         return [rows[i] for i in ids if i in rows]
 
@@ -199,26 +252,34 @@ PG_FTS_SQL = text(f"""SELECT {CHUNK_COLUMNS}, ts_rank_cd(c.tsv, q) AS score
 
 
 class PgVectorStore:
+    """Cùng chức năng, tất cả nằm trong PostgreSQL (VECTOR_BACKEND=pgvector)."""
     def __init__(self, session: Session):
+        """Giữ phiên DB để chạy SQL."""
         self.session = session
 
     def index_chunks(self, chunks: Sequence[Any], vectors: List[List[float]]) -> None:
+        """Vector là một cột của kb_chunks nên chỉ cần gán vào đối tượng."""
         for c, v in zip(chunks, vectors):
             c.embedding = v
 
     def delete_document(self, document_id: str) -> None:
+        """Không phải làm gì."""
         pass  # vector nằm cùng hàng kb_chunks, bị xóa theo
 
     def has_document(self, document_id: str) -> bool:
+        """Luôn đúng: vector nằm cùng hàng với đoạn văn."""
         return True
 
     def vector_search(self, query_vec: List[float], k: int = 5) -> List[Dict[str, Any]]:
+        """Chỉ tìm theo nghĩa."""
         return [dict(r) for r in self.session.execute(PG_VECTOR_SQL, {"qvec": str(list(query_vec)), "k": k}).mappings()]
 
     def fulltext_search(self, query_text: str, k: int = 5) -> List[Dict[str, Any]]:
+        """Chỉ tìm theo từ khóa."""
         return [dict(r) for r in self.session.execute(PG_FTS_SQL, {"q": " OR ".join(_words(query_text)), "k": k}).mappings()]
 
     def hybrid_search(self, query_text: str, query_vec: List[float], k: int = 5, pool: int = 30) -> List[Dict[str, Any]]:
+        """Như bản Qdrant, nhưng RRF tính ngay trong câu SQL HYBRID_SQL."""
         # websearch_to_tsquery dùng AND giữa các từ — với câu hỏi tự nhiên thì quá chặt, nên đổi sang OR
         rows = self.session.execute(HYBRID_SQL, {
             "qvec": str(list(query_vec)), "qtext": " OR ".join(_words(query_text)), "pool": pool, "k": k,
@@ -227,9 +288,14 @@ class PgVectorStore:
         return [dict(r) for r in rows]
 
     def chunks_by_ids(self, ids: List[int]) -> List[Dict[str, Any]]:
+        """Lấy các đoạn theo id, giữ đúng thứ tự yêu cầu."""
         rows = _chunks_by_ids(self.session, ids)
         return [rows[i] for i in ids if i in rows]
 
 
 def get_vector_store(session: Session) -> VectorStore:
+    """Chọn lớp theo VECTOR_BACKEND (mặc định qdrant).
+
+    Gọi bởi: _search(), _graph(), ingest_documents().
+    """
     return PgVectorStore(session) if settings.vector_backend == "pgvector" else QdrantVectorStore(session)

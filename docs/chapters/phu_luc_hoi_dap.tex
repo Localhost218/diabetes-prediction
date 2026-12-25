@@ -20,15 +20,15 @@ Phụ lục trả lời nhóm câu hỏi 39--51 của ngân hàng câu hỏi v�
 \end{itemize}
 MLP trong tiểu luận đạt AUC 0,978 vì bộ 100.000 hồ sơ có sẵn HbA1c và glucose. Hai con số thuộc hai bài toán khác nhau, không so trực tiếp được.
 \begin{vitri}
-14 đầu vào & \path{src/models/datasets.py:49} & \path{NHANES_FEATURES} \\
-Hồ sơ → 14 giá trị & \path{src/models/datasets.py:61} & \path{_nhanes_row()} \\
+14 đầu vào & \path{src/models/datasets.py:59} & \path{NHANES_FEATURES} \\
+Hồ sơ → 14 giá trị & \path{src/models/datasets.py:71} & \path{_nhanes_row()} \\
 Gán nhãn mắc bệnh & \path{scripts/fetch_nhanes.py:101} & \path{df["diabetes"]} \\
-Kiến trúc mạng MLP & \path{src/models/deep_mlp.py:22} & \path{MLPNet} \\
-Chuẩn hóa và cờ ``thiếu'' & \path{src/models/deep_mlp.py:50} & \path{MLPRisk._encode()} \\
-Huấn luyện MLP & \path{src/models/deep_mlp.py:61} & \path{MLPRisk.train()} \\
-Huấn luyện GBDT & \path{src/models/tabular_ml.py:38} & \path{train()} \\
-Trung bình GBDT + MLP & \path{src/agents/prediction_agent.py:88} & \path{PredictionAgent._ensemble()} \\
-Tỷ số nguy cơ, yếu tố đóng góp & \path{src/models/tabular_ml.py:58} & \path{risk_report()} \\
+Kiến trúc mạng MLP & \path{src/models/deep_mlp.py:27} & \path{MLPNet} \\
+Chuẩn hóa và cờ ``thiếu'' & \path{src/models/deep_mlp.py:61} & \path{MLPRisk._encode()} \\
+Huấn luyện MLP & \path{src/models/deep_mlp.py:77} & \path{MLPRisk.train()} \\
+Huấn luyện GBDT & \path{src/models/tabular_ml.py:46} & \path{train()} \\
+Trung bình GBDT + MLP & \path{src/agents/prediction_agent.py:115} & \path{PredictionAgent._ensemble()} \\
+Tỷ số nguy cơ, yếu tố đóng góp & \path{src/models/tabular_ml.py:75} & \path{risk_report()} \\
 \end{vitri}
 
 \cauhoi{40}{Phát triển và triển khai ứng dụng}{Explain how you developed and deployed your diabetes prediction application. Describe the interaction between the user interface, backend, trained model, and prediction service.}
@@ -46,13 +46,13 @@ Tỷ số nguy cơ, yếu tố đóng góp & \path{src/models/tabular_ml.py:58} 
 \begin{vitri}
 Giao diện gửi tin & \path{web/src/App.jsx:114} & gọi \path{sendChatStream()} \\
 Gọi API, đọc stream & \path{web/src/services/llmService.js:42} & \path{sendChatStream()} \\
-Khởi tạo FastAPI & \path{app.py:32} & \path{app} \\
-Endpoint chat & \path{src/api/routes_chat.py:51} & \path{chat_stream()} \\
-Đẩy NDJSON về giao diện & \path{src/api/routes_chat.py:64} & \path{_stream()} \\
-Chạy một lượt chat & \path{src/api/routes_chat.py:139} & \path{_run_turn()} \\
-Tạo Orchestrator & \path{src/api/deps.py:13} & \path{get_orchestrator()} \\
-Nạp mô hình một lần & \path{src/agents/prediction_agent.py:44} & \path{PredictionAgent.__init__()} \\
-Đọc trọng số MLP & \path{src/models/deep_mlp.py:110} & \path{MLPRisk.load()} \\
+Khởi tạo FastAPI & \path{app.py:47} & \path{app} \\
+Endpoint chat & \path{src/api/routes_chat.py:64} & \path{chat_stream()} \\
+Đẩy NDJSON về giao diện & \path{src/api/routes_chat.py:78} & \path{_stream()} \\
+Chạy một lượt chat & \path{src/api/routes_chat.py:179} & \path{_run_turn()} \\
+Tạo Orchestrator & \path{src/api/deps.py:17} & \path{get_orchestrator()} \\
+Nạp mô hình một lần & \path{src/agents/prediction_agent.py:53} & \path{PredictionAgent.__init__()} \\
+Đọc trọng số MLP & \path{src/models/deep_mlp.py:134} & \path{MLPRisk.load()} \\
 Notebook huấn luyện GBDT & \path{notebook/04_train_gbdt.ipynb} & -- \\
 Notebook huấn luyện MLP & \path{notebook/05_train_mlp_tabular.ipynb} & -- \\
 Script huấn luyện & \path{scripts/train_model.py:43} & \path{run()} \\
@@ -80,9 +80,9 @@ Khác biệt quan trọng nhất là cách chia tập. Chuỗi giá phải chia 
 
 Ứng dụng giá nhà và cổ phiếu thuộc phần đối chiếu của tiểu luận, không nằm trong kho mã của đồ án.
 \begin{vitri}
-Tập dữ liệu ĐTĐ & \path{src/models/datasets.py:127} & \path{DATASETS} \\
-ĐTĐ: MLP & \path{src/models/deep_mlp.py:36} & \path{MLPRisk} \\
-ĐTĐ: GBDT & \path{src/models/tabular_ml.py:24} & \path{GradientBoostingRisk} \\
+Tập dữ liệu ĐTĐ & \path{src/models/datasets.py:145} & \path{DATASETS} \\
+ĐTĐ: MLP & \path{src/models/deep_mlp.py:44} & \path{MLPRisk} \\
+ĐTĐ: GBDT & \path{src/models/tabular_ml.py:29} & \path{GradientBoostingRisk} \\
 Giá nhà (chỉ có báo cáo) & \path{tieuluan_final/report/chapters/02b_ml_three_ways.tex:114} & mục ``Đối chiếu trên hai miền khác'' \\
 Cổ phiếu (chỉ có báo cáo) & \path{tieuluan_final/report/chapters/04b_rnn_three_ways.tex:84} & mục ``Đối chiếu trên chuỗi tài chính và thương mại'' \\
 \end{vitri}
@@ -98,15 +98,15 @@ Cổ phiếu (chỉ có báo cáo) & \path{tieuluan_final/report/chapters/04b_rn
 \end{enumerate}
 Mô hình chỉ ước lượng nguy cơ từ yếu tố nền. Căn cứ để nghi ngờ bệnh là xét nghiệm, không phải con số 48,1\%.
 \begin{vitri}
-2. Trích chỉ số bằng luật & \path{src/document_processing/lab_extractor.py:76} & \path{extract_measurements()} \\
-2. Tính BMI & \path{src/schemas/patient_profile.py:167} & \path{PatientProfile.derive()} \\
-3. Hồ sơ → 14 giá trị & \path{src/models/datasets.py:61} & \path{_nhanes_row()} \\
-3. z-score + cờ → 28 chiều & \path{src/models/deep_mlp.py:50} & \path{MLPRisk._encode()} \\
-4. Xác suất MLP & \path{src/models/deep_mlp.py:57} & \path{MLPRisk.predict_proba()} \\
-4. Xác suất GBDT & \path{src/models/tabular_ml.py:44} & \path{predict_proba()} \\
-4. Lấy trung bình & \path{src/agents/prediction_agent.py:88} & \path{PredictionAgent._ensemble()} \\
-5. So ngưỡng 126 & \path{src/knowledge/clinical_criteria.py:33} & \path{evaluate_glycemia()} \\
-5. Ghép thành kết luận & \path{src/agents/consensus_critic_agent.py:173} & \path{_conclude()} \\
+2. Trích chỉ số bằng luật & \path{src/document_processing/lab_extractor.py:93} & \path{extract_measurements()} \\
+2. Tính BMI & \path{src/schemas/patient_profile.py:190} & \path{PatientProfile.derive()} \\
+3. Hồ sơ → 14 giá trị & \path{src/models/datasets.py:71} & \path{_nhanes_row()} \\
+3. z-score + cờ → 28 chiều & \path{src/models/deep_mlp.py:61} & \path{MLPRisk._encode()} \\
+4. Xác suất MLP & \path{src/models/deep_mlp.py:72} & \path{MLPRisk.predict_proba()} \\
+4. Xác suất GBDT & \path{src/models/tabular_ml.py:58} & \path{predict_proba()} \\
+4. Lấy trung bình & \path{src/agents/prediction_agent.py:115} & \path{PredictionAgent._ensemble()} \\
+5. So ngưỡng 126 & \path{src/knowledge/clinical_criteria.py:41} & \path{evaluate_glycemia()} \\
+5. Ghép thành kết luận & \path{src/agents/consensus_critic_agent.py:201} & \path{_conclude()} \\
 \end{vitri}
 
 \section{Hỏi đáp: Kiến trúc hệ đa tác tử (Câu 43–51)}
@@ -123,18 +123,18 @@ Mô hình chỉ ước lượng nguy cơ từ yếu tố nền. Căn cứ để 
 Một tác tử đơn cũng gọi được các mô hình này, nhưng khó tách trách nhiệm và khó kiểm tra chéo. Đồ án không khẳng định đa tác tử luôn chính xác hơn; lợi ích ở đây là an toàn và truy vết.
 \begin{vitri}
 (1) Giao diện & \path{web/src/App.jsx} & -- \\
-(2) API & \path{src/api/routes_chat.py:51} & \path{chat_stream()} \\
-(3) Điều phối & \path{src/agents/orchestrator.py:60} & \path{run_turn()} \\
-(3) Đăng ký 8 tác tử & \path{src/agents/orchestrator.py:54} & \path{__init__()} \\
-(3) Kênh thông điệp & \path{src/communication/message_bus.py:84} & \path{MessageBus} \\
-(4) Lớp cha của tác tử & \path{src/communication/message_bus.py:56} & \path{BaseAgent} \\
-(5) Neo4j & \path{src/storage/graph_store.py:58} & \path{Neo4jGraphStore} \\
-(5) Qdrant & \path{src/storage/vector_store.py:93} & \path{QdrantVectorStore} \\
-(5) LLM & \path{src/llm/client.py:45} & \path{LLMClient} \\
-(6) Ghi thông điệp & \path{src/communication/message_bus.py:94} & \path{MessageBus._record()} \\
-(6) Bảng nhật ký & \path{src/storage/models.py:65} & \path{AgentMessageLog} \\
-Chạy song song & \path{src/agents/orchestrator.py:154} & trong \path{run_turn()} \\
-Phản biện chéo & \path{src/agents/consensus_critic_agent.py:100} & \path{_detect_issues()} \\
+(2) API & \path{src/api/routes_chat.py:64} & \path{chat_stream()} \\
+(3) Điều phối & \path{src/agents/orchestrator.py:67} & \path{run_turn()} \\
+(3) Đăng ký 8 tác tử & \path{src/agents/orchestrator.py:57} & \path{__init__()} \\
+(3) Kênh thông điệp & \path{src/communication/message_bus.py:110} & \path{MessageBus} \\
+(4) Lớp cha của tác tử & \path{src/communication/message_bus.py:70} & \path{BaseAgent} \\
+(5) Neo4j & \path{src/storage/graph_store.py:76} & \path{Neo4jGraphStore} \\
+(5) Qdrant & \path{src/storage/vector_store.py:122} & \path{QdrantVectorStore} \\
+(5) LLM & \path{src/llm/client.py:54} & \path{LLMClient} \\
+(6) Ghi thông điệp & \path{src/communication/message_bus.py:122} & \path{MessageBus._record()} \\
+(6) Bảng nhật ký & \path{src/storage/models.py:76} & \path{AgentMessageLog} \\
+Chạy song song & \path{src/agents/orchestrator.py:172} & trong \path{run_turn()} \\
+Phản biện chéo & \path{src/agents/consensus_critic_agent.py:114} & \path{_detect_issues()} \\
 \end{vitri}
 
 \cauhoi{44}{Các tác tử trong hệ thống}{Identify the agents in your diabetes Multi-Agent System. For each agent, explain its responsibility, input, output, and interaction with other agents.}
@@ -157,17 +157,17 @@ Phản biện chéo & \path{src/agents/consensus_critic_agent.py:100} & \path{_d
 \end{tabularx}
 \end{bang}
 \begin{vitri}
-Orchestrator & \path{src/agents/orchestrator.py:60} & \path{run_turn()}, \path{_decide_intent()} \\
-ConversationAgent & \path{src/agents/conversation_agent.py:61} & \path{handle()} \\
-DocumentAgent & \path{src/agents/document_agent.py:31} & \path{handle()} \\
-ClarificationAgent & \path{src/agents/clarification_agent.py:37} & \path{handle()}, \path{_scope_check()} \\
-PredictionAgent & \path{src/agents/prediction_agent.py:62} & \path{handle()}, \path{_predict()} \\
-KnowledgeAgent & \path{src/agents/knowledge_agent.py:49} & \path{handle()}, \path{_evidence()} \\
-ConsensusCriticAgent & \path{src/agents/consensus_critic_agent.py:63} & \path{handle()}, \path{_conclude()} \\
-TreatmentRLAgent & \path{src/agents/treatment_rl_agent.py:52} & \path{handle()} \\
-ResponseAgent & \path{src/agents/response_agent.py:40} & \path{handle()} \\
-MessageBus & \path{src/communication/message_bus.py:103} & \path{send()}, \path{_record()} \\
-Khuôn thông điệp & \path{src/communication/message_bus.py:29} & \path{AgentMessage} \\
+Orchestrator & \path{src/agents/orchestrator.py:67} & \path{run_turn()}, \path{_decide_intent()} \\
+ConversationAgent & \path{src/agents/conversation_agent.py:70} & \path{handle()} \\
+DocumentAgent & \path{src/agents/document_agent.py:35} & \path{handle()} \\
+ClarificationAgent & \path{src/agents/clarification_agent.py:42} & \path{handle()}, \path{_scope_check()} \\
+PredictionAgent & \path{src/agents/prediction_agent.py:77} & \path{handle()}, \path{_predict()} \\
+KnowledgeAgent & \path{src/agents/knowledge_agent.py:54} & \path{handle()}, \path{_evidence()} \\
+ConsensusCriticAgent & \path{src/agents/consensus_critic_agent.py:70} & \path{handle()}, \path{_conclude()} \\
+TreatmentRLAgent & \path{src/agents/treatment_rl_agent.py:57} & \path{handle()} \\
+ResponseAgent & \path{src/agents/response_agent.py:42} & \path{handle()} \\
+MessageBus & \path{src/communication/message_bus.py:136} & \path{send()}, \path{_record()} \\
+Khuôn thông điệp & \path{src/communication/message_bus.py:37} & \path{AgentMessage} \\
 \end{vitri}
 
 \cauhoi{45}{Tích hợp mô hình học sâu vào hệ đa tác tử}{Explain how your Deep Learning diabetes prediction model is integrated into the Multi-Agent System. Which agent invokes the prediction model? How is the prediction result communicated to other agents?}
@@ -180,17 +180,17 @@ Khuôn thông điệp & \path{src/communication/message_bus.py:29} & \path{Agent
 \end{enumerate}
 Các tác tử khác chỉ thấy thông điệp, không gọi trực tiếp mô hình, nên có thể thay mô hình mà không phải sửa chúng.
 \begin{vitri}
-1. Gửi PREDICT\_RISK & \path{src/agents/orchestrator.py:155} & trong \path{run_turn()} \\
-2. Nhận và rẽ việc & \path{src/agents/prediction_agent.py:62} & \path{PredictionAgent.handle()} \\
-2. Gom các mô hình & \path{src/agents/prediction_agent.py:72} & \path{_predict()} \\
-2. Cặp NHANES & \path{src/agents/prediction_agent.py:88} & \path{_ensemble()} \\
-2. Cặp BRFSS & \path{src/agents/prediction_agent.py:117} & \path{_large_scale()} \\
-2. ResNet-18 & \path{src/models/cnn_vision.py:109} & \path{analyze_fundus()} \\
-2. LSTM & \path{src/models/rnn_temporal.py:86} & \path{analyze_glucose_trajectory()} \\
-4. Ngưỡng lệch 0,15 & \path{src/agents/consensus_critic_agent.py:28} & \path{ML_DL_DISAGREEMENT} \\
-4. Tìm điểm mâu thuẫn & \path{src/agents/consensus_critic_agent.py:100} & \path{_detect_issues()} \\
-4. Giải trình lệch mô hình & \path{src/agents/prediction_agent.py:185} & \path{_explain_disagreement()} \\
-4. Giải trình lệch xét nghiệm & \path{src/agents/prediction_agent.py:140} & \path{_defend_ml_vs_labs()} \\
+1. Gửi PREDICT\_RISK & \path{src/agents/orchestrator.py:173} & trong \path{run_turn()} \\
+2. Nhận và rẽ việc & \path{src/agents/prediction_agent.py:77} & \path{PredictionAgent.handle()} \\
+2. Gom các mô hình & \path{src/agents/prediction_agent.py:92} & \path{_predict()} \\
+2. Cặp NHANES & \path{src/agents/prediction_agent.py:115} & \path{_ensemble()} \\
+2. Cặp BRFSS & \path{src/agents/prediction_agent.py:151} & \path{_large_scale()} \\
+2. ResNet-18 & \path{src/models/cnn_vision.py:136} & \path{analyze_fundus()} \\
+2. LSTM & \path{src/models/rnn_temporal.py:109} & \path{analyze_glucose_trajectory()} \\
+4. Ngưỡng lệch 0,15 & \path{src/agents/consensus_critic_agent.py:31} & \path{ML_DL_DISAGREEMENT} \\
+4. Tìm điểm mâu thuẫn & \path{src/agents/consensus_critic_agent.py:114} & \path{_detect_issues()} \\
+4. Giải trình lệch mô hình & \path{src/agents/prediction_agent.py:235} & \path{_explain_disagreement()} \\
+4. Giải trình lệch xét nghiệm & \path{src/agents/prediction_agent.py:179} & \path{_defend_ml_vs_labs()} \\
 \end{vitri}
 
 \cauhoi{46}{Đồ thị tri thức và Neo4j trong đồ án}{Explain how the Knowledge Graph and Neo4j are used in your diabetes project. What entities and relationships have you implemented? Demonstrate an example of a Cypher query used by your system.}
@@ -218,13 +218,13 @@ RETURN d.name, r.source_doc;
 \end{code}
 Truy vấn thứ hai trả về Metformin, Glucophage, Jardiance và Diamicron MR.
 \begin{vitri}
-Loại nút, loại quan hệ & \path{src/storage/graph_store.py:23} & \path{LABELS}, \path{RELATIONS} \\
-Ghi nút và cạnh & \path{src/storage/graph_store.py:69} & \path{upsert_triples()} \\
-Truy vấn 1–2 bước & \path{src/storage/graph_store.py:88} & \path{neighborhood()} \\
-Hồ sơ → nút xuất phát & \path{src/knowledge/clinical_criteria.py:91} & \path{graph_entities()} \\
-Câu hỏi → nút xuất phát & \path{src/knowledge/entity_linking.py:75} & \path{link_entities()} \\
-Tác tử dùng đồ thị & \path{src/agents/knowledge_agent.py:91} & \path{KnowledgeAgent._graph()} \\
-Dựng lại đồ thị & \path{src/knowledge/ingest.py:300} & \path{rebuild_graph()} \\
+Loại nút, loại quan hệ & \path{src/storage/graph_store.py:30} & \path{LABELS}, \path{RELATIONS} \\
+Ghi nút và cạnh & \path{src/storage/graph_store.py:89} & \path{upsert_triples()} \\
+Truy vấn 1–2 bước & \path{src/storage/graph_store.py:112} & \path{neighborhood()} \\
+Hồ sơ → nút xuất phát & \path{src/knowledge/clinical_criteria.py:113} & \path{graph_entities()} \\
+Câu hỏi → nút xuất phát & \path{src/knowledge/entity_linking.py:82} & \path{link_entities()} \\
+Tác tử dùng đồ thị & \path{src/agents/knowledge_agent.py:111} & \path{KnowledgeAgent._graph()} \\
+Dựng lại đồ thị & \path{src/knowledge/ingest.py:351} & \path{rebuild_graph()} \\
 Bộ ba gốc & \path{data/output/kb/kb_sources/curated_triples.json} & -- \\
 Bản xuất Cypher & \path{data/output/kb/db_diabet.cypher} & -- \\
 \end{vitri}
@@ -242,18 +242,18 @@ Bản xuất Cypher & \path{data/output/kb/db_diabet.cypher} & -- \\
 \end{enumerate}
 Các lớp này làm giảm chứ không loại hẳn hiện tượng bịa \cite{ji2023halluc}. Câu trả lời tự do của LLM trong đồ án chưa được chấm một cách có hệ thống.
 \begin{vitri}
-Chia đoạn & \path{src/knowledge/ingest.py:63} & \path{_split_markdown()} \\
-Nhúng văn bản & \path{src/knowledge/embedder.py:22} & \path{FastEmbedEmbedder} \\
-Nạp tài liệu & \path{src/knowledge/ingest.py:204} & \path{ingest_documents()} \\
-Trả lời câu hỏi & \path{src/agents/knowledge_agent.py:63} & \path{_answer_question()} \\
-Tìm lai & \path{src/storage/vector_store.py:151} & \path{hybrid_search()} \\
-Gộp RRF & \path{src/storage/vector_store.py:71} & \path{_rrf()} \\
-Trích nguồn & \path{src/agents/knowledge_agent.py:182} & \path{_citations()} \\
-Giảm bịa 1: prompt & \path{src/llm/prompts.py:177} & \path{KNOWLEDGE_SYSTEM} \\
-Giảm bịa 2: loại số lạ & \path{src/llm/prompts.py:59} & \path{to_profile()} \\
-Giảm bịa 3: luật ngưỡng & \path{src/knowledge/clinical_criteria.py:33} & \path{evaluate_glycemia()} \\
-Giảm bịa 4: mẫu đánh giá & \path{src/agents/response_agent.py:214} & \path{_assessment_sections()} \\
-Giảm bịa 5: mẫu khi LLM lỗi & \path{src/agents/response_agent.py:363} & \path{_knowledge_template()} \\
+Chia đoạn & \path{src/knowledge/ingest.py:73} & \path{_split_markdown()} \\
+Nhúng văn bản & \path{src/knowledge/embedder.py:26} & \path{FastEmbedEmbedder} \\
+Nạp tài liệu & \path{src/knowledge/ingest.py:235} & \path{ingest_documents()} \\
+Trả lời câu hỏi & \path{src/agents/knowledge_agent.py:74} & \path{_answer_question()} \\
+Tìm lai & \path{src/storage/vector_store.py:195} & \path{hybrid_search()} \\
+Gộp RRF & \path{src/storage/vector_store.py:92} & \path{_rrf()} \\
+Trích nguồn & \path{src/agents/knowledge_agent.py:226} & \path{_citations()} \\
+Giảm bịa 1: prompt & \path{src/llm/prompts.py:205} & \path{KNOWLEDGE_SYSTEM} \\
+Giảm bịa 2: loại số lạ & \path{src/llm/prompts.py:75} & \path{to_profile()} \\
+Giảm bịa 3: luật ngưỡng & \path{src/knowledge/clinical_criteria.py:41} & \path{evaluate_glycemia()} \\
+Giảm bịa 4: mẫu đánh giá & \path{src/agents/response_agent.py:246} & \path{_assessment_sections()} \\
+Giảm bịa 5: mẫu khi LLM lỗi & \path{src/agents/response_agent.py:413} & \path{_knowledge_template()} \\
 \end{vitri}
 
 \cauhoi{48}{Luồng xử lý đầy đủ khi người dùng đặt câu hỏi}{Describe the complete execution flow of your Multi-Agent System when a user asks a question about diabetes. Explain the roles of the coordinator agent, prediction agent, knowledge retrieval agent, and response agent, if these components are present in your implementation.}
@@ -266,18 +266,18 @@ Giảm bịa 5: mẫu khi LLM lỗi & \path{src/agents/response_agent.py:363} & 
   \item Tác tử phản biện chốt kết luận, \texttt{TreatmentRLAgent} gợi ý hướng can thiệp, \texttt{ResponseAgent} viết ba phần: khả năng mắc, vì sao, nên làm gì.
 \end{enumerate}
 \begin{vitri}
-1. Tiếp nhận song song & \path{src/agents/orchestrator.py:82} & trong \path{run_turn()} \\
-1. Phân loại ý định (LLM) & \path{src/agents/orchestrator.py:182} & \path{_classify()} \\
-2. Chốt ý định, rẽ nhánh & \path{src/agents/orchestrator.py:191} & \path{_decide_intent()} \\
-2. Nhánh hỏi kiến thức & \path{src/agents/orchestrator.py:121} & trong \path{run_turn()} \\
-2. Nhánh hỏi tiếp & \path{src/agents/orchestrator.py:111} & trong \path{run_turn()} \\
-2. Bộ nhớ phiên & \path{src/api/routes_chat.py:204} & \path{_memory()} \\
-3. Trường bắt buộc & \path{src/schemas/patient_profile.py:86} & \path{REQUIRED_FIELDS} \\
-3. Luật hỏi lại & \path{src/knowledge/scope.py:26} & \path{rule_questions()} \\
-4. Hai nhánh song song & \path{src/agents/orchestrator.py:154} & trong \path{run_turn()} \\
-5. Phản biện & \path{src/agents/consensus_critic_agent.py:63} & \path{handle()} \\
-5. Gợi ý can thiệp & \path{src/agents/treatment_rl_agent.py:52} & \path{TreatmentRLAgent.handle()} \\
-5. Viết ba phần & \path{src/agents/response_agent.py:214} & \path{_assessment_sections()} \\
+1. Tiếp nhận song song & \path{src/agents/orchestrator.py:95} & trong \path{run_turn()} \\
+1. Phân loại ý định (LLM) & \path{src/agents/orchestrator.py:202} & \path{_classify()} \\
+2. Chốt ý định, rẽ nhánh & \path{src/agents/orchestrator.py:215} & \path{_decide_intent()} \\
+2. Nhánh hỏi kiến thức & \path{src/agents/orchestrator.py:135} & trong \path{run_turn()} \\
+2. Nhánh hỏi tiếp & \path{src/agents/orchestrator.py:125} & trong \path{run_turn()} \\
+2. Bộ nhớ phiên & \path{src/api/routes_chat.py:259} & \path{_memory()} \\
+3. Trường bắt buộc & \path{src/schemas/patient_profile.py:95} & \path{REQUIRED_FIELDS} \\
+3. Luật hỏi lại & \path{src/knowledge/scope.py:34} & \path{rule_questions()} \\
+4. Hai nhánh song song & \path{src/agents/orchestrator.py:172} & trong \path{run_turn()} \\
+5. Phản biện & \path{src/agents/consensus_critic_agent.py:70} & \path{handle()} \\
+5. Gợi ý can thiệp & \path{src/agents/treatment_rl_agent.py:57} & \path{TreatmentRLAgent.handle()} \\
+5. Viết ba phần & \path{src/agents/response_agent.py:246} & \path{_assessment_sections()} \\
 \end{vitri}
 
 \cauhoi{49}{Kịch bản trình diễn}{Demonstrate your completed Multi-Agent System on your laptop. Choose one realistic user scenario and explain the processing steps, agent interactions, retrieved knowledge, and final response.}
@@ -298,16 +298,16 @@ Giao diện của hệ thống được chụp ở \figref{fig:ui_v4}.
 
 \textbf{Lưu ý khi đọc kết quả.} Con số ``khoảng 90\%'' trên màn hình là \emph{mức sàn xếp hạng} được đặt khi xét nghiệm vượt ngưỡng, không phải xác suất của mô hình (48,1\%). Cách ghi hiện nay dễ gây hiểu nhầm và cần được sửa.
 \begin{vitri}
-Xác suất 48,1\% & \path{src/agents/prediction_agent.py:88} & \path{_ensemble()} \\
-Vượt ngưỡng 126 & \path{src/knowledge/clinical_criteria.py:33} & \path{evaluate_glycemia()} \\
-Bằng chứng, trích dẫn & \path{src/agents/knowledge_agent.py:119} & \path{_evidence()} \\
-Critic tạo câu chất vấn & \path{src/agents/consensus_critic_agent.py:100} & \path{_detect_issues()} \\
-KnowledgeAgent trả lời & \path{src/agents/knowledge_agent.py:146} & \path{_verify_criteria()} \\
-RL chọn hành động & \path{src/models/qlearning_treatment.py:160} & \path{recommend_treatment()} \\
-Cổng: chưa xác nhận → lối sống & \path{src/agents/treatment_rl_agent.py:92} & trong \path{handle()} \\
-Cổng: eGFR $<$ 30 & \path{src/agents/treatment_rl_agent.py:100} & trong \path{handle()} \\
-Mức sàn 90\% & \path{src/agents/consensus_critic_agent.py:233} & trong \path{_conclude()} \\
-Dòng ``Khả năng mắc'' & \path{src/agents/response_agent.py:220} & trong \path{_assessment_sections()} \\
+Xác suất 48,1\% & \path{src/agents/prediction_agent.py:115} & \path{_ensemble()} \\
+Vượt ngưỡng 126 & \path{src/knowledge/clinical_criteria.py:41} & \path{evaluate_glycemia()} \\
+Bằng chứng, trích dẫn & \path{src/agents/knowledge_agent.py:144} & \path{_evidence()} \\
+Critic tạo câu chất vấn & \path{src/agents/consensus_critic_agent.py:114} & \path{_detect_issues()} \\
+KnowledgeAgent trả lời & \path{src/agents/knowledge_agent.py:176} & \path{_verify_criteria()} \\
+RL chọn hành động & \path{src/models/qlearning_treatment.py:182} & \path{recommend_treatment()} \\
+Cổng: chưa xác nhận → lối sống & \path{src/agents/treatment_rl_agent.py:108} & trong \path{handle()} \\
+Cổng: eGFR $<$ 30 & \path{src/agents/treatment_rl_agent.py:117} & trong \path{handle()} \\
+Mức sàn 90\% & \path{src/agents/consensus_critic_agent.py:269} & trong \path{_conclude()} \\
+Dòng ``Khả năng mắc'' & \path{src/agents/response_agent.py:257} & trong \path{_assessment_sections()} \\
 \end{vitri}
 
 \cauhoi{50}{Đánh giá hệ đa tác tử}{How do you evaluate your Multi-Agent System? Discuss the evaluation of the Deep Learning model, knowledge retrieval quality, response accuracy, agent coordination, response time, and overall system reliability.}
@@ -361,12 +361,12 @@ Triển khai & Chạy trên một máy, chưa có giám sát & Giám sát, sao l
 \end{bang}
 \textbf{Rủi ro lớn nhất} là người dùng coi kết quả là chẩn đoán: người có bệnh có thể yên tâm sai, người không bệnh có thể tự dùng thuốc. Vì vậy phần đánh giá và câu trả lời kiến thức luôn kèm câu miễn trừ; hệ thống không chỉ định liều dùng cho cá nhân và hướng người dùng tới cơ sở y tế. Lỗ hổng bảo mật phải được khắc phục trước khi nhận dữ liệu bệnh nhân thật.
 \begin{vitri}
-Dữ liệu người Mỹ & \path{src/models/datasets.py:127} & \path{DATASETS} \\
-Chia trạng thái RL & \path{src/models/qlearning_treatment.py:95} & \path{encode_state()} \\
-Thưởng tự đặt, học bảng Q & \path{src/models/qlearning_treatment.py:120} & \path{_pretrain_clinical_policy()} \\
-Giải thích đóng góp & \path{src/models/tabular_ml.py:58} & \path{risk_report()} \\
-Nguồn tri thức & \path{src/knowledge/ingest.py:149} & \path{discover_sources()} \\
-API chưa đăng nhập & \path{src/api/routes_session.py:21} & \path{list_sessions()} \\
-Điểm lỗi duy nhất & \path{src/agents/orchestrator.py:50} & \path{OrchestratorAgent} \\
-Câu miễn trừ trách nhiệm & \path{src/agents/response_agent.py:32} & \path{DISCLAIMER} \\
+Dữ liệu người Mỹ & \path{src/models/datasets.py:145} & \path{DATASETS} \\
+Chia trạng thái RL & \path{src/models/qlearning_treatment.py:107} & \path{encode_state()} \\
+Thưởng tự đặt, học bảng Q & \path{src/models/qlearning_treatment.py:137} & \path{_pretrain_clinical_policy()} \\
+Giải thích đóng góp & \path{src/models/tabular_ml.py:75} & \path{risk_report()} \\
+Nguồn tri thức & \path{src/knowledge/ingest.py:170} & \path{discover_sources()} \\
+API chưa đăng nhập & \path{src/api/routes_session.py:27} & \path{list_sessions()} \\
+Điểm lỗi duy nhất & \path{src/agents/orchestrator.py:52} & \path{OrchestratorAgent} \\
+Câu miễn trừ trách nhiệm & \path{src/agents/response_agent.py:33} & \path{DISCLAIMER} \\
 \end{vitri}

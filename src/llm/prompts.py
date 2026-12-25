@@ -1,5 +1,16 @@
 """
 Prompt và schema đầu ra có cấu trúc cho các agent dùng LLM.
+
+VỊ TRÍ TRONG LUỒNG (prompt nào dùng ở đâu):
+  EXTRACTION_SYSTEM + ExtractedClinicalData   conversation_agent.py, document_agent.py   bóc chỉ số
+  SCOPE_SYSTEM + ScopeCheck                   clarification_agent.py                     tìm điểm ngoài phạm vi
+  INTENT_SYSTEM + IntentDecision              orchestrator.py _classify()                phân loại ý định
+  RESPONSE_SYSTEM, CONTEXT_SYSTEM, KNOWLEDGE_SYSTEM, SMALL_TALK_SYSTEM   response_agent.py   viết câu trả lời
+  TRIPLE_SYSTEM + TripleList                  knowledge/ingest.py                        trích bộ ba cho đồ thị
+  Đi tiếp: ExtractedClinicalData.to_profile() đổi JSON của LLM thành PatientProfile.
+
+Các lớp BaseModel dưới đây được đổi thành JSON schema và GỬI CHO LLM, vì vậy chú thích của chúng viết bằng # ở
+phía trên; viết docstring trong lớp là đổi luôn nội dung gửi đi.
 """
 
 from typing import List, Literal, Optional
@@ -9,6 +20,7 @@ from pydantic import BaseModel, Field
 from src.document_processing.unit_normalizer import normalize, unit_flags
 from src.schemas.patient_profile import PatientProfile
 
+# Danh sách trường LLM được phép điền; tên ngoài danh sách bị Pydantic từ chối.
 NumericField = Literal[
     "bmi", "height_cm", "weight_kg", "waist_cm",
     "glucose_fasting", "glucose_random", "ogtt_2h", "hba1c",
@@ -23,6 +35,7 @@ BooleanField = Literal[
     "vegetables_daily", "fruits_daily",
 ]
 
+# Tên ngắn cho LLM → tên trường trong hồ sơ (đã gắn đơn vị chuẩn).
 NUMERIC_FIELD_MAP = {
     "glucose_fasting": "glucose_fasting_mgdl", "glucose_random": "glucose_random_mgdl",
     "ogtt_2h": "ogtt_2h_mgdl", "hba1c": "hba1c_percent",
@@ -31,6 +44,7 @@ NUMERIC_FIELD_MAP = {
 }
 
 
+# Một con số LLM đọc được, kèm đơn vị và đoạn trích nguyên văn làm bằng chứng.
 class Measurement(BaseModel):
     field: NumericField
     value: float
@@ -39,12 +53,14 @@ class Measurement(BaseModel):
     timing_unclear: bool = Field(False, description="True nếu là glucose trong tin nhắn mà không nói rõ đo lúc đói hay sau ăn")
 
 
+# Một yếu tố có/không, ví dụ hút thuốc = không.
 class RiskFactor(BaseModel):
     field: BooleanField
     present: bool
     evidence: str
 
 
+# Toàn bộ thứ LLM bóc được từ một tin nhắn hoặc một tài liệu.
 class ExtractedClinicalData(BaseModel):
     measurements: List[Measurement] = Field(default_factory=list)
     risk_factors: List[RiskFactor] = Field(default_factory=list)
@@ -57,10 +73,16 @@ class ExtractedClinicalData(BaseModel):
     summary: Optional[str] = Field(None, description="Tóm tắt 1-2 câu nội dung tài liệu (chỉ với tài liệu)")
 
     def to_profile(self, source: str, base_confidence: float = 0.95, source_text: Optional[str] = None) -> PatientProfile:
-        """source_text: văn bản gốc (tin nhắn). Có thì chỉ giữ con số xuất hiện trong văn bản — LLM nhỏ hay bịa số."""
+        """Đổi kết quả của LLM thành PatientProfile: kiểm số bịa, quy đổi đơn vị, gắn nguồn và độ tin cậy.
+
+        source_text: văn bản gốc (tin nhắn). Có thì chỉ giữ con số xuất hiện trong văn bản — LLM nhỏ hay bịa số.
+        Gọi bởi: ConversationAgent.handle(), DocumentAgent.handle(). Gọi tới: normalize(), unit_flags(), set(),
+        derive().
+        """
         from datetime import date
         import re
         profile = PatientProfile()
+        # Tập mọi con số có trong tin nhắn; số LLM đưa ra mà không nằm trong tập này thì bỏ.
         seen = None if source_text is None else {float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", source_text)}
         in_text = lambda v: seen is None or any(abs(v - s) < 1e-6 for s in seen)  # noqa: E731
         for m in self.measurements:
@@ -106,6 +128,7 @@ Quy tắc:
 - Nếu tin nhắn là câu trả lời ngắn ("có", "không", "rồi", "chưa") cho câu chatbot vừa hỏi, trích trường mà câu hỏi đó nhắm tới."""
 
 
+# Một điểm khiến kết quả sàng lọc có thể sai, kèm câu hỏi để hỏi lại người dùng.
 class ScopeIssue(BaseModel):
     reason: Literal["PREGNANCY", "ALREADY_DIAGNOSED", "ON_DIABETES_MEDS", "PEDIATRIC", "HBA1C_UNRELIABLE",
                     "ACUTE_ILLNESS_OR_DRUG", "OTHER"]
@@ -114,6 +137,7 @@ class ScopeIssue(BaseModel):
     blocking: bool = Field(description="True nếu không thể đưa kết luận sàng lọc có ý nghĩa trước khi có câu trả lời")
 
 
+# Danh sách điểm bất thường; rỗng = tin nhắn bình thường.
 class ScopeCheck(BaseModel):
     issues: List[ScopeIssue] = Field(default_factory=list)
 
@@ -132,6 +156,7 @@ làm khi đang nằm viện, triệu chứng cấp cứu, người dùng hỏi c
 - Phần lớn tin nhắn KHÔNG có vấn đề gì: khi đó trả về danh sách rỗng. Tối đa 2 vấn đề."""
 
 
+# Ý định LLM chọn và lý do (lý do chỉ để LLM suy nghĩ kỹ hơn, code không dùng).
 class IntentDecision(BaseModel):
     intent: Literal["RISK_ASSESSMENT", "FOLLOW_UP", "KNOWLEDGE_QUESTION", "SMALL_TALK"]
     rationale: str
@@ -153,7 +178,10 @@ Người dùng đang hỏi tiếp trong cùng cuộc trò chuyện. Bạn đư�
 
 
 def format_history(history: List[dict], max_chars: int = 500) -> str:
-    """Rút gọn lịch sử chat để đưa vào prompt (bộ nhớ hội thoại ngắn hạn)."""
+    """Rút gọn lịch sử chat để đưa vào prompt (bộ nhớ hội thoại ngắn hạn).
+
+    Gọi bởi: _classify(), _scope_check(), _history_block(). Mỗi tin nhắn cắt còn 500 ký tự.
+    """
     lines = []
     for h in history:
         who = "Người dùng" if h["sender"] == "user" else "Diabetes Prediction"
@@ -196,6 +224,7 @@ Chỉ dùng các quan hệ: HAS_RISK_FACTOR, DIAGNOSED_BY, CAUSES, SCREENED_BY, 
 Tên thực thể ngắn gọn bằng tiếng Việt, viết hoa chữ cái đầu. evidence là câu trích nguyên văn."""
 
 
+# Một cạnh của đồ thị tri thức: đầu - quan hệ - đuôi, nhãn chỉ được lấy trong ontology cố định.
 class Triple(BaseModel):
     head: str
     head_label: Literal["RiskFactor", "Disease", "Complication", "Test", "Drug", "Intervention"]
@@ -206,5 +235,6 @@ class Triple(BaseModel):
     evidence: str
 
 
+# Danh sách bộ ba trích từ một đoạn tài liệu.
 class TripleList(BaseModel):
     triples: List[Triple] = Field(default_factory=list)

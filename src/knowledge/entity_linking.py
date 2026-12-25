@@ -3,11 +3,18 @@ Liên kết thực thể cho GraphRAG: tìm các nút của đồ thị tri th�
 
 So khớp trên chuỗi đã chuẩn hóa (chữ thường, bỏ dấu tiếng Việt) theo tên nút và các từ đồng nghĩa / tên biệt dược
 thường gặp (ADA 2024, Bộ Y tế QĐ 5481/QĐ-BYT, Vinmec, Nhà thuốc FPT Long Châu).
+
+VỊ TRÍ TRONG LUỒNG:
+  Gọi bởi: KnowledgeAgent._answer_question() (nhánh câu hỏi kiến thức).
+  Đi tiếp: tên nút → KnowledgeAgent._graph() → duyệt đồ thị từ các nút đó.
+  Nhánh đánh giá nguy cơ không dùng file này: nút xuất phát lấy từ hồ sơ, bằng graph_entities() trong
+  clinical_criteria.py.
 """
 
 import unicodedata
 from typing import Iterable, List
 
+# Tên nút trong Neo4j → các cách người dùng hay gọi (đã bỏ dấu). Thêm nút mới vào đồ thị thì thêm một dòng ở đây.
 ALIASES = {
     "Đái tháo đường típ 2": ["dai thao duong", "tieu duong", "dtd", "type 2", "tuyp 2", "tip 2"],
     "Tiền đái tháo đường": ["tien dai thao duong", "tien tieu duong", "prediabetes"],
@@ -67,12 +74,18 @@ ALIASES = {
 
 
 def fold(s: str) -> str:
-    """Chữ thường + bỏ dấu tiếng Việt (đ → d)."""
+    """Chữ thường + bỏ dấu tiếng Việt (đ → d). Gọi bởi: link_entities()."""
     s = unicodedata.normalize("NFD", s.lower().replace("đ", "d"))
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
 
 
 def link_entities(question: str, nodes: Iterable[str] = None) -> List[str]:
+    """Câu hỏi → danh sách tên nút được nhắc tới. Ví dụ "glucophage uống lúc nào" → nút Metformin (Glucophage
+    500mg/850mg).
+
+    nodes: chỉ xét các nút này (mặc định là mọi nút trong ALIASES).
+    Gọi bởi: _answer_question(). Gọi tới: fold().
+    """
     fq = fold(question)
     candidates = list(nodes) if nodes is not None else list(ALIASES.keys())
     hits = {n: [a for a in map(fold, [n, *ALIASES.get(n, [])]) if a in fq] for n in candidates}

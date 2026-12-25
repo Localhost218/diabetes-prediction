@@ -10,6 +10,7 @@ VẤN ĐÁP — VỊ TRÍ TRONG LUỒNG:
   Đánh giá nguy cơ (_assessment_sections): 1) khả năng mắc (%), 2) vì sao (lời thường), 3) nên làm gì;
   LLM chỉ viết đoạn "Lời bác sĩ AI" ngắn, phần còn lại sinh từ mẫu để không bịa số liệu.
   Tác tử loại: phản xạ (reflex) — ánh xạ kết quả các tác tử thành câu trả lời.
+  Đi tiếp: src/llm/client.py generate(); văn bản về Orchestrator _finish() → routes_chat.py → giao diện.
 """
 
 import re
@@ -33,11 +34,22 @@ DISCLAIMER = "_Kết quả chỉ mang tính tham khảo, không thay thế chẩ
 
 
 class ResponseAgent(BaseAgent):
+    """Tác tử viết câu trả lời. Không tính toán gì thêm: số liệu nào cũng lấy từ thư của tác tử khác."""
     name = "ResponseAgent"
     handles = {"COMPOSE_ASSESSMENT", "COMPOSE_FOLLOW_UP", "COMPOSE_KNOWLEDGE_ANSWER", "COMPOSE_SMALL_TALK",
                "COMPOSE_CONTEXTUAL_ANSWER", "COMPOSE_CLARIFICATION"}
 
     async def handle(self, msg: AgentMessage) -> AgentMessage:
+        """Mỗi loại thư COMPOSE_* một cách viết; LLM không chạy thì đã có mẫu câu tương ứng.
+
+          COMPOSE_ASSESSMENT         _assessment_sections() + vài câu "lời bác sĩ" từ LLM
+          COMPOSE_FOLLOW_UP          _follow_up_template()       (thiếu tuổi/BMI)
+          COMPOSE_CLARIFICATION      _clarification_template()   (câu hỏi chặn luồng)
+          COMPOSE_CONTEXTUAL_ANSWER  LLM hoặc _contextual_template()
+          COMPOSE_KNOWLEDGE_ANSWER   LLM hoặc _knowledge_template()
+          COMPOSE_SMALL_TALK         LLM hoặc _small_talk_template()
+        Gọi bởi: MessageBus.send(). Đi tiếp: thư RESPONSE_TEXT → _finish() trong orchestrator.py.
+        """
         # ĐIỂM VÀO: COMPOSE_* — bước cuối của mọi lượt
         p = msg.payload
         history = _history_block(p.get("history"))
@@ -69,7 +81,9 @@ class ResponseAgent(BaseAgent):
 
 
 def _strip_cjk(text: str) -> str:
-    """Loại bỏ ký tự chữ Hán (CJK) đôi khi rò rỉ từ bộ từ vựng song ngữ của Qwen nhỏ."""
+    """Loại bỏ ký tự chữ Hán (CJK) đôi khi rò rỉ từ bộ từ vựng song ngữ của Qwen nhỏ. Gọi bởi:
+    ResponseAgent.handle().
+    """
     return re.sub(r"[\u4e00-\u9fff\u3400-\u4dbf]+", "", text)
 
 
@@ -78,9 +92,11 @@ _MATH = {r"\geq": "≥", r"\ge": "≥", r"\leq": "≤", r"\le": "≤", r"\times"
          r"\pm": "±", r"\to": "→", r"\rightarrow": "→"}
 
 
+# Gọi bởi: ResponseAgent.handle(), bước cuối trước khi trả thư.
 def _plain_math(text: str) -> str:
     """LLM đôi khi viết ký hiệu LaTeX ($\\ge$ 126) mà khung chat không hiển thị: đổi về ký tự Unicode."""
     def repl(m: "re.Match") -> str:
+        """Đổi một cụm $...$: thay các lệnh trong _MATH; còn lệnh lạ thì giữ nguyên cả cụm."""
         inner = m.group(1)
         if "\\" not in inner:  # không phải lệnh LaTeX (ví dụ "$5 và $10") → giữ nguyên
             return m.group(0)
@@ -91,10 +107,15 @@ def _plain_math(text: str) -> str:
 
 
 def _history_block(history) -> str:
+    """Lịch sử hội thoại → đoạn chữ đặt đầu prompt (rỗng nếu chưa có). Gọi bởi: ResponseAgent.handle()."""
     return f"Lịch sử hội thoại gần đây:\n{format_history(history)}\n\n" if history else ""
 
 
 def _contextual_brief(p: Dict[str, Any]) -> str:
+    """Dữ liệu cho LLM trả lời câu hỏi tiếp: câu hỏi, hồ sơ, chỉ số còn thiếu, kết quả lần trước (dạng JSON).
+
+    Gọi bởi: ResponseAgent.handle(). Đi tiếp: prompt CONTEXT_SYSTEM.
+    """
     last = p.get("last_assessment") or {}
     brief = {
         "cau_hoi": p["question"],
@@ -109,6 +130,10 @@ def _contextual_brief(p: Dict[str, Any]) -> str:
 
 
 def _assessment_brief(p: Dict[str, Any]) -> str:
+    """Bản JSON đầy đủ của hội đồng cho LLM. HIỆN KHÔNG NƠI NÀO GỌI.
+
+    handle() giờ chỉ đưa cho LLM phần đầu của _assessment_sections() để lời bác sĩ ngắn và không bịa số.
+    """
     c, k, t, pred = p["consensus"], p["knowledge"], p["treatment"], p["prediction"]["risk_model"]
     rec = k["graph_rag"]["recommendations"]
     brief = {
@@ -145,6 +170,10 @@ def _assessment_brief(p: Dict[str, Any]) -> str:
 
 
 def _knowledge_brief(p: Dict[str, Any]) -> str:
+    """Câu hỏi + các đoạn tài liệu + đường đi trên đồ thị → prompt cho LLM trả lời câu hỏi kiến thức.
+
+    Gọi bởi: ResponseAgent.handle(). Đi tiếp: prompt KNOWLEDGE_SYSTEM.
+    """
     passages = "\n\n".join(f"[Nguồn: {x['title']} — {x['heading']}]\n{x['content']}" for x in p["passages"])
     graph_paths = (p.get("graph_rag") or {}).get("paths") or []
     graph_block = ("\n\nQuan hệ từ Đồ thị Tri thức (GraphRAG):\n- " + "\n- ".join(graph_paths[:12])) if graph_paths else ""
@@ -159,7 +188,7 @@ SLEEP_ADVICE = "Ngủ đều 7–8 giờ mỗi đêm, đi ngủ và thức dậy
 
 # ------------------------------------------------------------------ mẫu câu dự phòng
 def _whole_sentences(text: str) -> str:
-    """Bỏ câu bị cắt dở khi LLM chạm giới hạn token."""
+    """Bỏ câu bị cắt dở khi LLM chạm giới hạn token. Gọi bởi: ResponseAgent.handle()."""
     text = text.strip()
     end = max(text.rfind(c) for c in ".!?")
     return text[:end + 1] if end > 0 else text
@@ -173,7 +202,10 @@ WARNING_SIGNS = ("Đi khám ngay nếu bạn thấy: khát và đi tiểu nhiề
 
 
 def _factor_plain(f: Dict[str, Any]) -> str:
-    """Một yếu tố làm TĂNG nguy cơ → câu dễ hiểu kèm lý do, cho người không có chuyên môn."""
+    """Một yếu tố làm TĂNG nguy cơ → câu dễ hiểu kèm lý do, cho người không có chuyên môn.
+
+    Nhận: một phần tử của top_risk_factors (từ risk_report()). Gọi bởi: _assessment_sections().
+    """
     v, name = f.get("value"), f["feature"]
     plain = {
         "bmi": lambda: f"**Cân nặng hơi cao so với chiều cao** (BMI {v:.1f}; người châu Á từ 23 trở lên là thừa cân) — "
@@ -212,7 +244,12 @@ GLYCEMIC_SCALE = {
 
 
 def _assessment_sections(p: Dict[str, Any]):
-    """Câu trả lời cho người dùng phổ thông: (tỷ lệ + vì sao, lời khuyên). Chi tiết mô hình/đồ thị nằm ở mục thu gọn."""
+    """Câu trả lời cho người dùng phổ thông: (tỷ lệ + vì sao, lời khuyên). Chi tiết mô hình/đồ thị nằm ở mục thu gọn.
+
+    Nhận: payload gồm consensus, knowledge, treatment, prediction. Trả: (phần đầu, phần lời khuyên), đều là Markdown.
+    Gọi bởi: ResponseAgent.handle(). Gọi tới: _factor_plain().
+    Đi tiếp: LLM chỉ được đọc phần đầu để viết "Lời bác sĩ AI"; mọi con số người dùng thấy đều do hàm này in ra.
+    """
     c, k, t = p["consensus"], p["knowledge"], p["treatment"]
     ml = p["prediction"]["risk_model"]
     level, status = c["risk_level"], c["glycemic_status"]
@@ -222,6 +259,8 @@ def _assessment_sections(p: Dict[str, Any]):
     ]
     lines += [f"> ⚠️ **{a['message']}**" for a in c["safety_guardrails"]]
 
+    # Mục "Vì sao": xét nghiệm trước, rồi yếu tố mô hình xếp hạng cao, rồi yếu tố ADA đồ thị nhận ra, cuối cùng là lối
+    # sống.
     reasons: List[str] = []
     for f in k["glycemia"]["findings"]:
         value = f"{f['value']:g} {f['unit']}"
@@ -255,6 +294,7 @@ def _assessment_sections(p: Dict[str, Any]):
         # Đang hạ đường huyết: chỉ nói cách xử trí, không khuyên giảm cân / tập luyện / "đường huyết hiện ổn"
         advice += [f"- **{t['recommended_action']}**", f"- {t['intervention_details']}", f"- **Theo dõi:** {t['monitoring_plan']}"]
         return "\n".join(lines), "\n".join(advice)
+    # Mục "Nên làm gì" phần 1: bước tiếp theo phụ thuộc tình trạng xét nghiệm.
     step = {
         "diabetes_range": (["Đi khám **bác sĩ Nội tiết** trong 1–2 tuần và **làm lại xét nghiệm** để xác nhận: đường huyết lúc đói và HbA1c.",
                             "Nhịn ăn ít nhất 8 giờ trước khi lấy máu (chỉ uống nước lọc); mang theo kết quả xét nghiệm cũ.",
@@ -310,6 +350,7 @@ def _assessment_sections(p: Dict[str, Any]):
 
 
 def _follow_up_template(p: Dict[str, Any]) -> str:
+    """Mẫu câu hỏi bổ sung khi thiếu tuổi/BMI; báo luôn file nào không đọc được. Gọi bởi: ResponseAgent.handle()."""
     lines = []
     if p.get("understood"):
         lines += ["Mình đã ghi nhận:"] + [f"- {u}" for u in p["understood"]] + [""]
@@ -329,6 +370,7 @@ def _follow_up_template(p: Dict[str, Any]) -> str:
 
 
 def _clarification_template(p: Dict[str, Any]) -> str:
+    """Mẫu câu khi có câu hỏi chặn luồng. Gọi bởi: ResponseAgent.handle(). Gọi tới: _questions_block()."""
     lines = []
     if p.get("understood"):
         lines += ["Mình đã ghi nhận:"] + [f"- {u}" for u in p["understood"]] + [""]
@@ -338,10 +380,18 @@ def _clarification_template(p: Dict[str, Any]) -> str:
 
 
 def _questions_block(questions: List[Dict[str, Any]]) -> str:
+    """Danh sách câu hỏi đánh số, mỗi câu kèm lý do vì sao hỏi.
+
+    Gọi bởi: ResponseAgent.handle() (hỏi kèm kết quả) và _clarification_template().
+    """
     return "\n".join(f"{i}. {q['question']}  \n   _Lý do: {q['reason']}_" for i, q in enumerate(questions, 1))
 
 
 def _contextual_template(p: Dict[str, Any]) -> str:
+    """Trả lời câu hỏi tiếp khi không có LLM: dò từ khóa trong câu hỏi để tìm đúng dòng trong hồ sơ.
+
+    Không khớp từ khóa nào thì in lại hồ sơ và kết quả lần trước. Gọi bởi: ResponseAgent.handle().
+    """
     import re
     question = p["question"].lower()
     asked = [label for pattern, label in FIELD_KEYWORDS if re.search(pattern, question)]
@@ -361,6 +411,10 @@ def _contextual_template(p: Dict[str, Any]) -> str:
 
 
 def _knowledge_template(p: Dict[str, Any]) -> str:
+    """Trả lời câu hỏi kiến thức khi không có LLM: in thẳng 4 đoạn tài liệu, đường đi đồ thị và nguồn.
+
+    Gọi bởi: ResponseAgent.handle().
+    """
     if not p["passages"]:
         return "Cơ sở tri thức hiện chưa có thông tin cho câu hỏi này. Bạn nên hỏi trực tiếp bác sĩ."
     lines = [f"### Giải đáp Chuyên sâu từ Cơ sở Tri thức Y khoa & Đồ thị Tri thức (GraphRAG)", ""]
@@ -380,6 +434,7 @@ def _knowledge_template(p: Dict[str, Any]) -> str:
 
 
 def _small_talk_template() -> str:
+    """Lời chào cố định khi không có LLM. Gọi bởi: ResponseAgent.handle()."""
     return ("Xin chào, mình là **Diabetes Prediction** — trợ lý sàng lọc nguy cơ đái tháo đường.\n\n"
             "Bạn có thể:\n- Nhập tuổi, chiều cao, cân nặng, đường huyết lúc đói hoặc HbA1c để mình đánh giá nguy cơ\n"
             "- Tải lên phiếu xét nghiệm / bệnh án (PDF, ảnh, DOCX, CSV)\n- Hỏi kiến thức về đái tháo đường")

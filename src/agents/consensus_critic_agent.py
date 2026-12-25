@@ -13,6 +13,8 @@ VẤN ĐÁP — VỊ TRÍ TRONG LUỒNG:
   Trả:  CONSENSUS_RESULT {risk_level, risk_label, điểm hội đồng, bằng chứng +/−, guardrails, debate, relative_note}
   Nguyên tắc: xét nghiệm (ADA) ưu tiên hơn mô hình dân số; thiếu xét nghiệm → nhãn "ước tính tương đối".
   Tác tử loại: hướng tiện ích (utility-based) — cân bằng chứng để chọn kết luận an toàn nhất.
+  Đi tiếp: chất vấn → handle() của prediction_agent.py / knowledge_agent.py; kết luận → Orchestrator →
+           TreatmentRLAgent (đọc glycemic_status, guardrails) → ResponseAgent (viết ra cho người dùng).
 """
 
 import asyncio
@@ -24,6 +26,7 @@ from src.knowledge.clinical_criteria import HYPOGLYCEMIA_MGDL, lowest_glucose
 from src.knowledge.scope import scope_notes
 from src.schemas.patient_profile import DIET_FIELDS, FIELD_SPECS, PatientProfile, format_value, source_vi
 
+# Xác suất mô hình từ 30% coi là cao, dưới 15% coi là thấp (tỷ lệ mắc trung bình trong NHANES khoảng 20%).
 ML_HIGH, ML_LOW = 0.30, 0.15
 ML_DL_DISAGREEMENT = 0.15  # lệch xác suất giữa ML và DL đủ lớn để hội đồng chất vấn
 # Mô hình chính (NHANES) và mô hình quy mô lớn (BRFSS) so theo nguy cơ tương đối: một bên ≥ 1,5 lần trung bình,
@@ -43,7 +46,10 @@ NO_LABS_NOTE = ("Chưa có xét nghiệm đường huyết: đây là ước tí
 
 
 def diet_findings(profile: PatientProfile) -> Tuple[List[str], List[str]]:
-    """(thói quen làm tăng nguy cơ, thói quen bảo vệ): rau/trái cây và giờ ngủ (ngắn < 6 hoặc dài ≥ 9 giờ)."""
+    """(thói quen làm tăng nguy cơ, thói quen bảo vệ): rau/trái cây và giờ ngủ (ngắn < 6 hoặc dài ≥ 9 giờ).
+
+    Gọi bởi: _conclude(). Đi tiếp: khóa diet_risks → ResponseAgent chọn lời khuyên ăn, ngủ.
+    """
     bad = [{"vegetables_daily": "Ít ăn rau xanh", "fruits_daily": "Ít ăn trái cây"}[f] for f in DIET_FIELDS
            if profile.get(f) is False]
     good = [FIELD_SPECS[f].label_vi for f in DIET_FIELDS if profile.get(f) is True]
@@ -57,10 +63,17 @@ def diet_findings(profile: PatientProfile) -> Tuple[List[str], List[str]]:
 
 
 class ConsensusCriticAgent(BaseAgent):
+    """Chủ tọa hội đồng: tìm chỗ mâu thuẫn, bắt các tác tử khác giải trình, rồi kết luận."""
     name = "ConsensusCriticAgent"
     handles = {"DELIBERATE"}
 
     async def handle(self, msg: AgentMessage) -> AgentMessage:
+        """Vòng tranh biện: tìm vấn đề → gửi chất vấn (song song) → cập nhật trạng thái → tìm tiếp, tối đa
+        MAX_DEBATE_ROUNDS vòng.
+
+        Mỗi vấn đề chỉ nêu một lần (`raised`). Vòng 2 có thêm việc vì câu trả lời ở vòng 1 có thể làm lộ vấn đề mới.
+        Gọi bởi: MessageBus.send(). Gọi tới: _initial_state(), _detect_issues(), ask(), _apply_response(), _conclude().
+        """
         # ĐIỂM VÀO: DELIBERATE — chạy tranh biện nhiều vòng, tự gửi CHALLENGE cho các tác tử khác
         profile = PatientProfile.model_validate(msg.payload["profile"])
         prediction, knowledge = msg.payload["prediction"], msg.payload["knowledge"]
@@ -89,6 +102,7 @@ class ConsensusCriticAgent(BaseAgent):
 
 # ---------------------------------------------------------------------------
 def _initial_state(profile: PatientProfile, prediction: Dict, knowledge: Dict) -> Dict[str, Any]:
+    """Gom mọi thứ hội đồng cần vào một dict `state`; các hàm dưới đọc và sửa chung dict này. Gọi bởi: handle()."""
     ml = prediction["risk_model"]
     return {
         "profile": profile, "prediction": prediction, "knowledge": knowledge,
@@ -98,7 +112,12 @@ def _initial_state(profile: PatientProfile, prediction: Dict, knowledge: Dict) -
 
 
 def _detect_issues(state: Dict[str, Any]) -> List[Tuple[str, str, str, Dict[str, Any]]]:
-    """Trả về các vấn đề cần chất vấn: (mã, tác tử bị chất vấn, loại CHALLENGE, payload)."""
+    """Trả về các vấn đề cần chất vấn: (mã, tác tử bị chất vấn, loại CHALLENGE, payload).
+
+    Đang xét 7 vấn đề: thiếu dữ liệu, NHANES ngược BRFSS, ML lệch DL, ML cao mà xét nghiệm bình thường, ML thấp mà
+    xét nghiệm vượt ngưỡng, cần kiểm tra tiêu chí chẩn đoán, và (từ vòng 2) lịch tầm soát.
+    Gọi bởi: handle() ở đầu mỗi vòng. Đi tiếp: mỗi vấn đề thành một thư CHALLENGE.
+    """
     ml, gly = state["ml"], state["glycemia"]
     issues = []
     if ml["data_completeness"] < 0.35:
@@ -125,6 +144,10 @@ def _detect_issues(state: Dict[str, Any]) -> List[Tuple[str, str, str, Dict[str,
 
 
 def _apply_response(state: Dict[str, Any], issue: str, response: Dict[str, Any]) -> None:
+    """Ghi câu trả lời của tác tử bị chất vấn vào `state`: thêm bằng chứng (+)/(-), hạ độ tin cậy, đổi cờ.
+
+    Gọi bởi: handle(). Đi tiếp: _detect_issues() vòng sau và _conclude() đọc lại `state`.
+    """
     if issue == "data_quality":
         state["ml_confidence"] = min(state["ml_confidence"], response["adjusted_confidence"])
         state["minus"].append(f"[-] Dữ liệu chưa đầy đủ: {response['statement']}")
@@ -150,6 +173,11 @@ def _apply_response(state: Dict[str, Any], issue: str, response: Dict[str, Any])
 
 
 def _guardrails(profile: PatientProfile) -> List[Dict[str, str]]:
+    """Khóa an toàn: ngưỡng nguy hiểm so trực tiếp với số đo, không phụ thuộc mô hình.
+
+    Trả: danh sách {level: emergency | urgent | priority, message}. Gọi bởi: _conclude(). Gọi tới: lowest_glucose().
+    Đi tiếp: _conclude() nâng mức nguy cơ; TreatmentRLAgent ép sang khám chuyên khoa; ResponseAgent in cảnh báo lên đầu.
+    """
     g = profile.get
     alerts = []
     worst_glucose = max(g("glucose_fasting_mgdl") or 0, g("glucose_random_mgdl") or 0, g("ogtt_2h_mgdl") or 0)
@@ -171,6 +199,14 @@ def _guardrails(profile: PatientProfile) -> List[Dict[str, str]]:
 
 
 def _conclude(state: Dict[str, Any], profile: PatientProfile, debate: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Viết kết luận cuối: gom bằng chứng (+)/(-), phân mức nguy cơ, áp khóa an toàn, đặt nhãn.
+
+    Phân mức: xét nghiệm trước, mô hình sau.
+      xét nghiệm ngưỡng ĐTĐ → rất cao (điểm ≥ 0,9); ngưỡng tiền ĐTĐ → cao (≥ 0,6);
+      còn lại theo xác suất mô hình: ≥ 0,30 cao, ≥ 0,15 trung bình, dưới nữa là thấp.
+    Gọi bởi: handle(). Gọi tới: diet_findings(), scope_notes(), _guardrails().
+    Đi tiếp: thư CONSENSUS_RESULT → run_turn() → TreatmentRLAgent và ResponseAgent.
+    """
     ml, gly, knowledge = state["ml"], state["glycemia"], state["knowledge"]
     prob, status = ml["risk_probability"], gly["status"]
     plus, minus = state["plus"], state["minus"]

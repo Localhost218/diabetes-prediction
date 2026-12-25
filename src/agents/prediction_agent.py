@@ -2,12 +2,15 @@
 Tác tử Dự đoán (nhánh DB → ML/DL → Prediction / Classification)
   - ML: HistGradientBoosting (`nhanes_gbdt.joblib`)
   - DL: MLP PyTorch 3 lớp ẩn 128–64–32 (`nhanes_mlp.pt`)
-  Cả hai huấn luyện trên cùng dữ liệu từ DB quan hệ (SQLite, mặc định NHANES 2011–2018); kết quả là trung bình của hai mô hình,
+  Cả hai huấn luyện trên cùng dữ liệu từ DB quan hệ (SQLite, mặc định NHANES 2011–2018); kết quả là trung bình của hai
+  mô hình,
   độ lệch giữa chúng là căn cứ để hội đồng chất vấn.
   - Ý kiến thứ hai quy mô lớn: cặp GBDT + MLP huấn luyện trên BRFSS 2021–2023 (120.000 mẫu sạch gần đây, nhãn tự khai).
     So sánh theo nguy cơ TƯƠNG ĐỐI (vì tỷ lệ nền hai bộ khác nhau); lệch nhiều thì hội đồng chất vấn.
-  - RNN Temporal: chỉ số CGM khi có chuỗi đo glucose (≥ 5 lần), dự báo 15–60 phút bằng LSTM (`rnn_glucose_lstm.pt`) khi ≥ 12 lần.
-  - CNN Vision: ResNet-18 phân độ bệnh võng mạc (`cnn_retinopathy_resnet18.pt`) kèm Grad-CAM khi có ảnh đáy mắt.
+  - RNN Temporal: chỉ số CGM khi có chuỗi đo glucose (≥ 5 lần), dự báo 15–60 phút bằng LSTM (`rnn_glucose_lstm.pt`) khi
+    ≥ 12 lần.
+  - CNN Vision: ResNet-18 phân độ bệnh võng mạc (`cnn_retinopathy_resnet18.pt`) khi có ảnh đáy mắt (Grad-CAM có sẵn
+    trong lớp nhưng ở đây tắt).
 Không tự sinh dữ liệu giả cho CNN/RNN khi người dùng không cung cấp.
 
 VẤN ĐÁP — VỊ TRÍ TRONG LUỒNG:
@@ -16,8 +19,12 @@ VẤN ĐÁP — VỊ TRÍ TRONG LUỒNG:
         hoặc RESPONSE giải trình khi bị chất vấn
   Nạp mô hình trong __init__: GradientBoostingRisk.load + MLPRisk.load (thư mục notebook/model)
   _ensemble(): trung bình xác suất GBDT và MLP (KHÔNG hiệu chỉnh Platt; MLP là MLP 3 lớp ẩn, không residual)
-  Mô hình không dùng glucose/HbA1c làm đặc trưng (nhãn tạo từ chúng → rò rỉ nhãn); xét nghiệm do KnowledgeAgent đối chiếu.
+  Mô hình không dùng glucose/HbA1c làm đặc trưng (nhãn tạo từ chúng → rò rỉ nhãn); xét nghiệm do KnowledgeAgent đối
+  chiếu.
   Tác tử loại: dùng mô hình đã học (learning-based).
+  Đi tiếp: src/models/tabular_ml.py risk_report() → predict_proba() của GBDT và MLP; rnn_temporal.py; cnn_vision.py.
+           Kết quả về Orchestrator → ConsensusCriticAgent.
+  Ảnh đáy mắt chỉ tới được đây qua POST /api/consultation; ảnh tải lên trong khung chat không đi vào CNN.
 """
 
 import asyncio
@@ -32,16 +39,24 @@ from src.models.rnn_temporal import RNNTemporalEngine
 from src.models.tabular_ml import GradientBoostingRisk, risk_report
 from src.schemas.patient_profile import PatientProfile
 
+# Hiện không hàm nào đọc hằng này; ngưỡng đang dùng là ML_DL_DISAGREEMENT trong consensus_critic_agent.py.
 DISAGREEMENT_THRESHOLD = 0.15
 LARGE_SCALE_DATASET = "brfss"
 
 
 class PredictionAgent(BaseAgent):
+    """Tác tử chạy mô hình: đưa ra xác suất và giải trình khi bị hội đồng chất vấn."""
     name = "PredictionAgent"
     handles = {"PREDICT_RISK", "CHALLENGE_ML_VS_LABS", "CHALLENGE_DATA_QUALITY", "CHALLENGE_MODEL_DISAGREEMENT",
                "CHALLENGE_COHORT_DISAGREEMENT"}
 
     def __init__(self, bus):
+        """Nạp mọi mô hình một lần lúc khởi động.
+
+        Bắt buộc: cặp GBDT + MLP của bộ chính (thiếu thì báo lỗi kèm lệnh huấn luyện). Tùy chọn: cặp BRFSS (thiếu thì bỏ
+        qua).
+        Gọi tới: GradientBoostingRisk.load(), MLPRisk.load(). CNN và LSTM chỉ nạp file khi dùng lần đầu.
+        """
         super().__init__(bus)
         self.spec = DATASETS[settings.prediction_dataset]
         try:
@@ -60,6 +75,11 @@ class PredictionAgent(BaseAgent):
         self.rnn_temporal = RNNTemporalEngine()
 
     async def handle(self, msg: AgentMessage) -> AgentMessage:
+        """Điểm vào: PREDICT_RISK → _predict(); CHALLENGE_* → hàm giải trình tương ứng.
+
+        Gọi bởi: MessageBus.send(). Gọi tới: _predict(), _defend_ml_vs_labs(), _defend_data_quality(),
+        _explain_disagreement(), _explain_cohort_disagreement().
+        """
         # ĐIỂM VÀO: PREDICT_RISK từ Orchestrator, hoặc CHALLENGE_* từ hội đồng (trả RESPONSE giải trình)
         if msg.msg_type == "PREDICT_RISK":
             return self.reply(msg, "RISK_PREDICTION", await asyncio.to_thread(self._predict, msg.payload))
@@ -70,6 +90,13 @@ class PredictionAgent(BaseAgent):
 
     # ------------------------------------------------------------------
     def _predict(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Chạy mọi mô hình có đủ dữ liệu đầu vào cho hồ sơ này.
+
+        Trả: {risk_model (luôn có), cnn_vision, rnn_temporal}; hai phần sau ghi skipped=True khi thiếu ảnh / thiếu chuỗi
+        đo.
+        Gọi bởi: handle(). Gọi tới: _ensemble(), analyze_fundus(), analyze_glucose_trajectory().
+        Đi tiếp: thư RISK_PREDICTION → run_turn() → _initial_state() trong consensus_critic_agent.py.
+        """
         profile = PatientProfile.model_validate(payload["profile"])
         result: Dict[str, Any] = {"risk_model": self._ensemble(profile)}
 
@@ -86,6 +113,13 @@ class PredictionAgent(BaseAgent):
         return result
 
     def _ensemble(self, profile: PatientProfile) -> Dict[str, Any]:
+        """Kết quả chính: trung bình xác suất của GBDT và MLP, kèm lý do và độ lệch giữa hai mô hình.
+
+        Trả: risk_probability, relative_risk (= xác suất / tỷ lệ mắc trung bình), top_risk_factors, disagreement,
+        large_scale...
+        Gọi bởi: _predict(). Gọi tới: risk_report() hai lần, _large_scale().
+        Đi tiếp: `disagreement` ≥ 0,15 thì hội đồng sẽ gửi thư chất vấn ngược lại.
+        """
         ml, dl = risk_report(self.gbdt, profile), risk_report(self.mlp, profile)
         prob = (ml["risk_probability"] + dl["risk_probability"]) / 2
 
@@ -115,6 +149,11 @@ class PredictionAgent(BaseAgent):
         }
 
     def _large_scale(self, profile: PatientProfile) -> Dict[str, Any] | None:
+        """Ý kiến thứ hai: cặp mô hình huấn luyện trên BRFSS, cũng lấy trung bình hai xác suất.
+
+        Trả None nếu chưa huấn luyện BRFSS. Gọi bởi: _ensemble(). Gọi tới: risk_report().
+        Đi tiếp: hội đồng so `relative_risk` của hai bộ (không so xác suất, vì tỷ lệ mắc nền khác nhau).
+        """
         if self.large is None:
             return None
         spec, gbdt, mlp = self.large
@@ -138,6 +177,12 @@ class PredictionAgent(BaseAgent):
 
     # ------------------------------------------------------------------ trả lời chất vấn của hội đồng
     def _defend_ml_vs_labs(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Giải trình khi mô hình và xét nghiệm nói ngược nhau.
+
+        Mô hình cao, xét nghiệm bình thường → giữ ý kiến về nguy cơ dài hạn. Mô hình thấp, xét nghiệm vượt ngưỡng → nhận
+        sai.
+        Gọi bởi: handle(). Đi tiếp: _apply_response(); `position` "maintain_long_term_risk" mở ra vòng chất vấn thứ 2.
+        """
         rm = payload["risk_model"]
         factors = ", ".join(f["feature_vi"] for f in rm["top_risk_factors"] if f["direction"] == "RISK_UP")[:200]
         if payload["direction"] == "ml_high_labs_normal":
@@ -157,6 +202,10 @@ class PredictionAgent(BaseAgent):
         }
 
     def _defend_data_quality(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Giải trình khi hồ sơ thiếu nhiều đặc trưng: tự hạ độ tin cậy theo tỷ lệ dữ liệu đã có.
+
+        Gọi bởi: handle(). Đi tiếp: _apply_response() lấy adjusted_confidence.
+        """
         rm = payload["risk_model"]
         completeness = rm["data_completeness"]
         adjusted = round(min(0.9, 0.35 + completeness), 2)
@@ -171,6 +220,7 @@ class PredictionAgent(BaseAgent):
         }
 
     def _explain_cohort_disagreement(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Giải trình khi mô hình NHANES và mô hình BRFSS ở hai phía của mức trung bình. Gọi bởi: handle()."""
         rm, ls = payload["risk_model"], payload["risk_model"]["large_scale"]
         return {
             "position": "explain_cohort_difference",
@@ -183,6 +233,10 @@ class PredictionAgent(BaseAgent):
         }
 
     def _explain_disagreement(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Giải trình khi GBDT và MLP lệch nhau nhiều: tìm hai đặc trưng mà hai mô hình đánh giá khác nhau nhất.
+
+        Gọi bởi: handle(). Đi tiếp: _apply_response() hạ độ tin cậy còn 0,6 và ghi điểm (-).
+        """
         rm = payload["risk_model"]
         ml, dl = rm["models"]["ml"], rm["models"]["dl"]
         ml_imp = {f["feature"]: f["impact"] for f in ml["top_risk_factors"]}

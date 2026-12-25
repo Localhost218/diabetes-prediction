@@ -64,24 +64,24 @@ vì dung lượng lớn; tái tạo bằng `scripts/fetch_*.py` và `scripts/tra
 (5) tác tử học. Theo kiến trúc còn chia: phản ứng (reactive), suy diễn (deliberative/BDI) và lai (hybrid).
 
 **Hệ của em: 1 Orchestrator + 8 tác tử chuyên trách = 9 tác tử**, khởi tạo trong `OrchestratorAgent.__init__`
-([src/agents/orchestrator.py:41](src/agents/orchestrator.py#L41)). Mỗi tác tử khai báo các loại thông điệp nó xử lý trong thuộc tính `handles`:
+([src/agents/orchestrator.py:57](src/agents/orchestrator.py#L57)). Mỗi tác tử khai báo các loại thông điệp nó xử lý trong thuộc tính `handles`:
 
 | # | Tác tử | File | Việc chính | Loại tác tử |
 |---|---|---|---|---|
-| 1 | OrchestratorAgent | [orchestrator.py:47](src/agents/orchestrator.py#L47) `run_turn` | Phân loại ý định, lập kế hoạch động, điều phối | Hướng mục tiêu |
-| 2 | ConversationAgent | [conversation_agent.py:52](src/agents/conversation_agent.py#L52) | Bóc chỉ số từ tin nhắn (LLM + regex) | Phản xạ có mô hình |
-| 3 | DocumentAgent | [document_agent.py:24](src/agents/document_agent.py#L24) | Đọc PDF / ảnh / DOCX / CSV xét nghiệm | Phản xạ có mô hình |
-| 4 | ClarificationAgent | [clarification_agent.py:29](src/agents/clarification_agent.py#L29) | Kiểm tra phạm vi (thai phụ, trẻ em…), đặt câu hỏi làm rõ | Hướng mục tiêu |
-| 5 | PredictionAgent | [prediction_agent.py:32](src/agents/prediction_agent.py#L32) | Chạy mô hình ML/DL, giải trình khi bị chất vấn | Dùng mô hình đã học |
-| 6 | KnowledgeAgent | [knowledge_agent.py:27](src/agents/knowledge_agent.py#L27) | Hybrid RAG + GraphRAG, đối chiếu ngưỡng ADA/BYT | Suy diễn (deliberative) |
-| 7 | ConsensusCriticAgent | [consensus_critic_agent.py:53](src/agents/consensus_critic_agent.py#L53) | Hội đồng tranh biện +/−, chất vấn ngược | Hướng tiện ích |
-| 8 | TreatmentRLAgent | [treatment_rl_agent.py:17](src/agents/treatment_rl_agent.py#L17) | Gợi ý can thiệp bằng Q-learning | Tác tử học |
-| 9 | ResponseAgent | [response_agent.py:29](src/agents/response_agent.py#L29) | Viết câu trả lời cho người dùng | Phản xạ |
+| 1 | OrchestratorAgent | [orchestrator.py:67](src/agents/orchestrator.py#L67) `run_turn` | Phân loại ý định, lập kế hoạch động, điều phối | Hướng mục tiêu |
+| 2 | ConversationAgent | [conversation_agent.py:65](src/agents/conversation_agent.py#L65) | Bóc chỉ số từ tin nhắn (LLM + regex) | Phản xạ có mô hình |
+| 3 | DocumentAgent | [document_agent.py:30](src/agents/document_agent.py#L30) | Đọc PDF / ảnh / DOCX / CSV xét nghiệm | Phản xạ có mô hình |
+| 4 | ClarificationAgent | [clarification_agent.py:37](src/agents/clarification_agent.py#L37) | Kiểm tra phạm vi (thai phụ, trẻ em…), đặt câu hỏi làm rõ | Hướng mục tiêu |
+| 5 | PredictionAgent | [prediction_agent.py:47](src/agents/prediction_agent.py#L47) | Chạy mô hình ML/DL, giải trình khi bị chất vấn | Dùng mô hình đã học |
+| 6 | KnowledgeAgent | [knowledge_agent.py:44](src/agents/knowledge_agent.py#L44) | Hybrid RAG + GraphRAG, đối chiếu ngưỡng ADA/BYT | Suy diễn (deliberative) |
+| 7 | ConsensusCriticAgent | [consensus_critic_agent.py:65](src/agents/consensus_critic_agent.py#L65) | Hội đồng tranh biện +/−, chất vấn ngược | Hướng tiện ích |
+| 8 | TreatmentRLAgent | [treatment_rl_agent.py:47](src/agents/treatment_rl_agent.py#L47) | Gợi ý can thiệp bằng Q-learning | Tác tử học |
+| 9 | ResponseAgent | [response_agent.py:36](src/agents/response_agent.py#L36) | Viết câu trả lời cho người dùng | Phản xạ |
 
 **Cách các tác tử nói chuyện**: không gọi hàm của nhau, mọi tương tác là một `AgentMessage` có *performative* kiểu FIPA-ACL
-(`REQUEST, INFORM, CHALLENGE, RESPONSE, FAILURE` — [message_bus.py:21](src/communication/message_bus.py#L21)).
-`BaseAgent.ask()` ([message_bus.py:76](src/communication/message_bus.py#L76)) gửi thư, `MessageBus.send()`
-([message_bus.py:103](src/communication/message_bus.py#L103)) định tuyến theo `receiver`, kiểm tra `handles`, gọi `handle()` của tác tử nhận
+(`REQUEST, INFORM, CHALLENGE, RESPONSE, FAILURE` — [message_bus.py:29](src/communication/message_bus.py#L29)).
+`BaseAgent.ask()` ([message_bus.py:97](src/communication/message_bus.py#L97)) gửi thư, `MessageBus.send()`
+([message_bus.py:136](src/communication/message_bus.py#L136)) định tuyến theo `receiver`, kiểm tra `handles`, gọi `handle()` của tác tử nhận
 và ghi toàn bộ hội thoại (audit trail) theo `conversation_id`.
 
 **Cảm nhận**: Code agent **khá là hay**. Khác với viết một chương trình tuần tự, em phải nghĩ mỗi tác tử như một "người" có vai trò riêng,
@@ -91,7 +91,7 @@ khi nào phải hỏi lại người dùng, và chống việc LLM nhỏ "bịa"
 
 ### Câu 2. Có mấy tập dữ liệu? Gắn dữ liệu ở đâu trong code (CSV, link, PDF)?
 
-**A. Dữ liệu huấn luyện mô hình (CSV)** — khai báo trong `DATASETS` ([src/models/datasets.py:127](src/models/datasets.py#L127)), trường `csv_path`;
+**A. Dữ liệu huấn luyện mô hình (CSV)** — khai báo trong `DATASETS` ([src/models/datasets.py:145](src/models/datasets.py#L145)), trường `csv_path`;
 `load_dataframe()` nạp CSV vào bảng SQLite rồi đọc ra để train.
 
 | Tập | File | Nguồn / script | Quy mô | Dùng cho |
@@ -124,20 +124,20 @@ Ngoài ra có các bản tóm tắt Markdown (`ada-2024-*.md`, `byt-5481-tom-tat
 
 Toàn bộ nằm trong [src/knowledge/ingest.py](src/knowledge/ingest.py), chạy bằng `python scripts/ingest_kb.py`:
 
-1. **Đọc nguồn**: `load_pdf()` (L107), `load_html()` (L127), `load_markdown()` (L90), `load_url()` (L135); `discover_sources()` (L146) quét `kb_sources/`.
-2. **Chia đoạn & nhúng**: `ingest_documents()` (L175) chia theo mục (≤ 1.200 ký tự) → bảng `kb_chunks` (có chỉ mục FTS5)
+1. **Đọc nguồn**: `load_pdf()` (L125), `load_html()` (L147), `load_markdown()` (L107), `load_url()` (L158); `discover_sources()` (L170) quét `kb_sources/`.
+2. **Chia đoạn & nhúng**: `ingest_documents()` (L235) chia theo mục (≤ 1.200 ký tự) → bảng `kb_chunks` (có chỉ mục FTS5)
    → embedding `paraphrase-multilingual-MiniLM-L12-v2` → **Qdrant**. Bản gốc lưu lên SeaweedFS.
-3. **Tạo bộ ba (head, relation, tail)**: `load_curated_triples()` (L225) đọc `curated_triples.json`; trường `quotes` được tìm nguyên văn trong
-   các đoạn đã nạp để gán `chunk_ids`. Có thể trích thêm bằng LLM: `extract_llm_triples()` (L250).
-4. **Ghi vào Neo4j**: `rebuild_graph()` (L269) → `Neo4jGraphStore.upsert_triples()`
-   ([graph_store.py:69](src/storage/graph_store.py#L69)) chạy `MERGE (h)-[r:REL]->(x)`.
+3. **Tạo bộ ba (head, relation, tail)**: `load_curated_triples()` (L296) đọc `curated_triples.json`; trường `quotes` được tìm nguyên văn trong
+   các đoạn đã nạp để gán `chunk_ids`. Có thể trích thêm bằng LLM: `extract_llm_triples()` (L328).
+4. **Ghi vào Neo4j**: `rebuild_graph()` (L351) → `Neo4jGraphStore.upsert_triples()`
+   ([graph_store.py:89](src/storage/graph_store.py#L89)) chạy `MERGE (h)-[r:REL]->(x)`.
 5. **Xuất file**: `scripts/export_cypher.py` → `db_diabet.cypher` (nạp lại được bằng `cat db_diabet.cypher | cypher-shell`).
 
 ### Câu 4. Điều tâm đắc nhất & kịch bản demo
 
 **Tâm đắc nhất: hội đồng tranh biện chạy song song hai nhánh.**
 - Nhánh **dữ liệu → ML/DL** (PredictionAgent) và nhánh **KB → RAG** (KnowledgeAgent) chạy đồng thời bằng `asyncio.gather`
-  ([orchestrator.py:141](src/agents/orchestrator.py#L141)).
+  ([orchestrator.py:172](src/agents/orchestrator.py#L172)).
 - `ConsensusCriticAgent` phát hiện mâu thuẫn (`_detect_issues`), ví dụ *mô hình báo nguy cơ thấp nhưng đường huyết đã vượt ngưỡng*, rồi gửi
   **CHALLENGE** ngược lại; tác tử bị chất vấn trả lời **RESPONSE**, hội đồng cập nhật kết luận — xét nghiệm được ưu tiên hơn mô hình dân số.
 - Giao diện thấy được toàn bộ quá trình: sidebar **Luồng xử lý** vẽ thông điệp chạy qua 9 tác tử và Qdrant/Neo4j theo thời gian thực.
@@ -152,9 +152,9 @@ Toàn bộ nằm trong [src/knowledge/ingest.py](src/knowledge/ingest.py), chạ
 
 | Mô hình | Code | Hàm chính |
 |---|---|---|
-| **MLP** dữ liệu bảng (PyTorch) | [src/models/deep_mlp.py](src/models/deep_mlp.py) | `MLPNet` (L22): 128 → 64 → 32, BatchNorm, ReLU, Dropout 0,2; `MLPRisk.train` (L61): AdamW + BCEWithLogitsLoss, dừng sớm theo AUC; `predict_proba` (L57) |
-| **LSTM** dự báo đường huyết | [src/models/rnn_temporal.py](src/models/rnn_temporal.py) | `SeqModel` (L23): LSTM 2 lớp một chiều, hidden 64; `GlucoseForecaster` (L38): nhìn 12 điểm → dự báo 15–60 phút |
-| **CNN ResNet-18** ảnh đáy mắt | [src/models/cnn_vision.py](src/models/cnn_vision.py) | `build_resnet18` (L39): 5 lớp đầu ra; `RetinaGrader.grad_cam` (L57): bản đồ nhiệt Grad-CAM |
+| **MLP** dữ liệu bảng (PyTorch) | [src/models/deep_mlp.py](src/models/deep_mlp.py) | `MLPNet` (L27): 128 → 64 → 32, BatchNorm, ReLU, Dropout 0,2; `MLPRisk.train` (L77): AdamW + BCEWithLogitsLoss, dừng sớm theo AUC; `predict_proba` (L72) |
+| **LSTM** dự báo đường huyết | [src/models/rnn_temporal.py](src/models/rnn_temporal.py) | `SeqModel` (L29): LSTM 2 lớp một chiều, hidden 64; `GlucoseForecaster` (L48): nhìn 12 điểm → dự báo 15–60 phút |
+| **CNN ResNet-18** ảnh đáy mắt | [src/models/cnn_vision.py](src/models/cnn_vision.py) | `build_resnet18` (L46): 5 lớp đầu ra; `RetinaGrader.grad_cam` (L70): bản đồ nhiệt Grad-CAM |
 
 Đầu vào MLP gồm giá trị chuẩn hóa z-score **và** bit "thiếu dữ liệu" cho từng đặc trưng (2d chiều), nên mô hình dự đoán được khi người dùng
 chỉ khai một phần thông tin. Lúc huấn luyện dùng *masked-feature augmentation* (`mask_augment`, [datasets.py](src/models/datasets.py)).
@@ -176,10 +176,10 @@ Kết quả trên tập kiểm thử:
 | Logistic Regression, Random Forest, Extra Trees, TabNet | NHANES | 0,81–0,82 | Chỉ thử nghiệm để so sánh (notebook) |
 
 **Nơi gọi mô hình**:
-- `PredictionAgent.__init__` ([prediction_agent.py:35](src/agents/prediction_agent.py#L35)) nạp `GradientBoostingRisk.load` + `MLPRisk.load` (L39) và cặp BRFSS (L47).
-- `_ensemble()` (L78) gọi `risk_report()` ([tabular_ml.py:58](src/models/tabular_ml.py#L58)) cho từng mô hình, lấy **trung bình hai xác suất**,
-  tính nguy cơ tương đối và độ lệch ML–DL; `_large_scale()` (L107) chạy cặp BRFSS.
-- Q-learning: `DiabetesQLearningEngine` ([qlearning_treatment.py:77](src/models/qlearning_treatment.py#L77)), gọi từ `TreatmentRLAgent`.
+- `PredictionAgent.__init__` ([prediction_agent.py:53](src/agents/prediction_agent.py#L53)) nạp `GradientBoostingRisk.load` + `MLPRisk.load` (L63) và cặp BRFSS (L71).
+- `_ensemble()` (L115) gọi `risk_report()` ([tabular_ml.py:75](src/models/tabular_ml.py#L75)) cho từng mô hình, lấy **trung bình hai xác suất**,
+  tính nguy cơ tương đối và độ lệch ML–DL; `_large_scale()` (L151) chạy cặp BRFSS.
+- Q-learning: `DiabetesQLearningEngine` ([qlearning_treatment.py:85](src/models/qlearning_treatment.py#L85)), gọi từ `TreatmentRLAgent`.
 
 **Lưu ý khi bị hỏi "sao mô hình không dùng đường huyết?"**: nhãn NHANES được gán bằng chính glucose/HbA1c
 (`diabetes = đã chẩn đoán | HbA1c ≥ 6,5 | FPG ≥ 126`), đưa vào sẽ **rò rỉ nhãn**. Vì vậy mô hình chấm điểm *yếu tố nguy cơ*, còn
@@ -193,14 +193,14 @@ KnowledgeAgent đối chiếu xét nghiệm với ngưỡng ADA; hai nhánh lệ
 Tất cả ở [src/agents/knowledge_agent.py](src/agents/knowledge_agent.py):
 
 ```text
-KnowledgeAgent._search()  (L60) ── embed câu hỏi ──► VectorStore.hybrid_search()  (vector_store.py:146)
+KnowledgeAgent._search()  (L97) ── embed câu hỏi ──► VectorStore.hybrid_search()  (vector_store.py:195)
                                                      ├─ Qdrant (vector, cosine)
                                                      ├─ SQLite FTS5 (từ khóa, BM25)
-                                                     └─ gộp bằng Reciprocal Rank Fusion _rrf() (L66, k = 60)
-KnowledgeAgent._graph()   (L68) ── link_entities() ──► GraphStore.neighborhood()   (graph_store.py:88)
+                                                     └─ gộp bằng Reciprocal Rank Fusion _rrf() (vector_store.py:92, k = 60)
+KnowledgeAgent._graph()   (L111) ── link_entities() ──► GraphStore.neighborhood()   (graph_store.py:112)
                                                      └─ Cypher: MATCH p = (s)-[*1..2]-(t) WHERE s.name IN $names
-                                  ── chunk_ids của cạnh ──► VectorStore.chunks_by_ids() (L72)  ← nối đồ thị về đoạn văn gốc
-KnowledgeAgent._evidence() (L91) / _answer_question() (L44): gộp đoạn văn từ vector search + từ đồ thị (bỏ trùng) → trích dẫn
+                                  ── chunk_ids của cạnh ──► VectorStore.chunks_by_ids() (L124)  ← nối đồ thị về đoạn văn gốc
+KnowledgeAgent._evidence() (L144) / _answer_question() (L74): gộp đoạn văn từ vector search + từ đồ thị (bỏ trùng) → trích dẫn
 ```
 
 Đồ thị Neo4j mà `neighborhood()` duyệt chính là nội dung của `db_diabet.cypher` (file này là bản xuất của đồ thị). Điểm nối giữa **RAG**
@@ -212,14 +212,14 @@ và **đồ thị** là trường `chunk_ids` trên mỗi cạnh: khi duyệt t�
 ```text
 web/src/App.jsx:114                 handleSendMessage → sendChatStream(sessionId, text, files, onEvent)
 web/src/services/llmService.js:42   sendChatStream → fetch('/api/chat/stream') (hoặc /api/chat/upload/stream khi có file)
-src/api/routes_chat.py:50           POST /api/chat/stream → _stream()  (L64, trả NDJSON)
-src/api/routes_chat.py:139          _run_turn(): nạp hồ sơ + lịch sử phiên, lưu file lên S3
-src/api/routes_chat.py:173          get_orchestrator().run_turn(profile, text, documents, history, last_assessment)
-src/agents/orchestrator.py:47       run_turn(): self.ask("ConversationAgent", "EXTRACT_FROM_TEXT", …) …
-src/communication/message_bus.py:76 BaseAgent.ask → MessageBus.send (L103) → agent.handle(msg)
+src/api/routes_chat.py:64           POST /api/chat/stream → _stream()  (L78, trả NDJSON)
+src/api/routes_chat.py:179          _run_turn(): nạp hồ sơ + lịch sử phiên, lưu file lên S3
+src/api/routes_chat.py:227          get_orchestrator().run_turn(profile, text, documents, history, last_assessment)
+src/agents/orchestrator.py:67       run_turn(): self.ask("ConversationAgent", "EXTRACT_FROM_TEXT", …) …
+src/communication/message_bus.py:97 BaseAgent.ask → MessageBus.send (L136) → agent.handle(msg)
 ```
 
-Trong lúc chạy, `stream_sink` ([message_bus.py:25](src/communication/message_bus.py#L25)) đẩy từng thông điệp lên giao diện dưới dạng sự kiện
+Trong lúc chạy, `stream_sink` ([message_bus.py:33](src/communication/message_bus.py#L33)) đẩy từng thông điệp lên giao diện dưới dạng sự kiện
 NDJSON: `message` (vẽ luồng tác tử), `graph` (đồ thị vừa duyệt), `profile` (hồ sơ cập nhật ngay sau bước tiếp nhận), `final` (câu trả lời).
 Form hồ sơ lưu thẳng qua `PUT /api/sessions/{id}/profile` ([routes_session.py](src/api/routes_session.py)).
 
